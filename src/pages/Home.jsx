@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Page, Btn } from "@/components/site/parts";
-import { CLIENTS, PORTFOLIO_URL } from "@/lib/site";
+import { CLIENTS } from "@/lib/site";
 
 // One door per audience: funders, institutions, and people who need tools.
 const DOORS = [
@@ -45,7 +45,7 @@ export default function Home() {
       {/* Proof */}
       <div className="mt-6 rounded-2xl bg-[#F7F8FA] px-7 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <p className="text-sm text-gray-600">Past clients include {CLIENTS}.</p>
-        <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1A2B4A] underline">See sample work</a>
+        <Link to="/work" className="text-sm font-semibold text-[#1A2B4A] underline">See sample work</Link>
       </div>
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-5">

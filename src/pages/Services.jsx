@@ -1,5 +1,6 @@
 import { Page, PageHead, Item, Three, Btn } from "@/components/site/parts";
-import { CLIENTS, PORTFOLIO_URL } from "@/lib/site";
+import { Link } from "react-router-dom";
+import { CLIENTS } from "@/lib/site";
 
 export default function Services() {
   return (
@@ -33,7 +34,7 @@ export default function Services() {
       <div className="mt-14 rounded-2xl bg-[#F7F8FA] p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
         <div>
           <p className="text-sm text-gray-600">Past clients include {CLIENTS}.</p>
-          <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-[#1A2B4A] underline">See sample work</a>
+          <Link to="/work" className="mt-2 inline-block text-sm font-semibold text-[#1A2B4A] underline">See sample work</Link>
         </div>
         <Btn to="/contact?topic=services">Request a proposal</Btn>
       </div>

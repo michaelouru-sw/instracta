@@ -239,7 +239,7 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-xs uppercase tracking-[0.2em] text-white/40 font-semibold mb-4">Explore</h4>
               <ul className="space-y-2.5 text-sm">
-                {[["Initiatives", "/initiatives"], ["Services", "/services"], ["Products", "/products"], ["Evidence", "/research"], ["About", "/stand"], ["For funders", "/funders"], ["Contact", "/contact"]].map(([l, h]) => (
+                {[["Initiatives", "/initiatives"], ["Services", "/services"], ["Sample work", "/work"], ["Products", "/products"], ["Evidence", "/research"], ["About", "/stand"], ["For funders", "/funders"], ["Contact", "/contact"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="text-white/75 hover:text-white">{l}</Link></li>
                 ))}
               </ul>
