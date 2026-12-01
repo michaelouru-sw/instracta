@@ -8,7 +8,7 @@ import { CLIENTS } from "@/lib/site";
 const DOORS = [
   ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy"],
   ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal"],
-  ["Use our tools", "Build, run and track learning.", "Author, Builder, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan"],
+  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan"],
 ];
 
 export default function Home() {

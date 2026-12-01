@@ -1,0 +1,73 @@
+import { Suspense } from "react";
+import { Routes, Route, Navigate, NavLink, Link, useLocation } from "react-router-dom";
+import { Loader2, LogOut, Home } from "lucide-react";
+import { useAuth } from "@/lib/AuthContext";
+import { ROLES } from "./registry";
+import { Badge, cx } from "./ui";
+
+const Spinner = () => <div className="py-24 flex justify-center text-[#a1a1a6]"><Loader2 className="w-6 h-6 animate-spin" /></div>;
+
+export default function Portal() {
+  const { user, profile, role, org, loading, signOut, supabaseConfigured } = useAuth();
+  const loc = useLocation();
+
+  if (!supabaseConfigured) return <Notice title="Accounts are not switched on yet" body="This site needs its Supabase keys (see the README) before sign-in works." />;
+  if (loading) return <div className="min-h-screen"><Spinner /></div>;
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+  if (!profile) return <div className="min-h-screen"><Spinner /></div>;
+  const cfg = ROLES[role];
+  if (!cfg) return <Notice title="Your account has no access yet" body="Please contact the Instracta team." action={<button onClick={signOut} className="underline">Sign out</button>} />;
+
+  const nav = cfg.routes.filter((r) => r.label);
+  const activeNav = (r) => {
+    const here = loc.pathname.replace(/^\/portal\/?/, "");
+    return r.path === "" ? here === "" : here === r.path || here.startsWith(`${r.path}/`);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f5f5f7] lg:flex">
+      <aside className="lg:w-[260px] lg:h-screen lg:sticky lg:top-0 shrink-0 bg-white lg:border-r border-black/[.06] flex lg:flex-col">
+        <div className="hidden lg:flex items-center gap-2.5 px-6 h-[72px]">
+          <Link to="/" className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
+        </div>
+        <div className="hidden lg:block px-6 pb-4"><Badge tone={role}>{cfg.label}</Badge></div>
+        <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible px-3 py-2 lg:py-0 lg:flex-1">
+          {nav.map((r) => (
+            <NavLink key={r.path} to={`/portal/${r.path}`.replace(/\/$/, "")} end
+              className={cx("flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 h-11 text-[14px] font-medium transition-colors",
+                activeNav(r) ? "bg-[#1A2B4A] text-white" : "text-[#424245] hover:bg-black/[.05]")}>
+              <r.icon className="w-[18px] h-[18px]" />{r.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="hidden lg:block p-4 border-t border-black/[.06]">
+          <p className="px-2 text-sm font-medium text-[#1d1d1f] truncate">{profile.full_name || user.email}</p>
+          <p className="px-2 text-xs text-[#86868b] truncate">{org?.name || profile.email}</p>
+          <div className="mt-3 flex gap-2">
+            <Link to="/" className="flex-1 inline-flex items-center justify-center gap-2 h-9 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium"><Home className="w-4 h-4" />Site</Link>
+            <button onClick={signOut} className="flex-1 inline-flex items-center justify-center gap-2 h-9 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium"><LogOut className="w-4 h-4" />Sign out</button>
+          </div>
+        </div>
+      </aside>
+      <main className="flex-1 min-w-0 px-5 sm:px-10 py-8 lg:py-12 max-w-[1200px]">
+        <Suspense fallback={<Spinner />}>
+          <Routes>
+            {cfg.routes.map((r) => <Route key={r.path} path={r.path} element={<r.component {...(r.props || {})} />} />)}
+            <Route path="*" element={<Navigate to="/portal" replace />} />
+          </Routes>
+        </Suspense>
+        <div className="lg:hidden mt-10 flex gap-3">
+          <button onClick={signOut} className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-white text-sm font-medium"><LogOut className="w-4 h-4" />Sign out</button>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Notice({ title, body, action }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] px-6">
+      <div className="max-w-md text-center"><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-3 text-[#6e6e73]">{body}</p><div className="mt-4">{action}</div></div>
+    </div>
+  );
+}

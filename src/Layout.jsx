@@ -43,7 +43,7 @@ export default function Layout({ children }) {
             ))}
             {user ? (
               <>
-                <Link to="/dashboard" className="text-[13px] text-[#424245] hover:text-black">Dashboard</Link>
+                <Link to="/portal" className="text-[13px] text-[#424245] hover:text-black">Portal</Link>
                 <button onClick={signOut} className="text-[13px] px-4 py-1.5 rounded-full bg-[#1A2B4A] text-white hover:bg-[#23385C]">Logout</button>
               </>
             ) : (
@@ -69,7 +69,7 @@ export default function Layout({ children }) {
                 <div className="flex gap-3 py-5">
                   {user ? (
                     <>
-                      <button onClick={() => go("/dashboard")} className="flex-1 ring-1 ring-inset ring-[#1A2B4A]/30 text-[#1A2B4A] py-3 rounded-full text-sm font-medium">Dashboard</button>
+                      <button onClick={() => go("/portal")} className="flex-1 ring-1 ring-inset ring-[#1A2B4A]/30 text-[#1A2B4A] py-3 rounded-full text-sm font-medium">Portal</button>
                       <button onClick={() => { setMobileOpen(false); signOut(); }} className="flex-1 bg-[#1A2B4A] text-white py-3 rounded-full text-sm font-medium">Logout</button>
                     </>
                   ) : (
@@ -108,7 +108,7 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-[#1d1d1f] font-semibold mb-3">Products</h4>
               <ul className="space-y-2">
-                {[["All products", "/products"], ["Instracta Author", "/author"], ["Instracta Builder", "/pricing"], ["Start free", "/signup"]].map(([l, h]) => (
+                {[["All products", "/products"], ["Instracta Author", "/author"], ["Author pricing", "/author#pricing"], ["Create an account", "/signup"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
                 ))}
               </ul>

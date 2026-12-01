@@ -1,99 +1,49 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import GoogleButton from "@/components/GoogleButton";
+import AuthShell, { authInput, authBtn } from "@/components/AuthShell";
 import { useAuth } from "@/lib/AuthContext";
 
+// Public sign-up always creates a SUBSCRIBER account (enforced in the database, not here).
 export default function Signup() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: "", email: "", password: "" });
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
+    setError(""); setBusy(true);
     try {
-      await signUp(form);
-      navigate("/onboarding");
+      const d = await signUp(form);
+      if (d.session) navigate("/portal", { replace: true });
+      else setSent(true);
     } catch (err) {
-      setError(err.message || "Failed to sign up.");
-    } finally {
-      setLoading(false);
-    }
+      setError(err.message || "Could not create the account.");
+    } finally { setBusy(false); }
   };
 
+  if (sent) {
+    return (
+      <AuthShell title="Check your email" sub={`We sent a confirmation link to ${form.email}. Open it to finish creating your account.`}
+        foot={<Link to="/login" className="text-[#1A2B4A] font-medium hover:underline">Back to sign in</Link>}><span /></AuthShell>
+    );
+  }
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] px-6 py-32">
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-[#1d1d1f] text-center">Start building free</h1>
-        <p className="mt-2 text-sm text-[#6e6e73] text-center">
-          No credit card required.
-        </p>
-
-        <div className="mt-8">
-          <GoogleButton label="Sign up with Google" />
-        </div>
-
-        <div className="mt-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs text-gray-400 uppercase tracking-wide">or</span>
-          <div className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div>
-            <Label>Full name</Label>
-            <Input
-              required
-              value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              className="mt-1.5 h-12 rounded-2xl"
-            />
-          </div>
-          <div>
-            <Label>Email</Label>
-            <Input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="mt-1.5 h-12 rounded-2xl"
-            />
-          </div>
-          <div>
-            <Label>Password</Label>
-            <Input
-              type="password"
-              required
-              minLength={6}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="mt-1.5 h-12 rounded-2xl"
-            />
-          </div>
-          {error && <p className="text-sm text-[#dc2626]">{error}</p>}
-          <Button
-            type="submit"
-            disabled={loading}
-            className="w-full h-12 rounded-2xl bg-[#1A2B4A] hover:bg-[#23385C] text-white"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Account"}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-[#6e6e73]">
-          Already have an account?{" "}
-          <Link to="/login" className="text-[#1A2B4A] font-medium hover:underline">
-            Log in
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthShell title="Create an account" sub="For Instracta Author subscribers. Your licence keys and invoices live here."
+      foot={<>Already have an account? <Link to="/login" className="text-[#1A2B4A] font-medium hover:underline">Sign in</Link></>}>
+      <GoogleButton label="Sign up with Google" />
+      <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#a1a1a6]">or</span><div className="h-px flex-1 bg-black/10" /></div>
+      <form onSubmit={submit} className="space-y-5">
+        <label className="block text-sm font-medium">Full name<input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className={authInput} /></label>
+        <label className="block text-sm font-medium">Email<input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={authInput} /></label>
+        <label className="block text-sm font-medium">Password<input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={authInput} /></label>
+        {error && <p className="text-sm text-[#dc2626]">{error}</p>}
+        <button type="submit" disabled={busy} className={authBtn}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create account"}</button>
+      </form>
+    </AuthShell>
   );
 }

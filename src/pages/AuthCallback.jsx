@@ -2,43 +2,20 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 
-// Lands here after OAuth (Google) redirects back. Routes first-time users
-// into onboarding and everyone else straight to the dashboard.
+// OAuth (Google) returns here; everyone then goes to the portal, which routes by role.
 export default function AuthCallback() {
   const navigate = useNavigate();
-
   useEffect(() => {
-    let cancelled = false;
-
-    const resolve = async () => {
+    let done = false;
+    const go = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (cancelled) return;
-      if (!session?.user) {
-        navigate("/login", { replace: true });
-        return;
-      }
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("onboarded")
-        .eq("id", session.user.id)
-        .maybeSingle();
-      if (cancelled) return;
-      navigate(profile?.onboarded ? "/dashboard" : "/onboarding", { replace: true });
+      if (done) return;
+      if (session?.user) { done = true; navigate("/portal", { replace: true }); }
     };
-
-    // The OAuth redirect can take a tick to populate the session.
-    const { data: listener } = supabase.auth.onAuthStateChange(() => resolve());
-    resolve();
-
-    return () => {
-      cancelled = true;
-      listener.subscription.unsubscribe();
-    };
+    const { data: l } = supabase.auth.onAuthStateChange(go);
+    go();
+    const t = setTimeout(() => { if (!done) navigate("/login", { replace: true }); }, 8000);
+    return () => { done = true; clearTimeout(t); l.subscription.unsubscribe(); };
   }, [navigate]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center text-gray-400">
-      Signing you in…
-    </div>
-  );
+  return <div className="min-h-screen flex items-center justify-center text-[#a1a1a6]">Signing you in…</div>;
 }

@@ -1,87 +1,66 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import GoogleButton from "@/components/GoogleButton";
+import AuthShell, { authInput, authBtn } from "@/components/AuthShell";
 import { useAuth } from "@/lib/AuthContext";
 
+// The single sign-in for admins, funders and subscribers. Where they land is decided by their role.
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, sendReset } = useAuth();
   const navigate = useNavigate();
+  const from = useLocation().state?.from || "/portal";
+  const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
+    setError(""); setNote(""); setBusy(true);
     try {
-      await signIn(form);
-      navigate("/dashboard");
+      if (mode === "reset") {
+        await sendReset(form.email);
+        setNote("If that email has an account, a reset link is on its way.");
+      } else {
+        await signIn(form);
+        navigate(from, { replace: true });
+      }
     } catch (err) {
-      setError(err.message || "Failed to sign in.");
-    } finally {
-      setLoading(false);
-    }
+      setError(err.message || "Something went wrong.");
+    } finally { setBusy(false); }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] px-6 py-32">
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-[#1d1d1f] text-center">Welcome back</h1>
-        <p className="mt-2 text-sm text-[#6e6e73] text-center">Log in to continue building.</p>
-
-        <div className="mt-8">
+    <AuthShell
+      title={mode === "reset" ? "Reset your password" : "Sign in"}
+      sub={mode === "reset" ? "We will email you a link to set a new one." : "Funders, subscribers and the Instracta team."}
+      foot={<>New here? <Link to="/signup" className="text-[#1A2B4A] font-medium hover:underline">Create a subscriber account</Link>. Funders are invited by our team.</>}
+    >
+      {mode === "login" && (
+        <>
           <GoogleButton label="Continue with Google" />
-        </div>
-
-        <div className="mt-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs text-gray-400 uppercase tracking-wide">or</span>
-          <div className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div>
-            <Label>Email</Label>
-            <Input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="mt-1.5 h-12 rounded-2xl"
-            />
-          </div>
-          <div>
-            <Label>Password</Label>
-            <Input
-              type="password"
-              required
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="mt-1.5 h-12 rounded-2xl"
-            />
-          </div>
-          {error && <p className="text-sm text-[#dc2626]">{error}</p>}
-          <Button
-            type="submit"
-            disabled={loading}
-            className="w-full h-12 rounded-2xl bg-[#1A2B4A] hover:bg-[#23385C] text-white"
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Log In"}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-[#6e6e73]">
-          Don't have an account?{" "}
-          <Link to="/signup" className="text-[#1A2B4A] font-medium hover:underline">
-            Sign up free
-          </Link>
-        </p>
-      </div>
-    </div>
+          <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#a1a1a6]">or</span><div className="h-px flex-1 bg-black/10" /></div>
+        </>
+      )}
+      <form onSubmit={submit} className="space-y-5">
+        <label className="block text-sm font-medium text-[#1d1d1f]">Email
+          <input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={authInput} />
+        </label>
+        {mode === "login" && (
+          <label className="block text-sm font-medium text-[#1d1d1f]">
+            <span className="flex justify-between">Password<button type="button" onClick={() => { setMode("reset"); setError(""); }} className="text-[#6e6e73] font-normal hover:underline">Forgot?</button></span>
+            <input type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={authInput} />
+          </label>
+        )}
+        {error && <p className="text-sm text-[#dc2626]">{error}</p>}
+        {note && <p className="text-sm text-[#16714a]">{note}</p>}
+        <button type="submit" disabled={busy} className={authBtn}>
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : mode === "reset" ? "Send reset link" : "Sign in"}
+        </button>
+        {mode === "reset" && <button type="button" onClick={() => setMode("login")} className="w-full text-sm text-[#6e6e73] hover:underline">Back to sign in</button>}
+      </form>
+    </AuthShell>
   );
 }

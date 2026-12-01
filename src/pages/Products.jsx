@@ -36,9 +36,6 @@ export default function Products() {
 
       <H>Available now</H>
       <div className="grid md:grid-cols-2 gap-4">
-        <Card title="Instracta Builder" chip="Free plan available" tone="teal" actions={<><Btn to="/signup">Try the builder</Btn><Btn to="/pricing" ghost>Pricing</Btn></>}>
-          Create courses with AI. Export to SCORM or HTML. For teachers and trainers who need a first draft fast and then edit it themselves.
-        </Card>
         <Card title="Instracta Theme" chip="Open source" actions={<Btn href="https://github.com/michaelouru-sw/instracta_moodle_theme">Free on GitHub</Btn>}>
           A clean, accessible theme for Moodle 5. Free to use and adapt.
         </Card>
@@ -71,8 +68,8 @@ export default function Products() {
 
       <H>Pricing</H>
       <Reveal className="rounded-[32px] bg-[#f5f5f7] p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <p className="text-lg text-[#515154] max-w-xl">Author starts at $99 a year. Builder has a free plan, with paid plans from $24 a month billed annually. Open source tools are free.</p>
-        <div className="flex gap-3 flex-wrap"><Btn to="/author#pricing">Author pricing</Btn><Btn to="/pricing" ghost>Builder pricing</Btn></div>
+        <p className="text-lg text-[#515154] max-w-xl">Author starts at $99 a year. Open source tools are free.</p>
+        <div className="flex gap-3 flex-wrap"><Btn to="/author#pricing">Author pricing</Btn></div>
       </Reveal>
 
       <p className="mt-10 text-[15px] text-[#6e6e73]">Need these set up for you? <Link to="/services" className="font-semibold text-[#1A2B4A] underline">See our services</Link></p>
