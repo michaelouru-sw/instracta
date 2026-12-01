@@ -73,7 +73,7 @@ export const s1 = [
       {
         h: "2.3 Positionality",
         p: [
-          "An author is a practitioner who founded a Kenyan learning provider and who leads a learning management service at a university. Practitioner experience informed the choice of questions and the pragmatism of the standard proposed. It also creates an interest in the conclusions, declared in the closing statements. The paper states its claims in a form that can be checked against sources and presents counter-evidence where it exists.",
+          "This paper is written by practitioners at Instracta eLearning Solutions, a Kenyan learning provider that designs courses and runs learning platforms. Practitioner experience informed the choice of questions and the pragmatism of the standard proposed. It also creates an interest in the conclusions, declared in the closing statements. The paper states its claims in a form that can be checked against sources and presents counter-evidence where it exists.",
         ],
       },
     ],

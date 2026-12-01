@@ -143,7 +143,7 @@ export const back = [
   {
     h: "Declarations",
     subs: [
-      { h: "Declaration of competing interest", p: ["An author is the founder of Instracta eLearning Solutions, whose programmes are discussed in Section 9. No other competing interests are declared."] },
+      { h: "Declaration of competing interest", p: ["Instracta eLearning Solutions, which wrote this paper, runs the programmes discussed in Section 9. No other competing interests are declared."] },
       { h: "Funding", p: ["No external funding was received for the preparation of this working paper."] },
       { h: "Declaration of generative AI use", p: ["Drafting of this working paper used generative AI assistance (Claude, Anthropic) for literature searching, structuring and drafting. Bibliographic details were checked against publisher or repository records. The authors reviewed the text and are responsible for its content."] },
       { h: "Data availability", p: ["No new data were generated. All sources are listed in the reference list; the search strings used are given in Appendix A."] },

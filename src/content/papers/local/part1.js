@@ -74,7 +74,7 @@ export const s1 = [
       {
         h: "2.3 Positionality",
         p: [
-          "An author is a Kenyan practitioner: an instructional designer, learning management system lead at a Kenyan university and founder of a Kenyan provider. Local knowledge informed the questions asked and the practical tests proposed. The authors' interest in local provision is declared, and the paper includes an explicit statement of the risks and limits of the position (Section 12).",
+          "This paper is written by Kenyan practitioners at Instracta eLearning Solutions, a Kenyan learning provider that designs courses and works with Kenyan universities. Local knowledge informed the questions asked and the practical tests proposed. The authors' interest in local provision is declared, and the paper includes an explicit statement of the risks and limits of the position (Section 12).",
         ],
       },
     ],

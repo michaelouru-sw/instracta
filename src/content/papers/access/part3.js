@@ -157,7 +157,7 @@ export const back = [
     subs: [
       {
         h: "Declaration of competing interest",
-        p: ["An author is the founder of Instracta eLearning Solutions, whose products and initiatives are discussed in Sections 9 and 10. No other competing interests are declared."],
+        p: ["Instracta eLearning Solutions, which wrote this paper, offers the products and initiatives discussed in Sections 9 and 10. No other competing interests are declared."],
       },
       {
         h: "Funding",

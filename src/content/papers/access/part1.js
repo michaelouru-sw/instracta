@@ -80,7 +80,7 @@ export const s1 = [
       {
         h: "2.4 Positionality",
         p: [
-          "An author is a practitioner: an instructional designer, learning management system lead and founder of a Kenyan learning provider. Practitioner knowledge informed the choice of questions and the design requirements. It also creates an interest in the conclusions. The paper therefore states its claims in a form that can be checked against sources and presents counter-evidence where it exists.",
+          "This paper is written by practitioners at Instracta eLearning Solutions, a Kenyan learning provider that designs courses and runs learning platforms. Practitioner knowledge informed the choice of questions and the design requirements. It also creates an interest in the conclusions. The paper therefore states its claims in a form that can be checked against sources and presents counter-evidence where it exists.",
         ],
       },
     ],

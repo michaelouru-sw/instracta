@@ -54,7 +54,7 @@ export default function CaseStudy() {
       <div className="mt-10">
         <Item title={w.problemLabel || "The problem"}><p>{w.problem}</p></Item>
         <Item title="Audience"><p>{w.audience}</p></Item>
-        <Item title="Role"><p>{w.role}</p></Item>
+        <Item title="Our role"><p>{w.role}</p></Item>
         <Item title={w.processLabel || "Design process and strategies"}><p>{w.process}</p></Item>
         <Item title="The solution">
           <p>{w.solution}</p>
