@@ -74,8 +74,8 @@ function OrderForm({ offer, state, funnel, step, variant, visitor, coupon0, onDo
   const submit = async (e) => { e.preventDefault(); setBusy(true); setErr(""); try { const r = await post({ action: "order", offer_id: offer.id, ...v, funnel_id: funnel?.id, step_id: step?.id, visitor, variant }); onDone(r); } catch (x) { setErr(x.message); } setBusy(false); };
   return (
     <form onSubmit={submit} className="mt-6 space-y-3">
-      <div className="rounded-2xl bg-[#f5f5f7] p-4 flex justify-between items-center"><div><p className="font-medium">{offer.name}</p>{state?.tier_name && <p className="text-xs text-[#86868b]">{state.tier_name}{state.tier_left != null ? ` · ${state.tier_left} left at this price` : ""}</p>}</div><p className="text-xl font-semibold">{money(unit, offer.currency)}</p></div>
-      {state?.sold_out ? <p className="text-[#b42318]">Sold out.</p> : <>
+      <div className="rounded-2xl bg-[#f5f5f7] p-4 flex justify-between items-center"><div><p className="font-medium">{offer.name}</p>{state?.tier && <p className="text-xs text-[#86868b]">{state.tier}{state.left_in_tier != null ? ` · ${state.left_in_tier} left at this price` : ""}</p>}</div><p className="text-xl font-semibold">{money(unit, offer.currency)}</p></div>
+      {state && state.open === false ? <p className="text-[#b42318]">This offer is closed or sold out.</p> : <>
         <input required placeholder="Full name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inp} />
         <input required type="email" placeholder="Email address" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} className={inp} />
         <div className="flex gap-2"><input placeholder="Coupon code" value={v.code} onChange={(e) => setV({ ...v, code: e.target.value.toUpperCase() })} className={inp} /><button type="button" onClick={check} className="px-5 rounded-xl bg-black/[.06] font-medium">Apply</button></div>
