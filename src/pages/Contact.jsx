@@ -25,6 +25,7 @@ export default function Contact() {
               <div><div className={`text-sm font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#8a5a2b]"}`}>{h}</div>{href ? <a href={href} className="text-xl font-semibold tracking-tight hover:underline break-all">{v}</a> : <div className="text-xl font-semibold tracking-tight">{v}</div>}</div>
             </Reveal>
           ))}
+          <Reveal><img src="/img/collaboration.jpg" alt="Three colleagues working through a task on a laptop" loading="lazy" className="w-full aspect-[4/3] object-cover rounded-[28px]" /></Reveal>
         </div>
         <Reveal><ContactForm key={topic} defaultTopic={topic} /></Reveal>
       </div>
