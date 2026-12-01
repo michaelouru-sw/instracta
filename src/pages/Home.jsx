@@ -1,68 +1,105 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { Page, Btn } from "@/components/site/parts";
+import { Btn, Tile } from "@/components/site/parts";
+import Reveal from "@/components/site/Reveal";
 import { CLIENTS } from "@/lib/site";
 
 // One door per audience: funders, institutions, and people who need tools.
 const DOORS = [
-  ["Fund us", "Free skills for young Kenyans", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor"],
-  ["Hire us", "Learning design, done for you", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services"],
-  ["Use our tools", "Build, run and track learning", "Builder, LMS, Retain and Moodle plugins.", "/products", "See our products"],
+  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy"],
+  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal"],
+  ["Use our tools", "Build, run and track learning.", "Author, Builder, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan"],
 ];
 
 export default function Home() {
   return (
-    <Page>
-      <div className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-14 items-center">
-        <div>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-[#1A2B4A] leading-[1.08]">Learning that shows its results.</h1>
-          <p className="mt-6 text-xl text-gray-500 leading-relaxed">We build learning programmes and tools that track what changes.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Btn to="/contact">Talk to us</Btn>
-            <Btn to="/stand" ghost>What we stand for</Btn>
-          </div>
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden pt-32 md:pt-44 pb-10 text-center">
+        <div className="glow-teal absolute left-1/2 -translate-x-1/2 -top-56 w-[900px] h-[620px] pointer-events-none" />
+        <div className="glow-tan absolute left-[62%] -top-32 w-[700px] h-[520px] pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-6">
+          <Reveal>
+            <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
+            <p className="mt-6 text-xl md:text-3xl text-[#6e6e73] leading-snug tracking-tight max-w-3xl mx-auto">We build learning programmes and tools that track what changes.</p>
+            <div className="mt-9 flex flex-wrap gap-3 justify-center">
+              <Btn to="/contact">Talk to us</Btn>
+              <Btn to="/stand" ghost>What we stand for</Btn>
+            </div>
+          </Reveal>
+          <Reveal className="mt-14">
+            <figure className="relative m-0 mx-auto max-w-5xl">
+              <img src="/img/hero-team.jpg" alt="Three people looking together at a laptop and smiling" width="1600" height="1067" className="w-full aspect-[16/9] object-cover rounded-[36px] shadow-[0_40px_100px_-30px_rgba(0,0,0,.35)]" />
+              <span className="absolute left-5 bottom-5 bg-white/90 backdrop-blur rounded-2xl px-3 py-2 shadow-md">
+                <img src="/instracta-logo.png" alt="Instracta" className="h-7 w-auto" />
+              </span>
+            </figure>
+          </Reveal>
         </div>
-        <figure className="relative m-0">
-          <img src="/img/hero-team.jpg" alt="Three people looking together at a laptop and smiling" width="1600" height="1067" className="w-full aspect-[4/3] object-cover rounded-3xl" />
-          <span className="absolute left-4 bottom-4 bg-white rounded-xl px-2.5 py-2 shadow-md">
-            <img src="/instracta-logo.png" alt="Instracta" className="h-7 w-auto" />
-          </span>
-        </figure>
-      </div>
+      </section>
 
       {/* Three doors */}
-      <div className="mt-16 grid md:grid-cols-3 gap-6">
-        {DOORS.map(([tag, h, p, to, cta]) => (
-          <Link key={to} to={to} className="group flex flex-col rounded-2xl border border-gray-200 p-7 hover:border-[#5AB3C6] hover:shadow-sm transition">
-            <span className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">{tag}</span>
-            <h2 className="mt-3 text-xl font-semibold text-[#1A2B4A]">{h}</h2>
-            <p className="mt-2 text-gray-500 text-sm leading-relaxed">{p}</p>
-            <span className="mt-5 inline-flex items-center text-sm font-medium text-[#1A2B4A]">{cta} <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-1 transition-transform" /></span>
-          </Link>
-        ))}
-      </div>
+      <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">
+        <Reveal className="text-center max-w-3xl mx-auto mb-12">
+          <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.035em] leading-[1.05]">Three ways to work with us.</h2>
+        </Reveal>
+        <div className="grid md:grid-cols-3 gap-4">
+          {DOORS.map(([tag, h, p, to, cta, tone]) => (
+            <Tile key={to} tone={tone} className="min-h-[380px] flex flex-col">
+              <span className={`text-[15px] font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#8a5a2b]"}`}>{tag}</span>
+              <h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h3>
+              <p className={`mt-4 text-lg leading-snug ${tone === "navy" ? "text-white/70" : "text-[#515154]"}`}>{p}</p>
+              <Link to={to} className={`group mt-auto pt-8 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>
+            </Tile>
+          ))}
+        </div>
+      </section>
+
+      {/* Author spotlight */}
+      <section className="bg-black text-[#f5f5f7] py-20 md:py-28 overflow-hidden relative">
+        <div className="glow-teal absolute -right-40 -top-40 w-[560px] h-[560px] pointer-events-none" />
+        <div className="glow-tan absolute -left-40 bottom-[-240px] w-[560px] h-[560px] pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto px-6 text-center">
+          <Reveal>
+            <span className="text-[15px] font-semibold text-[#D4A574]">New · Instracta Author</span>
+            <h2 className="mt-2 text-4xl md:text-7xl font-bold tracking-[-0.04em] leading-[1.04] max-w-4xl mx-auto">Build interactive courses as easily as slides.</h2>
+            <p className="mt-5 text-xl md:text-2xl text-[#a1a1a6] max-w-2xl mx-auto leading-snug">A desktop authoring app for Mac and Windows. Publish to SCORM, xAPI, cmi5 or HTML5.</p>
+            <div className="mt-8 flex flex-wrap gap-3 justify-center">
+              <Btn to="/author" light>Learn more</Btn>
+              <Link to="/author#try" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">Try the sample course</Link>
+            </div>
+          </Reveal>
+          <Reveal className="mt-14">
+            <img src="/img/author/editor.jpg" alt="Instracta Author editor with a course open" width="1600" height="960" className="w-full max-w-5xl mx-auto rounded-[28px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10" />
+          </Reveal>
+        </div>
+      </section>
 
       {/* Proof */}
-      <div className="mt-6 rounded-2xl bg-[#F7F8FA] px-7 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <p className="text-sm text-gray-600">Past clients include {CLIENTS}.</p>
-        <Link to="/work" className="text-sm font-semibold text-[#1A2B4A] underline">See sample work</Link>
-      </div>
+      <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">
+        <Reveal className="rounded-[32px] bg-[#f5f5f7] px-8 py-8 md:px-12 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <p className="text-lg text-[#424245]">Past clients include {CLIENTS}.</p>
+          <Link to="/work" className="inline-flex items-center text-[17px] font-medium text-[#1A2B4A] hover:underline">See sample work <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
+        </Reveal>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-5">
-        {[
-          ["/img/facilitator.jpg", "A facilitator speaking with learners at a shared desk", "20% center"],
-          ["/img/collaboration.jpg", "Three colleagues working through a task on a laptop", "50% center"],
-          ["/img/interview.jpg", "A woman in conversation across a desk with a laptop open", "45% center"],
-        ].map(([src, alt, pos]) => (
-          <img key={src} src={src} alt={alt} loading="lazy" width="1600" height="1067" style={{ objectPosition: pos }} className="w-full aspect-[4/3] object-cover rounded-2xl" />
-        ))}
-      </div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {[
+            ["/img/facilitator.jpg", "A facilitator speaking with learners at a shared desk", "20% center"],
+            ["/img/collaboration.jpg", "Three colleagues working through a task on a laptop", "50% center"],
+            ["/img/interview.jpg", "A woman in conversation across a desk with a laptop open", "45% center"],
+          ].map(([src, alt, pos]) => (
+            <Reveal key={src}>
+              <img src={src} alt={alt} loading="lazy" width="1600" height="1067" style={{ objectPosition: pos }} className="w-full aspect-[4/3] object-cover rounded-[28px]" />
+            </Reveal>
+          ))}
+        </div>
 
-      {/* Brand line + one contact action */}
-      <div className="mt-16 text-center">
-        <Link to="/stand" className="text-sm uppercase tracking-[0.2em] text-[#1F5B6B] font-semibold hover:underline">Access · Evidence · Local ownership</Link>
-        <div className="mt-6"><Btn to="/contact">Talk to us</Btn></div>
-      </div>
-    </Page>
+        <Reveal className="mt-20 text-center">
+          <Link to="/stand" className="text-[15px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership</Link>
+          <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.035em]">Let's talk.</h2>
+          <div className="mt-7"><Btn to="/contact">Talk to us</Btn></div>
+        </Reveal>
+      </section>
+    </div>
   );
 }

@@ -1,62 +1,79 @@
 import { Link } from "react-router-dom";
+import Reveal from "@/components/site/Reveal";
 
 export const NAVY = "#1A2B4A";
 
 export function Page({ children }) {
-  return <div className="pt-28 md:pt-32 pb-24 max-w-6xl mx-auto px-6">{children}</div>;
+  return <div className="pt-28 md:pt-36 pb-28 max-w-6xl mx-auto px-6">{children}</div>;
 }
 
-export function PageHead({ tag, title, lead }) {
+export function PageHead({ tag, title, lead, left }) {
   return (
-    <div className="max-w-2xl">
-      {tag && <span className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">{tag}</span>}
-      <h1 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight text-[#1A2B4A] leading-tight">{title}</h1>
-      {lead && <p className="mt-5 text-lg text-gray-500 leading-relaxed">{lead}</p>}
-    </div>
+    <Reveal className={left ? "max-w-3xl" : "max-w-4xl mx-auto text-center"}>
+      {tag && <span className="text-[15px] font-semibold text-[#8a5a2b]">{tag}</span>}
+      <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.04]">{title}</h1>
+      {lead && <p className={`mt-6 text-xl md:text-2xl text-[#6e6e73] leading-snug tracking-tight ${left ? "" : "max-w-2xl mx-auto"}`}>{lead}</p>}
+    </Reveal>
   );
 }
 
-export function Chip({ children }) {
+export function Chip({ children, dark }) {
   return (
-    <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-[#EEF7FA] text-[#1F5B6B] border border-[#5AB3C6]/30">
+    <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full ${dark ? "bg-white/15 text-white" : "bg-[#5AB3C6]/15 text-[#1F5B6B]"}`}>
       {children}
     </span>
   );
 }
 
-export function Btn({ to, href, children, ghost }) {
-  const cls = ghost
-    ? "inline-flex items-center px-5 py-2.5 rounded-full text-sm font-medium border border-gray-300 text-[#1A2B4A] hover:border-[#1A2B4A]"
-    : "inline-flex items-center px-5 py-2.5 rounded-full text-sm font-medium bg-[#1A2B4A] text-white hover:bg-[#23385C]";
+export function Btn({ to, href, children, ghost, light }) {
+  const base = "inline-flex items-center justify-center px-6 py-3 rounded-full text-[15px] font-medium transition active:scale-[.97]";
+  const cls = light
+    ? `${base} bg-white text-[#1A2B4A] hover:bg-white/90`
+    : ghost
+    ? `${base} text-[#1A2B4A] ring-1 ring-inset ring-[#1A2B4A]/30 hover:ring-[#1A2B4A] hover:bg-[#1A2B4A]/5`
+    : `${base} bg-[#1A2B4A] text-white hover:bg-[#23385C]`;
   if (href) return <a className={cls} href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
   return <Link className={cls} to={to}>{children}</Link>;
 }
 
 export function Item({ title, chip, children, actions }) {
   return (
-    <div className="grid md:grid-cols-[260px_1fr] gap-4 md:gap-10 py-8 border-t border-gray-200 first:border-t-0">
+    <Reveal className="mb-4 rounded-[28px] bg-[#F5F5F7] p-7 md:p-10 grid md:grid-cols-[280px_1fr] gap-4 md:gap-12">
       <div>
-        <h2 className="text-xl font-semibold text-[#1A2B4A]">{title}</h2>
-        {chip && <div className="mt-2"><Chip>{chip}</Chip></div>}
+        <h2 className="text-2xl font-bold tracking-tight text-[#1d1d1f]">{title}</h2>
+        {chip && <div className="mt-3"><Chip>{chip}</Chip></div>}
       </div>
       <div>
-        <div className="text-gray-600 leading-relaxed max-w-2xl">{children}</div>
-        {actions && <div className="mt-4 flex flex-wrap gap-3">{actions}</div>}
+        <div className="text-[#6e6e73] text-lg leading-relaxed max-w-2xl">{children}</div>
+        {actions && <div className="mt-5 flex flex-wrap gap-3">{actions}</div>}
       </div>
-    </div>
+    </Reveal>
   );
 }
 
 export function Three({ items }) {
   return (
-    <div className="mt-14 grid md:grid-cols-3 gap-10">
+    <div className="mt-14 grid md:grid-cols-3 gap-4">
       {items.map(([h, p], i) => (
-        <div key={h} className="border-t-4 border-[#5AB3C6] pt-5">
-          <div className="text-sm font-semibold text-[#D4A574]">0{i + 1}</div>
-          <h3 className="mt-1 text-xl font-semibold text-[#1A2B4A]">{h}</h3>
-          <p className="mt-2 text-gray-600 leading-relaxed">{p}</p>
-        </div>
+        <Reveal key={h} className="rounded-[28px] bg-[#F5F5F7] p-8" style={{ transitionDelay: `${i * 90}ms` }}>
+          <div className="text-5xl font-bold tracking-tighter text-[#5AB3C6]">0{i + 1}</div>
+          <h3 className="mt-6 text-2xl font-bold tracking-tight text-[#1d1d1f]">{h}</h3>
+          <p className="mt-3 text-[#6e6e73] text-lg leading-snug">{p}</p>
+        </Reveal>
       ))}
     </div>
   );
+}
+
+// Big rounded tile used for bento layouts.
+export function Tile({ className = "", tone = "light", children }) {
+  const tones = {
+    light: "bg-[#F5F5F7] text-[#1d1d1f]",
+    white: "bg-white text-[#1d1d1f] soft-shadow",
+    navy: "bg-[#1A2B4A] text-white",
+    teal: "bg-gradient-to-br from-[#E8F5F8] to-[#C9E8EE] text-[#1d1d1f]",
+    tan: "bg-gradient-to-br from-[#FBF1E5] to-[#F1D9BD] text-[#1d1d1f]",
+    black: "bg-[#1c1c1e] text-[#f5f5f7]",
+  };
+  return <Reveal className={`rounded-[32px] p-8 md:p-10 overflow-hidden relative ${tones[tone]} ${className}`}>{children}</Reveal>;
 }

@@ -8,10 +8,10 @@ export default function Initiatives() {
       <PageHead tag="Initiatives" title="Work we do for learners, not clients." lead="Free skills for young Kenyans, funded by sponsors and reported openly." />
 
       {/* Reach: the lead initiative for grants and sponsors */}
-      <section className="mt-12 rounded-3xl bg-[#1A2B4A] text-white p-8 md:p-12">
+      <section className="mt-12 rounded-[36px] bg-[#1A2B4A] text-white p-8 md:p-12">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Instracta Reach</h2>
-          <Chip>In preparation · pilot planned {PILOT}</Chip>
+          <Chip dark>In preparation · pilot planned {PILOT}</Chip>
         </div>
         <p className="mt-4 text-lg text-white/80 max-w-2xl leading-relaxed">Free AI and digital skills for young Kenyans. Sponsors fund seats. Universities and colleges deliver.</p>
         <div className="mt-8 grid sm:grid-cols-3 gap-4 text-sm">
@@ -41,9 +41,9 @@ export default function Initiatives() {
         </Item>
       </div>
 
-      <div className="mt-10 rounded-2xl bg-[#F7F8FA] p-7 grid md:grid-cols-2 gap-6">
-        <div><span className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">For funders</span><h3 className="mt-2 text-lg font-semibold text-[#1A2B4A]">What you receive</h3></div>
-        <div className="text-sm text-gray-600 space-y-2">
+      <div className="mt-10 rounded-[28px] bg-[#F5F5F7] p-7 grid md:grid-cols-2 gap-6">
+        <div><span className="text-[15px] font-semibold text-[#8a5a2b]">For funders</span><h3 className="mt-2 text-lg font-semibold text-[#1A2B4A]">What you receive</h3></div>
+        <div className="text-sm text-[#515154] space-y-2">
           <ul className="list-disc pl-5 space-y-1"><li>Cohort reports on completion and skills gain</li><li>Independent evaluation, published</li><li>Safeguarding and data-protection policies before launch</li></ul>
           <p>Targets are plans, not results. We will report actuals. <Link to="/funders" className="font-semibold text-[#1A2B4A] underline">See governance and documents</Link></p>
         </div>

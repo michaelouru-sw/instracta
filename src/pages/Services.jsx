@@ -24,16 +24,16 @@ export default function Services() {
         </Item>
       </div>
 
-      <h2 className="mt-14 text-2xl font-semibold text-[#1A2B4A]">How we work</h2>
+      <h2 className="mt-20 text-3xl md:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f]">How we work</h2>
       <Three items={[
         ["Brief", "We listen, then agree the aim and how success will be measured."],
         ["Proposal", "A clear scope, timeline and price."],
         ["Delivery", "Regular reviews, then a handover your team can run."],
       ]} />
 
-      <div className="mt-14 rounded-2xl bg-[#F7F8FA] p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+      <div className="mt-14 rounded-[28px] bg-[#F5F5F7] p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
         <div>
-          <p className="text-sm text-gray-600">Past clients include {CLIENTS}.</p>
+          <p className="text-sm text-[#515154]">Past clients include {CLIENTS}.</p>
           <Link to="/work" className="mt-2 inline-block text-sm font-semibold text-[#1A2B4A] underline">See sample work</Link>
         </div>
         <Btn to="/contact?topic=services">Request a proposal</Btn>

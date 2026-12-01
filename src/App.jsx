@@ -9,6 +9,7 @@ import Stand from '@/pages/Stand'
 import Initiatives from '@/pages/Initiatives'
 import Products from '@/pages/Products'
 import Services from '@/pages/Services'
+import Author from '@/pages/Author'
 import Work from '@/pages/Work'
 import CaseStudy from '@/pages/CaseStudy'
 import Funders from '@/pages/Funders'
@@ -42,6 +43,7 @@ function App() {
             <Route path="/stand" element={<MarketingPage><Stand /></MarketingPage>} />
             <Route path="/initiatives" element={<MarketingPage><Initiatives /></MarketingPage>} />
             <Route path="/products" element={<MarketingPage><Products /></MarketingPage>} />
+            <Route path="/author" element={<MarketingPage><Author /></MarketingPage>} />
             <Route path="/services" element={<MarketingPage><Services /></MarketingPage>} />
             <Route path="/work" element={<MarketingPage><Work /></MarketingPage>} />
             <Route path="/work/:slug" element={<MarketingPage><CaseStudy /></MarketingPage>} />

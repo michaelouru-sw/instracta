@@ -46,11 +46,11 @@ const req = (what) => `mailto:${MAIL}?subject=${encodeURIComponent("Request: " +
 function KV({ rows }) {
   return (
     <dl className="mt-4 grid grid-cols-[150px_1fr] gap-x-6 gap-y-3 text-sm">
-      {rows.map(([k, v]) => (<Fragment key={k}><dt className="text-gray-500">{k}</dt><dd className="text-[#1A2B4A]">{v}</dd></Fragment>))}
+      {rows.map(([k, v]) => (<Fragment key={k}><dt className="text-[#6e6e73]">{k}</dt><dd className="text-[#1A2B4A]">{v}</dd></Fragment>))}
     </dl>
   );
 }
-const H = ({ children }) => <h2 className="mt-14 text-2xl font-semibold text-[#1A2B4A]">{children}</h2>;
+const H = ({ children }) => <h2 className="mt-20 text-3xl md:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f]">{children}</h2>;
 
 export default function Funders() {
   return (
@@ -86,9 +86,9 @@ export default function Funders() {
         </table>
       </div>
       <H>Results to date</H>
-      <p className="mt-3 text-gray-600 max-w-xl">Reach has not started. The first cohort report will be published here after the pilot begins in {PILOT}.</p>
+      <p className="mt-3 text-[#515154] max-w-xl">Reach has not started. The first cohort report will be published here after the pilot begins in {PILOT}.</p>
       <H>Funding</H>
-      <p className="mt-3 text-gray-600 max-w-xl">Funders and amounts will be listed here, with the purpose of each grant.</p>
+      <p className="mt-3 text-[#515154] max-w-xl">Funders and amounts will be listed here, with the purpose of each grant.</p>
       <div className="mt-8"><Btn to="/contact?topic=funding">Contact us</Btn></div>
     </Page>
   );

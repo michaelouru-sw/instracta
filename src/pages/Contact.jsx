@@ -9,7 +9,7 @@ export default function Contact() {
   return (
     <Page>
       <PageHead tag="Contact" title="Tell us what you are working on." />
-      <p className="mt-4 text-gray-500">Eagle House, Ndemi Road, Kilimani, Nairobi · P.O. Box 55888-00100<br />{CONTACT_EMAIL} · {CONTACT_PHONE}</p>
+      <p className="mt-4 text-[#6e6e73]">Eagle House, Ndemi Road, Kilimani, Nairobi · P.O. Box 55888-00100<br />{CONTACT_EMAIL} · {CONTACT_PHONE}</p>
       <div className="mt-10 max-w-xl"><ContactForm key={topic} defaultTopic={topic} /></div>
     </Page>
   );

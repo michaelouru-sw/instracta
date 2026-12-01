@@ -21,9 +21,9 @@ export default function CaseStudy() {
       <Link to="/work" className="inline-flex items-center text-sm font-medium text-[#1F5B6B] hover:underline"><ArrowLeft className="mr-1.5 w-4 h-4" />All sample work</Link>
 
       <div className="mt-6 max-w-3xl">
-        <span className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">{w.year} · {w.sector}</span>
-        <h1 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight text-[#1A2B4A] leading-tight">{w.title}</h1>
-        <p className="mt-3 text-lg text-gray-500">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
+        <span className="text-[15px] font-semibold text-[#8a5a2b]">{w.year} · {w.sector}</span>
+        <h1 className="mt-3 text-5xl md:text-6xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.06]">{w.title}</h1>
+        <p className="mt-3 text-lg text-[#6e6e73]">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           {w.links.map(([label, href], i) => <Btn key={href} href={href} ghost={i > 0}>{label}</Btn>)}
         </div>
@@ -32,14 +32,14 @@ export default function CaseStudy() {
       {/* Results first: what changed */}
       <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
         {w.results.map((r) => (
-          <div key={r} className="rounded-2xl bg-[#F7F8FA] p-5 text-sm font-semibold text-[#1A2B4A]">{r}</div>
+          <div key={r} className="rounded-[28px] bg-[#F5F5F7] p-5 text-sm font-semibold text-[#1A2B4A]">{r}</div>
         ))}
       </div>
 
       {w.image && (
         <figure className="mt-10 m-0">
           <img src={w.image.src} alt={w.image.alt} className="w-full max-h-[560px] object-cover object-top rounded-3xl border border-gray-100" />
-          <figcaption className="mt-3 text-sm text-gray-500">{w.image.caption}</figcaption>
+          <figcaption className="mt-3 text-sm text-[#6e6e73]">{w.image.caption}</figcaption>
         </figure>
       )}
       {w.video && (
@@ -47,7 +47,7 @@ export default function CaseStudy() {
           <div className="aspect-video rounded-3xl overflow-hidden border border-gray-100">
             <iframe src={w.video} title={w.videoCaption} loading="lazy" allow="autoplay; fullscreen" allowFullScreen className="w-full h-full" />
           </div>
-          <figcaption className="mt-3 text-sm text-gray-500">{w.videoCaption}</figcaption>
+          <figcaption className="mt-3 text-sm text-[#6e6e73]">{w.videoCaption}</figcaption>
         </figure>
       )}
 
@@ -73,8 +73,8 @@ export default function CaseStudy() {
         </Item>
       </div>
 
-      <div className="mt-14 rounded-2xl bg-[#F7F8FA] p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <p className="text-gray-600">Need something like this?</p>
+      <div className="mt-14 rounded-[28px] bg-[#F5F5F7] p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <p className="text-[#515154]">Need something like this?</p>
         <div className="flex flex-wrap gap-3"><Btn to="/contact?topic=services">Request a proposal</Btn><Btn to="/work" ghost>More sample work</Btn></div>
       </div>
     </Page>

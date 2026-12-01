@@ -177,7 +177,7 @@ function EnterpriseQuoteForm() {
           <CheckCircle2 className="w-8 h-8 text-green-500" />
         </div>
         <h3 className="text-xl font-semibold text-gray-900">Request Sent!</h3>
-        <p className="mt-2 text-gray-500 text-sm">
+        <p className="mt-2 text-[#6e6e73] text-sm">
           Our sales team will reach out within 1 business day with a custom quote.
         </p>
         <Button variant="outline" className="mt-6 rounded-full" onClick={() => setStatus("idle")}>
@@ -365,7 +365,7 @@ export default function Pricing() {
                       const value = plan.features[feature];
                       return (
                         <li key={feature} className="flex items-center justify-between gap-3 text-sm">
-                          <span className={plan.highlight ? "text-white/60" : "text-gray-500"}>
+                          <span className={plan.highlight ? "text-white/60" : "text-[#6e6e73]"}>
                             {feature}
                           </span>
                           {value === true ? (
@@ -387,7 +387,7 @@ export default function Pricing() {
           </div>
 
           {/* Money-back guarantee badge */}
-          <div className="mt-10 flex items-center justify-center gap-2 text-sm text-gray-500">
+          <div className="mt-10 flex items-center justify-center gap-2 text-sm text-[#6e6e73]">
             <ShieldCheck className="w-5 h-5 text-[#16a34a]" />
             30-day money-back guarantee on Pro plans
           </div>
@@ -408,8 +408,8 @@ export default function Pricing() {
           <div className="rounded-3xl border border-gray-100 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[#F7F8FA]">
-                  <th className="text-left font-semibold text-gray-500 px-6 py-4">Feature</th>
+                <tr className="bg-[#F5F5F7]">
+                  <th className="text-left font-semibold text-[#6e6e73] px-6 py-4">Feature</th>
                   {PLANS.map((plan) => (
                     <th key={plan.name} className="text-center font-semibold text-gray-900 px-6 py-4">
                       {plan.name}
@@ -419,8 +419,8 @@ export default function Pricing() {
               </thead>
               <tbody>
                 {FEATURE_ROWS.map((row, idx) => (
-                  <tr key={row} className={idx % 2 === 0 ? "bg-white" : "bg-[#F7F8FA]/50"}>
-                    <td className="px-6 py-4 text-gray-600">{row}</td>
+                  <tr key={row} className={idx % 2 === 0 ? "bg-white" : "bg-[#F5F5F7]/50"}>
+                    <td className="px-6 py-4 text-[#515154]">{row}</td>
                     {PLANS.map((plan) => (
                       <td key={plan.name} className="px-6 py-4 text-center">
                         <FeatureCell value={plan.features[row]} />
@@ -435,7 +435,7 @@ export default function Pricing() {
       </section>
 
       {/* FAQ */}
-      <section className="py-24 bg-[#F7F8FA]">
+      <section className="py-24 bg-[#F5F5F7]">
         <div className="max-w-3xl mx-auto px-6">
           <h2 className="text-3xl font-bold text-gray-900 text-center tracking-tight">
             Frequently asked questions
@@ -446,7 +446,7 @@ export default function Pricing() {
                 <AccordionTrigger className="text-left text-gray-900 hover:no-underline">
                   {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-gray-500">{faq.a}</AccordionContent>
+                <AccordionContent className="text-[#6e6e73]">{faq.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
@@ -463,11 +463,11 @@ export default function Pricing() {
             <h2 className="mt-4 text-3xl font-bold text-gray-900 tracking-tight">
               Need a custom quote?
             </h2>
-            <p className="mt-3 text-gray-500">
+            <p className="mt-3 text-[#6e6e73]">
               Tell us about your team and we'll put together an Enterprise plan that fits.
             </p>
           </div>
-          <div className="p-8 md:p-10 rounded-3xl bg-[#F7F8FA] border border-gray-100">
+          <div className="p-8 md:p-10 rounded-3xl bg-[#F5F5F7] border border-gray-100">
             <EnterpriseQuoteForm />
           </div>
         </div>

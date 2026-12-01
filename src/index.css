@@ -65,7 +65,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.003em;
   }
+  h1, h2, h3 { letter-spacing: -0.03em; }
 }
 
 /* Research papers: print edition */
@@ -77,3 +81,11 @@
 .paper-print figure, .paper-print .paper-table tr { break-inside: avoid; }
 .paper-print p { font-size: 10.5pt; line-height: 1.6; }
 .paper-print li { font-size: 10pt; }
+
+/* Apple-style marketing system, Instracta colours */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+.glow-teal { background: radial-gradient(closest-side, rgba(90,179,198,.30), transparent); }
+.glow-tan { background: radial-gradient(closest-side, rgba(212,165,116,.30), transparent); }
+.soft-shadow { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 40px rgba(0,0,0,.07); }
