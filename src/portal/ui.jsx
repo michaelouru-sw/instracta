@@ -80,7 +80,7 @@ export const Field = ({ label, children, hint }) => (
   </label>
 );
 
-export function Modal({ title, onClose, children, wide }) {
+export function Modal({ title, onClose, children, wide, huge }) {
   useEffect(() => {
     const k = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -88,7 +88,7 @@ export function Modal({ title, onClose, children, wide }) {
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/40 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cx("w-full bg-white rounded-t-[28px] sm:rounded-[28px] shadow-2xl max-h-[92vh] overflow-auto", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+      <div className={cx("w-full bg-white rounded-t-[28px] sm:rounded-[28px] shadow-2xl max-h-[92vh] overflow-auto", huge ? "sm:max-w-6xl" : wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
         <header className="flex items-center justify-between px-7 pt-6">
           <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
           <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><X className="w-4 h-4" /></button>

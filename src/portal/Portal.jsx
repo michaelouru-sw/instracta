@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { Routes, Route, Navigate, NavLink, Link, useLocation } from "react-router-dom";
 import { Loader2, LogOut, Home } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -19,10 +19,10 @@ export default function Portal() {
   if (!cfg) return <Notice title="Your account has no access yet" body="Please contact the Instracta team." action={<button onClick={signOut} className="underline">Sign out</button>} />;
 
   const nav = cfg.routes.filter((r) => r.label);
-  const activeNav = (r) => {
-    const here = loc.pathname.replace(/^\/portal\/?/, "");
-    return r.path === "" ? here === "" : here === r.path || here.startsWith(`${r.path}/`);
-  };
+  const here = loc.pathname.replace(/^\/portal\/?/, "");
+  const matches = nav.filter((r) => (r.path === "" ? here === "" : here === r.path || here.startsWith(`${r.path}/`)));
+  const best = matches.sort((x, y) => y.path.length - x.path.length)[0];
+  const activeNav = (r) => r === best;
 
   return (
     <div className="min-h-screen bg-[#f5f5f7] lg:flex">
@@ -31,13 +31,16 @@ export default function Portal() {
           <Link to="/" className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
         </div>
         <div className="hidden lg:block px-6 pb-4"><Badge tone={role}>{cfg.label}</Badge></div>
-        <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible px-3 py-2 lg:py-0 lg:flex-1">
-          {nav.map((r) => (
-            <NavLink key={r.path} to={`/portal/${r.path}`.replace(/\/$/, "")} end
+        <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto px-3 py-2 lg:py-0 lg:flex-1">
+          {nav.map((r, i) => (
+            <Fragment key={r.path}>
+            {r.group && nav[i - 1]?.group !== r.group && <p className="hidden lg:block px-3.5 pt-5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#a1a1a6]">{r.group}</p>}
+            <NavLink to={`/portal/${r.path}`.replace(/\/$/, "")} end
               className={cx("flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 h-11 text-[14px] font-medium transition-colors",
                 activeNav(r) ? "bg-[#1A2B4A] text-white" : "text-[#424245] hover:bg-black/[.05]")}>
               <r.icon className="w-[18px] h-[18px]" />{r.label}
             </NavLink>
+            </Fragment>
           ))}
         </nav>
         <div className="hidden lg:block p-4 border-t border-black/[.06]">

@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Plus, Trash2 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useRows, useRefresh, save, remove, num, day } from "../../data";
+import { PageTitle, Panel, DataTable, Badge, Btn, Modal, Field, inputCls, ErrorLine } from "../../ui";
+import { Select, slugify, useAction, pct } from "./shared";
+
+export const GOALS = [["leads", "Collect leads"], ["preorder", "Sell a pre-order"], ["sales", "Sell a product"], ["webinar", "Webinar sign-up"]];
+
+// Ready-made step layouts so a funnel is usable in one click.
+const BLUEPRINTS = {
+  leads: [
+    { kind: "landing", slug: "start", title: "Landing page", content: { headline: "Your headline here", sub: "One sentence on what they get.", bullets: ["Benefit one", "Benefit two", "Benefit three"], cta: "Get it free" } },
+    { kind: "optin", slug: "join", title: "Sign-up", content: { headline: "Where should we send it?", sub: "Enter your email to get instant access.", cta: "Send it to me" } },
+    { kind: "thanks", slug: "thanks", title: "Thank you", content: { headline: "Check your inbox", sub: "We sent you a confirmation email. Click the link inside to finish." } },
+  ],
+  webinar: [
+    { kind: "landing", slug: "start", title: "Webinar page", content: { headline: "Join our free live webinar", sub: "Date and time here.", bullets: ["What you will learn", "Live Q&A", "Free replay"], cta: "Save my seat" } },
+    { kind: "optin", slug: "register", title: "Register", content: { headline: "Reserve your seat", sub: "We will email the link.", cta: "Register" } },
+    { kind: "thanks", slug: "thanks", title: "You are registered", content: { headline: "You are in", sub: "Confirm your email so the reminder reaches you." } },
+  ],
+  preorder: [
+    { kind: "landing", slug: "start", title: "Sales page", content: { headline: "Pre-order at the early-bird price", sub: "Limited spots.", bullets: ["Benefit one", "Benefit two", "Lifetime updates"], cta: "Reserve my spot" } },
+    { kind: "checkout", slug: "checkout", title: "Checkout", content: { headline: "Reserve your spot", sub: "Choose a quantity and enter your details." } },
+    { kind: "upsell", slug: "offer", title: "Add-on offer", content: { headline: "Add this for less", sub: "One-time offer, only on this page.", cta: "Yes, add it", decline_label: "No thanks" } },
+    { kind: "thanks", slug: "thanks", title: "Thank you", content: { headline: "You are on the list", sub: "We emailed your reservation." } },
+  ],
+};
+BLUEPRINTS.sales = BLUEPRINTS.preorder;
+
+export default function Funnels() {
+  const nav = useNavigate();
+  const refresh = useRefresh();
+  const [f, setF] = useState(null);
+  const act = useAction();
+  const q = useRows("mk_funnels", { order: ["created_at", false], size: 100 });
+  const st = useRows("mk_funnel_stats", { order: null, size: 1000 });
+  const first = {}, last = {};
+  (st.data?.rows || []).forEach((r) => { if (!first[r.funnel_id] || r.position < first[r.funnel_id].position) first[r.funnel_id] = r; if (!last[r.funnel_id] || r.position > last[r.funnel_id].position) last[r.funnel_id] = r; });
+  const create = () => act.run(async () => {
+    const fn = await save("mk_funnels", { name: f.name, slug: f.slug, goal: f.goal });
+    const steps = (BLUEPRINTS[f.goal] || BLUEPRINTS.leads).map((s, i) => ({ ...s, funnel_id: fn.id, position: i }));
+    const { error } = await supabase.from("mk_funnel_steps").insert(steps); if (error) throw error;
+    refresh(); nav(`/portal/marketing/funnels/${fn.id}`);
+  });
+  return (
+    <>
+      <PageTitle title="Funnels" sub="Guide visitors step by step: landing page, sign-up or checkout, upsell, thank-you. See where people drop off." action={<Btn onClick={() => setF({ name: "", slug: "", goal: "leads" })}><Plus className="w-4 h-4" />New funnel</Btn>} />
+      <Panel pad={false}>
+        <DataTable query={q} page={0} setPage={() => {}} size={100} empty="No funnels yet." onRow={(r) => nav(`/portal/marketing/funnels/${r.id}`)}
+          columns={[
+            { key: "name", label: "Funnel", render: (r) => <div><p className="font-medium">{r.name}</p><p className="text-xs text-[#86868b] font-mono">/f/{r.slug}</p></div> },
+            { key: "goal", label: "Goal", render: (r) => GOALS.find((g) => g[0] === r.goal)?.[1] },
+            { key: "v", label: "Visitors", right: true, render: (r) => <span className="tabular-nums">{num(first[r.id]?.visitors || 0)}</span> },
+            { key: "c", label: "Reached the end", right: true, render: (r) => <span className="tabular-nums">{pct(last[r.id]?.visitors, first[r.id]?.visitors)}</span> },
+            { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "live" ? "active" : r.status === "paused" ? "past_due" : "draft"}>{r.status}</Badge> },
+            { key: "created_at", label: "Created", render: (r) => day(r.created_at) },
+            { key: "x", label: "", right: true, render: (r) => <button onClick={(e) => { e.stopPropagation(); confirm(`Delete funnel "${r.name}" and its analytics?`) && remove("mk_funnels", r.id).then(refresh); }} className="text-[#a1a1a6] hover:text-[#b42318]"><Trash2 className="w-4 h-4" /></button> },
+          ]} />
+      </Panel>
+      {f && (
+        <Modal title="New funnel" onClose={() => setF(null)}>
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); create(); }}>
+            <Field label="Name"><input required autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value, slug: slugify(e.target.value) })} className={inputCls} /></Field>
+            <Field label="Address" hint={f.slug ? `${window.location.origin}/f/${f.slug}` : undefined}><input required value={f.slug} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} className={`${inputCls} font-mono`} /></Field>
+            <Field label="Goal" hint="Pre-fills the right pages. You can change everything after."><Select value={f.goal} onChange={(v) => setF({ ...f, goal: v })} options={GOALS} /></Field>
+            <ErrorLine error={act.err} /><Btn type="submit" busy={act.busy}>Create funnel</Btn>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}

@@ -20,6 +20,7 @@ import Signup from '@/pages/Signup'
 import AuthCallback from '@/pages/AuthCallback'
 import SetPassword from '@/pages/SetPassword'
 import Portal from '@/portal/Portal'
+import { FunnelPage, FormPage, OfferPage } from '@/pages/MarketingPublic'
 
 const queryClient = new QueryClient()
 
@@ -48,6 +49,9 @@ function App() {
             <Route path="/research/:slug/print" element={<PaperPrint />} />
             <Route path="/contact" element={<MarketingPage><Contact /></MarketingPage>} />
 
+            <Route path="/f/:slug/:step?" element={<FunnelPage />} />
+            <Route path="/subscribe/:slug" element={<FormPage />} />
+            <Route path="/preorder/:slug" element={<OfferPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
