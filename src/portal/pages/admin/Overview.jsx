@@ -13,6 +13,7 @@ export default function AdminOverview() {
   const stats = useRpc("admin_stats");
   const recent = useRows("audit_log", { select: "id, at, action, entity, meta, actor:profiles(full_name, email)", order: ["at", false], size: 7 });
   const due = useRows("invoices", { select: "id, number, total_cents, currency, due_at, org:organisations(name)", filters: [["status", "eq", "sent"]], order: ["due_at", true], size: 5 });
+  const tix = useRows("tickets", { select: "id, number, subject, priority, org:organisations(name)", filters: [["status", "eq", "open"]], order: ["updated_at", false], size: 5 });
   const refresh = useRefresh();
   const [modal, setModal] = useState(null);
   const s = stats.data || {};
@@ -40,6 +41,12 @@ export default function AdminOverview() {
           </ul>
         </Panel>
       </div>
+      <Panel className="mt-5" title={`Open tickets${s.open_tickets ? ` (${s.open_tickets})` : ""}`} action={<Link to="/portal/support" className="text-sm font-medium text-[#1A2B4A]">All tickets</Link>}>
+        <ul className="divide-y divide-black/[.06]">
+          {(tix.data?.rows || []).map((t) => <li key={t.id}><Link to={`/portal/support/${t.id}`} className="py-3 flex justify-between gap-3 hover:opacity-70"><span><span className="font-medium">{t.subject}</span> <span className="text-[#86868b]">{t.org?.name}</span></span>{t.priority === "high" && <Badge tone="void">high</Badge>}</Link></li>)}
+          {!tix.isLoading && !(tix.data?.rows || []).length && <li className="text-[#6e6e73]">No open tickets.</li>}
+        </ul>
+      </Panel>
       {["funder", "subscriber"].includes(modal) && <InviteModal role={modal} onClose={() => setModal(null)} onDone={refresh} />}
       {modal === "invoice" && <NewInvoiceModal onClose={() => setModal(null)} onDone={refresh} />}
       {modal === "key" && <IssueKeyModal onClose={() => setModal(null)} onDone={refresh} />}

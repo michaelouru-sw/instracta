@@ -4,14 +4,14 @@ One sign-in (`/login`) for everyone. The role on the user's profile decides what
 
 | Role | Sees |
 |---|---|
-| `admin` | Funders, subscribers, invoices, activation keys, audit log. Adds, suspends and removes people. |
+| `admin` | Support tickets, funders, subscribers, invoices, activation keys, audit log. Adds, suspends and removes people. |
 | `funder` | Their own reports, impact and reach. |
 | `subscriber` | Their plan, licence keys and invoices. |
 
 Public sign-up always creates a **subscriber**. Funders and admins are only created by an admin (invitation email).
 
 ## One-time setup
-1. **Supabase → SQL editor:** run `supabase/migrations/0003_portal.sql` (after 0001 and 0002).
+1. **Supabase → SQL editor:** run `0003_portal.sql`, then `0004_support.sql` (after 0001 and 0002).
 2. Sign up on the site, then make yourself admin (SQL editor):
    `update profiles set role = 'admin' where email = 'you@example.com';`
 3. **Vercel → Environment variables** (the admin API needs these; never put them in `VITE_*`):
