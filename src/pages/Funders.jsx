@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { Page, PageHead, Btn } from "@/components/site/parts";
+import { CONTACT_EMAIL, CONTACT_PHONE, PILOT } from "@/lib/site";
 
 const DOCS = [
   [
@@ -39,7 +40,7 @@ const DOCS = [
   ]
 ];
 
-const MAIL = "michaelouru2@gmail.com";
+const MAIL = CONTACT_EMAIL;
 const req = (what) => `mailto:${MAIL}?subject=${encodeURIComponent("Request: " + what)}`;
 
 function KV({ rows }) {
@@ -61,7 +62,7 @@ export default function Funders() {
         ["Registration", "Business name BN-6ASR3RYZ. Active. Registered 4 February 2026."],
         ["Business", "eLearning consulting services"],
         ["Address", "Eagle House, Ndemi Road, Kilimani, Nairobi. P.O. Box 55888-00100, Nairobi"],
-        ["Contact", MAIL + " · +254 715 440 817"],
+        ["Contact", MAIL + " · " + CONTACT_PHONE],
         ["Structure", "Registered business name today. A company and a not-for-profit or fiscal sponsor are planned before the pilot."],
       ]} />
       <H>People</H>
@@ -85,10 +86,10 @@ export default function Funders() {
         </table>
       </div>
       <H>Results to date</H>
-      <p className="mt-3 text-gray-600 max-w-xl">Reach has not started. The first cohort report will be published here after the pilot begins in April 2027.</p>
+      <p className="mt-3 text-gray-600 max-w-xl">Reach has not started. The first cohort report will be published here after the pilot begins in {PILOT}.</p>
       <H>Funding</H>
       <p className="mt-3 text-gray-600 max-w-xl">Funders and amounts will be listed here, with the purpose of each grant.</p>
-      <div className="mt-8"><Btn to="/contact">Contact us</Btn></div>
+      <div className="mt-8"><Btn to="/contact?topic=funding">Contact us</Btn></div>
     </Page>
   );
 }

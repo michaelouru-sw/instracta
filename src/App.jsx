@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from './Layout'
 import { AuthProvider } from '@/lib/AuthContext'
@@ -8,7 +8,7 @@ import Pricing from '@/pages/Pricing'
 import Stand from '@/pages/Stand'
 import Initiatives from '@/pages/Initiatives'
 import Products from '@/pages/Products'
-import Work from '@/pages/Work'
+import Services from '@/pages/Services'
 import Funders from '@/pages/Funders'
 import Research from '@/pages/Research'
 import Paper from '@/pages/Paper'
@@ -40,7 +40,8 @@ function App() {
             <Route path="/stand" element={<MarketingPage><Stand /></MarketingPage>} />
             <Route path="/initiatives" element={<MarketingPage><Initiatives /></MarketingPage>} />
             <Route path="/products" element={<MarketingPage><Products /></MarketingPage>} />
-            <Route path="/work" element={<MarketingPage><Work /></MarketingPage>} />
+            <Route path="/services" element={<MarketingPage><Services /></MarketingPage>} />
+            <Route path="/work" element={<Navigate to="/services" replace />} />
             <Route path="/funders" element={<MarketingPage><Funders /></MarketingPage>} />
             <Route path="/research" element={<MarketingPage><Research /></MarketingPage>} />
             <Route path="/research/:slug" element={<MarketingPage><Paper /></MarketingPage>} />

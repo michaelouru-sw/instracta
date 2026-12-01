@@ -3,15 +3,17 @@ import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { CONTACT_EMAIL } from "@/lib/site";
 
-const TOPICS = [
-  "Sponsoring or partnering on Reach",
-  "Instracta Builder",
-  "Instracta LMS",
-  "Instracta Retain",
-  "Learning services",
+export const TOPICS = [
+  "Funding or sponsoring Reach",
+  "Learning services (consultancy)",
+  "Instracta products",
   "Something else",
 ];
+
+// Links like /contact?topic=services pre-select the right topic.
+export const TOPIC_BY_KEY = { funding: TOPICS[0], services: TOPICS[1], products: TOPICS[2] };
 
 // Same Web3Forms integration as before (VITE_WEB3FORMS_KEY), with topic and organisation added.
 export default function ContactForm({ defaultTopic = TOPICS[0] }) {
@@ -34,7 +36,7 @@ export default function ContactForm({ defaultTopic = TOPICS[0] }) {
           message: form.message,
           subject: `New contact from ${form.name} (${form.topic}) - Instracta`,
           from_name: "Instracta Website",
-          to: "michaelouru2@gmail.com",
+          to: CONTACT_EMAIL,
         }),
       });
       const data = await res.json();
@@ -72,7 +74,7 @@ export default function ContactForm({ defaultTopic = TOPICS[0] }) {
       <div><label className={label} htmlFor="cf-msg">Message</label>
         <Textarea id="cf-msg" required rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="rounded-xl bg-white resize-none" /></div>
       {status === "error" && (
-        <p className="text-sm text-red-600" role="alert">Something went wrong. Please try again or email michaelouru2@gmail.com.</p>
+        <p className="text-sm text-red-600" role="alert">Something went wrong. Please try again or email {CONTACT_EMAIL}.</p>
       )}
       <Button type="submit" disabled={status === "sending"} className="w-full h-12 rounded-xl bg-[#1A2B4A] hover:bg-[#23385C] text-white">
         {status === "sending" ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</>) : "Send"}

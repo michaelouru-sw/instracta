@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { motion } from "framer-motion";
 import { Check, X, ShieldCheck, Loader2, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -150,7 +151,7 @@ function EnterpriseQuoteForm() {
           message: form.message,
           subject: `Enterprise Quote Request from ${form.name} - Instracta`,
           from_name: "Instracta Pricing Page",
-          to: "michaelouru2@gmail.com",
+          to: CONTACT_EMAIL,
         }),
       });
       const data = await response.json();
@@ -253,7 +254,7 @@ function EnterpriseQuoteForm() {
       </Button>
       {status === "error" && (
         <p className="text-sm text-[#dc2626] text-center">
-          Something went wrong. Please try again or email michaelouru2@gmail.com directly.
+          Something went wrong. Please try again or email {CONTACT_EMAIL} directly.
         </p>
       )}
     </form>

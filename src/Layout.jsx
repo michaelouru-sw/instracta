@@ -21,13 +21,11 @@ export default function Layout({ children }) {
   }, []);
 
   const navLinks = [
-    { label: "What we stand for", href: "/stand" },
     { label: "Initiatives", href: "/initiatives" },
+    { label: "Services", href: "/services" },
     { label: "Products", href: "/products" },
-    { label: "Work with us", href: "/work" },
-    { label: "Research", href: "/research" },
-    { label: "For funders", href: "/funders" },
-    { label: "Pricing", href: "/pricing" },
+    { label: "Evidence", href: "/research" },
+    { label: "About", href: "/stand" },
   ];
 
   const goToLink = (href) => {
@@ -241,7 +239,7 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-xs uppercase tracking-[0.2em] text-white/40 font-semibold mb-4">Explore</h4>
               <ul className="space-y-2.5 text-sm">
-                {[["What we stand for", "/stand"], ["Initiatives", "/initiatives"], ["Products", "/products"], ["Work with us", "/work"], ["Research", "/research"], ["For funders", "/funders"], ["Contact", "/contact"]].map(([l, h]) => (
+                {[["Initiatives", "/initiatives"], ["Services", "/services"], ["Products", "/products"], ["Evidence", "/research"], ["About", "/stand"], ["For funders", "/funders"], ["Contact", "/contact"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="text-white/75 hover:text-white">{l}</Link></li>
                 ))}
               </ul>

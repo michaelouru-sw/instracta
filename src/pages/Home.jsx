@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Page, Btn } from "@/components/site/parts";
+import { CLIENTS, PORTFOLIO_URL } from "@/lib/site";
 
+// One door per audience: funders, institutions, and people who need tools.
 const DOORS = [
-  ["What we stand for", "Access, evidence, local ownership", "The three commitments behind our work.", "/stand"],
-  ["Initiatives", "Free skills for young people", "Instracta Reach, educator skills, community service and research.", "/initiatives"],
-  ["Products", "Tools to build, run and track learning", "Course builder, learning platform, Retain and Moodle tools.", "/products"],
+  ["Fund us", "Free skills for young Kenyans", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor"],
+  ["Hire us", "Learning design, done for you", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services"],
+  ["Use our tools", "Build, run and track learning", "Builder, LMS, Retain and Moodle plugins.", "/products", "See our products"],
 ];
 
 export default function Home() {
@@ -16,8 +18,8 @@ export default function Home() {
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-[#1A2B4A] leading-[1.08]">Learning that shows its results.</h1>
           <p className="mt-6 text-xl text-gray-500 leading-relaxed">We build learning programmes and tools that track what changes.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Btn to="/initiatives">See our initiatives</Btn>
-            <Btn to="/products" ghost>See our products</Btn>
+            <Btn to="/contact">Talk to us</Btn>
+            <Btn to="/stand" ghost>What we stand for</Btn>
           </div>
         </div>
         <figure className="relative m-0">
@@ -27,6 +29,25 @@ export default function Home() {
           </span>
         </figure>
       </div>
+
+      {/* Three doors */}
+      <div className="mt-16 grid md:grid-cols-3 gap-6">
+        {DOORS.map(([tag, h, p, to, cta]) => (
+          <Link key={to} to={to} className="group flex flex-col rounded-2xl border border-gray-200 p-7 hover:border-[#5AB3C6] hover:shadow-sm transition">
+            <span className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">{tag}</span>
+            <h2 className="mt-3 text-xl font-semibold text-[#1A2B4A]">{h}</h2>
+            <p className="mt-2 text-gray-500 text-sm leading-relaxed">{p}</p>
+            <span className="mt-5 inline-flex items-center text-sm font-medium text-[#1A2B4A]">{cta} <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-1 transition-transform" /></span>
+          </Link>
+        ))}
+      </div>
+
+      {/* Proof */}
+      <div className="mt-6 rounded-2xl bg-[#F7F8FA] px-7 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <p className="text-sm text-gray-600">Past clients include {CLIENTS}.</p>
+        <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1A2B4A] underline">See sample work</a>
+      </div>
+
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-5">
         {[
           ["/img/facilitator.jpg", "A facilitator speaking with learners at a shared desk", "20% center"],
@@ -36,17 +57,12 @@ export default function Home() {
           <img key={src} src={src} alt={alt} loading="lazy" width="1600" height="1067" style={{ objectPosition: pos }} className="w-full aspect-[4/3] object-cover rounded-2xl" />
         ))}
       </div>
-      <div className="mt-20 grid md:grid-cols-3 gap-6">
-        {DOORS.map(([tag, h, p, to]) => (
-          <Link key={to} to={to} className="group block rounded-2xl border border-gray-200 p-7 hover:border-[#5AB3C6] hover:shadow-sm transition">
-            <span className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">{tag}</span>
-            <h3 className="mt-3 text-xl font-semibold text-[#1A2B4A]">{h}</h3>
-            <p className="mt-2 text-gray-500 text-sm leading-relaxed">{p}</p>
-            <span className="mt-5 inline-flex items-center text-sm font-medium text-[#1A2B4A]">Read more <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-1 transition-transform" /></span>
-          </Link>
-        ))}
+
+      {/* Brand line + one contact action */}
+      <div className="mt-16 text-center">
+        <Link to="/stand" className="text-sm uppercase tracking-[0.2em] text-[#1F5B6B] font-semibold hover:underline">Access · Evidence · Local ownership</Link>
+        <div className="mt-6"><Btn to="/contact">Talk to us</Btn></div>
       </div>
-      <p className="mt-14 text-sm text-gray-500">Past clients include Oxfam Novib, UNICEF, UNESCO, ILO and KCA University.</p>
     </Page>
   );
 }
