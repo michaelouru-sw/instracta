@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Page, PageHead, Item, Btn, Chip } from "@/components/site/parts";
+import { Page, PageHead, Btn, Chip, Tile } from "@/components/site/parts";
+import { FlaskConical, GraduationCap, HeartHandshake } from "lucide-react";
 import { PILOT } from "@/lib/site";
 
 export default function Initiatives() {
@@ -8,17 +9,17 @@ export default function Initiatives() {
       <PageHead tag="Initiatives" title="Work we do for learners, not clients." lead="Free skills for young Kenyans, funded by sponsors and reported openly." />
 
       {/* Reach: the lead initiative for grants and sponsors */}
-      <section className="mt-12 rounded-[36px] bg-[#1A2B4A] text-white p-8 md:p-12">
+      <section className="relative overflow-hidden mt-14 rounded-[40px] bg-[#1A2B4A] text-white p-8 md:p-14"><div className="glow-teal absolute -right-24 -top-32 w-[460px] h-[460px] pointer-events-none" />
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Instracta Reach</h2>
+          <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.04em]">Instracta Reach</h2>
           <Chip dark>In preparation · pilot planned {PILOT}</Chip>
         </div>
-        <p className="mt-4 text-lg text-white/80 max-w-2xl leading-relaxed">Free AI and digital skills for young Kenyans. Sponsors fund seats. Universities and colleges deliver.</p>
+        <p className="mt-5 text-xl md:text-2xl text-white/80 max-w-2xl leading-snug tracking-tight">Free AI and digital skills for young Kenyans. Sponsors fund seats. Universities and colleges deliver.</p>
         <div className="mt-8 grid sm:grid-cols-3 gap-4 text-sm">
           {[["Sponsors fund", "Each sponsor pays for learner seats."], ["Institutions teach", "Partner universities and colleges deliver the training."], ["We report", "Completion and skills gain, published for every cohort."]].map(([h, p], i) => (
-            <div key={h} className="rounded-2xl bg-white/5 border border-white/10 p-5">
-              <div className="text-[#D4A574] font-semibold">0{i + 1}</div>
-              <div className="mt-1 font-semibold text-base">{h}</div>
+            <div key={h} className="rounded-[24px] bg-white/[.07] ring-1 ring-white/10 backdrop-blur p-6">
+              <div className="text-4xl font-bold tracking-tighter text-[#D4A574]">0{i + 1}</div>
+              <div className="mt-3 font-bold text-xl tracking-tight">{h}</div>
               <p className="mt-1 text-white/70">{p}</p>
             </div>
           ))}
@@ -29,16 +30,20 @@ export default function Initiatives() {
         </div>
       </section>
 
-      <div className="mt-12">
-        <Item title="Research" chip="Ongoing" actions={<Btn to="/research" ghost>Read the papers</Btn>}>
-          <p>Adaptive e-learning for Africa and the wider Global South.</p>
-        </Item>
-        <Item title="Educator Skills" chip="Planned" actions={<Btn to="/contact?topic=funding" ghost>Partner with us</Btn>}>
-          <p>Short practical training for teachers, lecturers and trainers on online teaching and using AI well. Open to public and community institutions.</p>
-        </Item>
-        <Item title="Community Service" chip="Planned" actions={<Btn to="/contact?topic=funding" ghost>Invite us</Btn>}>
-          <p>We give time and skills back: free digital skills sessions and learning-technology support for schools, youth groups and community organisations near us in Nairobi.</p>
-        </Item>
+      <div className="mt-4 grid md:grid-cols-3 gap-4">
+        {[
+          [FlaskConical, "Research", "Ongoing", "Adaptive e-learning for Africa and the wider Global South.", <Btn key="a" to="/research" ghost>Read the papers</Btn>, "teal"],
+          [GraduationCap, "Educator Skills", "Planned", "Short practical training for teachers, lecturers and trainers on online teaching and using AI well. Open to public and community institutions.", <Btn key="b" to="/contact?topic=funding" ghost>Partner with us</Btn>, "tan"],
+          [HeartHandshake, "Community Service", "Planned", "We give time and skills back: free digital skills sessions and learning-technology support for schools, youth groups and community organisations near us in Nairobi.", <Btn key="c" to="/contact?topic=funding" ghost>Invite us</Btn>, "light"],
+        ].map(([Icon, h, chip, p, act, tone]) => (
+          <Tile key={h} tone={tone} className="min-h-[400px] flex flex-col">
+            <div className="w-14 h-14 rounded-2xl bg-white/70 flex items-center justify-center"><Icon className="w-7 h-7 text-[#1A2B4A]" strokeWidth={1.6} /></div>
+            <h2 className="mt-6 text-3xl font-bold tracking-[-0.03em]">{h}</h2>
+            <div className="mt-3"><Chip>{chip}</Chip></div>
+            <p className="mt-4 text-[17px] leading-snug text-[#515154]">{p}</p>
+            <div className="mt-auto pt-6">{act}</div>
+          </Tile>
+        ))}
       </div>
 
       <div className="mt-10 rounded-[28px] bg-[#F5F5F7] p-7 grid md:grid-cols-2 gap-6">

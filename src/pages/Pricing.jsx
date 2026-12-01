@@ -176,7 +176,7 @@ function EnterpriseQuoteForm() {
         <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
           <CheckCircle2 className="w-8 h-8 text-green-500" />
         </div>
-        <h3 className="text-xl font-semibold text-gray-900">Request Sent!</h3>
+        <h3 className="text-xl font-semibold text-[#1d1d1f]">Request Sent!</h3>
         <p className="mt-2 text-[#6e6e73] text-sm">
           Our sales team will reach out within 1 business day with a custom quote.
         </p>
@@ -267,12 +267,12 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-white">
       {/* Hero */}
-      <section className="relative pt-40 pb-20 overflow-hidden bg-gradient-to-br from-[#1A2B4A] to-[#5AB3C6]">
+      <section className="relative pt-40 pb-20 overflow-hidden bg-black">
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <motion.span
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-xs uppercase tracking-[0.25em] text-[#5AB3C6] font-semibold"
+            className="text-[15px] text-[#D4A574] font-semibold"
           >
             Pricing
           </motion.span>
@@ -280,7 +280,7 @@ export default function Pricing() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mt-4 text-4xl md:text-5xl font-extrabold text-white tracking-tight"
+            className="mt-4 text-5xl md:text-7xl font-bold text-white tracking-[-0.04em]"
           >
             Simple, honest pricing.
           </motion.h1>
@@ -288,7 +288,7 @@ export default function Pricing() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mt-5 text-white/70 text-lg font-light leading-relaxed"
+            className="mt-5 text-[#a1a1a6] text-xl md:text-2xl leading-snug tracking-tight"
           >
             Start free. Upgrade when your team is ready. No hidden fees, no long-term contracts.
           </motion.p>
@@ -322,7 +322,7 @@ export default function Pricing() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className={`rounded-3xl p-8 border ${
+                  className={`rounded-[32px] p-9 border ${
                     plan.highlight
                       ? "bg-[#1A2B4A] border-[#1A2B4A] shadow-[0_8px_30px_rgba(0,0,0,.12)] md:-translate-y-3"
                       : "bg-white border-gray-100 shadow-[0_1px_3px_rgba(0,0,0,.06)]"
@@ -333,11 +333,11 @@ export default function Pricing() {
                       Most Popular
                     </span>
                   )}
-                  <h3 className={`text-xl font-bold ${plan.highlight ? "text-white" : "text-gray-900"}`}>
+                  <h3 className={`text-xl font-bold ${plan.highlight ? "text-white" : "text-[#1d1d1f]"}`}>
                     {plan.name}
                   </h3>
                   <div className="mt-4 flex items-baseline gap-1">
-                    <span className={`text-4xl font-extrabold ${plan.highlight ? "text-white" : "text-gray-900"}`}>
+                    <span className={`text-6xl font-bold tracking-[-0.04em] ${plan.highlight ? "text-white" : "text-[#1d1d1f]"}`}>
                       ${price}
                     </span>
                     <span className={`text-sm ${plan.highlight ? "text-white/50" : "text-gray-400"}`}>
@@ -351,7 +351,7 @@ export default function Pricing() {
                   )}
 
                   <Button
-                    className={`mt-6 w-full rounded-xl h-12 ${
+                    className={`mt-6 w-full rounded-full h-12 ${
                       plan.highlight
                         ? "bg-[#5AB3C6] hover:bg-[#4a9fb1] text-white"
                         : "bg-[#1A2B4A] hover:bg-[#23385C] text-white"
@@ -411,7 +411,7 @@ export default function Pricing() {
                 <tr className="bg-[#F5F5F7]">
                   <th className="text-left font-semibold text-[#6e6e73] px-6 py-4">Feature</th>
                   {PLANS.map((plan) => (
-                    <th key={plan.name} className="text-center font-semibold text-gray-900 px-6 py-4">
+                    <th key={plan.name} className="text-center font-semibold text-[#1d1d1f] px-6 py-4">
                       {plan.name}
                     </th>
                   ))}
@@ -437,13 +437,13 @@ export default function Pricing() {
       {/* FAQ */}
       <section className="py-24 bg-[#F5F5F7]">
         <div className="max-w-3xl mx-auto px-6">
-          <h2 className="text-3xl font-bold text-gray-900 text-center tracking-tight">
+          <h2 className="text-3xl font-bold text-[#1d1d1f] text-center tracking-tight">
             Frequently asked questions
           </h2>
           <Accordion type="single" collapsible className="mt-10">
             {FAQS.map((faq, i) => (
               <AccordionItem key={i} value={`item-${i}`} className="border-gray-200">
-                <AccordionTrigger className="text-left text-gray-900 hover:no-underline">
+                <AccordionTrigger className="text-left text-[#1d1d1f] hover:no-underline">
                   {faq.q}
                 </AccordionTrigger>
                 <AccordionContent className="text-[#6e6e73]">{faq.a}</AccordionContent>
@@ -457,10 +457,10 @@ export default function Pricing() {
       <section className="py-24 bg-white">
         <div className="max-w-3xl mx-auto px-6">
           <div className="text-center mb-10">
-            <span className="text-xs uppercase tracking-[0.25em] text-[#5AB3C6] font-semibold">
+            <span className="text-[15px] text-[#D4A574] font-semibold">
               Enterprise
             </span>
-            <h2 className="mt-4 text-3xl font-bold text-gray-900 tracking-tight">
+            <h2 className="mt-4 text-3xl font-bold text-[#1d1d1f] tracking-tight">
               Need a custom quote?
             </h2>
             <p className="mt-3 text-[#6e6e73]">

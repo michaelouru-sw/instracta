@@ -1,20 +1,32 @@
 import { Link } from "react-router-dom";
-import { Page, PageHead, Three } from "@/components/site/parts";
+import { Unlock, LineChart, MapPin, ArrowRight } from "lucide-react";
+import { Page, PageHead, Tile } from "@/components/site/parts";
+import Reveal from "@/components/site/Reveal";
+
+const PILLARS = [
+  [Unlock, "Access", "Skills should not depend on who can pay. We offer free tiers where we can, and set targets to reach young women, learners with disabilities and displaced youth.", "navy", "access"],
+  [LineChart, "Evidence", "We measure what changes and share it. We report actual results, including where we fall short, and plan independent evaluation of our programmes.", "teal", "evidence"],
+  [MapPin, "Local", "Built in Kenya, with local partners, for African learners. Our team is based in Nairobi, and we design with the people who will use the learning.", "tan", "local"],
+];
 
 export default function Stand() {
   return (
     <Page>
       <PageHead tag="About" title="Learning should be open, measured and local." />
-      <Three items={[
-        ["Access", "Skills should not depend on who can pay. We offer free tiers where we can, and set targets to reach young women, learners with disabilities and displaced youth."],
-        ["Evidence", "We measure what changes and share it. We report actual results, including where we fall short, and plan independent evaluation of our programmes."],
-        ["Local", "Built in Kenya, with local partners, for African learners. Our team is based in Nairobi, and we design with the people who will use the learning."],
-      ]} />
-      <div className="mt-12 grid md:grid-cols-3 gap-10 text-sm">
-        {[["access", "Read the paper on Access"], ["evidence", "Read the paper on Evidence"], ["local", "Read the paper on Local"]].map(([s, l]) => (
-          <Link key={s} to={`/research/${s}`} className="text-[#1F5B6B] font-medium hover:underline">{l} →</Link>
-        ))}
+      <div className="mt-16 grid md:grid-cols-3 gap-4">
+        {PILLARS.map(([Icon, h, p, tone, slug]) => {
+          const dark = tone === "navy";
+          return (
+            <Tile key={h} tone={tone} className="min-h-[460px] flex flex-col">
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${dark ? "bg-white/10" : "bg-white/70"}`}><Icon className={`w-7 h-7 ${dark ? "text-[#D4A574]" : "text-[#1A2B4A]"}`} strokeWidth={1.6} /></div>
+              <h2 className="mt-8 text-5xl font-bold tracking-[-0.04em]">{h}.</h2>
+              <p className={`mt-4 text-lg leading-snug ${dark ? "text-white/75" : "text-[#515154]"}`}>{p}</p>
+              <Link to={`/research/${slug}`} className={`mt-auto pt-8 inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>Read the paper on {h} <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
+            </Tile>
+          );
+        })}
       </div>
+      <Reveal className="mt-4"><img src="/img/facilitator.jpg" alt="A facilitator speaking with learners at a shared desk" loading="lazy" className="w-full aspect-[21/9] object-cover rounded-[36px]" style={{ objectPosition: "20% 35%" }} /></Reveal>
     </Page>
   );
 }

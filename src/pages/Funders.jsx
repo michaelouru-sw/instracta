@@ -45,8 +45,8 @@ const req = (what) => `mailto:${MAIL}?subject=${encodeURIComponent("Request: " +
 
 function KV({ rows }) {
   return (
-    <dl className="mt-4 grid grid-cols-[150px_1fr] gap-x-6 gap-y-3 text-sm">
-      {rows.map(([k, v]) => (<Fragment key={k}><dt className="text-[#6e6e73]">{k}</dt><dd className="text-[#1A2B4A]">{v}</dd></Fragment>))}
+    <dl className="mt-6 grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-8 gap-y-4 rounded-[28px] bg-[#f5f5f7] p-7 md:p-9 text-[16px]">
+      {rows.map(([k, v]) => (<Fragment key={k}><dt className="text-[#6e6e73]">{k}</dt><dd className="text-[#1d1d1f] mb-3 sm:mb-0">{v}</dd></Fragment>))}
     </dl>
   );
 }
@@ -70,17 +70,17 @@ export default function Funders() {
         ["Advisory board", "A Kenyan advisory board will be appointed before the pilot."],
       ]} />
       <H>Documents</H>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <thead><tr className="bg-[#1A2B4A] text-white text-left"><th className="p-3">Document</th><th className="p-3">Status</th><th className="p-3">Updated</th><th className="p-3">PDF</th></tr></thead>
+      <div className="mt-6 overflow-x-auto rounded-[28px] bg-white soft-shadow">
+        <table className="w-full text-[15px] border-collapse">
+          <thead><tr className="bg-[#f5f5f7] text-[#6e6e73] text-left text-sm"><th className="p-4 font-semibold">Document</th><th className="p-4 font-semibold">Status</th><th className="p-4 font-semibold">Updated</th><th className="p-4 font-semibold">PDF</th></tr></thead>
           <tbody>
             {DOCS.map(([d, s, u]) => (
-              <tr key={d} className="border-b border-gray-200 even:bg-[#F5F8FB]"><td className="p-3">{d}</td><td className="p-3">{s}</td><td className="p-3 whitespace-nowrap">Oct 2026</td>
-                <td className="p-3"><a className="font-medium text-[#1A2B4A] underline" href={u} target="_blank" rel="noopener noreferrer">Open</a></td></tr>
+              <tr key={d} className="border-t border-[#ececf0]"><td className="p-4">{d}</td><td className="p-4">{s}</td><td className="p-4 whitespace-nowrap">Oct 2026</td>
+                <td className="p-4"><a className="font-semibold text-[#1F5B6B] hover:underline" href={u} target="_blank" rel="noopener noreferrer">Open</a></td></tr>
             ))}
             {[["Financial statements"], ["Registration certificate"]].map(([d]) => (
-              <tr key={d} className="border-b border-gray-200 even:bg-[#F5F8FB]"><td className="p-3">{d}</td><td className="p-3">Available on request</td><td className="p-3">·</td>
-                <td className="p-3"><a className="font-medium text-[#1A2B4A] underline" href={req(d.toLowerCase())}>Request</a></td></tr>
+              <tr key={d} className="border-t border-[#ececf0]"><td className="p-4">{d}</td><td className="p-4">Available on request</td><td className="p-4">·</td>
+                <td className="p-4"><a className="font-semibold text-[#1F5B6B] hover:underline" href={req(d.toLowerCase())}>Request</a></td></tr>
             ))}
           </tbody>
         </table>

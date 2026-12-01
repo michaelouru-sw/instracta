@@ -29,10 +29,10 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] px-6 py-32">
+    <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] px-6 py-32">
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-gray-900 text-center">Welcome back</h1>
-        <p className="mt-2 text-sm text-gray-500 text-center">Log in to continue building.</p>
+        <h1 className="text-2xl font-bold text-[#1d1d1f] text-center">Welcome back</h1>
+        <p className="mt-2 text-sm text-[#6e6e73] text-center">Log in to continue building.</p>
 
         <div className="mt-8">
           <GoogleButton label="Continue with Google" />
@@ -52,7 +52,7 @@ export default function Login() {
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="mt-1.5 h-12 rounded-xl"
+              className="mt-1.5 h-12 rounded-2xl"
             />
           </div>
           <div>
@@ -62,20 +62,20 @@ export default function Login() {
               required
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="mt-1.5 h-12 rounded-xl"
+              className="mt-1.5 h-12 rounded-2xl"
             />
           </div>
           {error && <p className="text-sm text-[#dc2626]">{error}</p>}
           <Button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-xl bg-[#1A2B4A] hover:bg-[#23385C] text-white"
+            className="w-full h-12 rounded-2xl bg-[#1A2B4A] hover:bg-[#23385C] text-white"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Log In"}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <p className="mt-6 text-center text-sm text-[#6e6e73]">
           Don't have an account?{" "}
           <Link to="/signup" className="text-[#1A2B4A] font-medium hover:underline">
             Sign up free

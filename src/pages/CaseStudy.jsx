@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Page, Item, Chip, Btn } from "@/components/site/parts";
+import Reveal from "@/components/site/Reveal";
 import { bySlug } from "@/content/work";
 
 export default function CaseStudy() {
@@ -18,40 +19,53 @@ export default function CaseStudy() {
 
   return (
     <Page>
-      <Link to="/work" className="inline-flex items-center text-sm font-medium text-[#1F5B6B] hover:underline"><ArrowLeft className="mr-1.5 w-4 h-4" />All sample work</Link>
+      <Link to="/work" className="inline-flex items-center text-[15px] font-medium text-[#1F5B6B] hover:underline"><ArrowLeft className="mr-1.5 w-4 h-4" />All sample work</Link>
 
-      <div className="mt-6 max-w-3xl">
+      <Reveal className="mt-8 text-center max-w-4xl mx-auto">
         <span className="text-[15px] font-semibold text-[#8a5a2b]">{w.year} · {w.sector}</span>
-        <h1 className="mt-3 text-5xl md:text-6xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.06]">{w.title}</h1>
-        <p className="mt-3 text-lg text-[#6e6e73]">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.045em] text-[#1d1d1f] leading-[1.04]">{w.title}</h1>
+        <p className="mt-5 text-xl md:text-2xl text-[#6e6e73] tracking-tight">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
+        <div className="mt-7 flex flex-wrap gap-3 justify-center">
           {w.links.map(([label, href], i) => <Btn key={href} href={href} ghost={i > 0}>{label}</Btn>)}
         </div>
-      </div>
+      </Reveal>
 
-      {/* Results first: what changed */}
-      <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
-        {w.results.map((r) => (
-          <div key={r} className="rounded-[28px] bg-[#F5F5F7] p-5 text-sm font-semibold text-[#1A2B4A]">{r}</div>
+      {/* Stage: screenshot on a soft gradient */}
+      {w.image && (
+        <Reveal as="figure" className="mt-14 m-0">
+          <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#E8F5F8] via-[#f5f5f7] to-[#FBF1E5] px-6 md:px-16 pt-10 md:pt-16">
+            <div className="glow-teal absolute -left-24 -top-24 w-[420px] h-[420px] pointer-events-none" />
+            <div className="glow-tan absolute -right-24 bottom-0 w-[420px] h-[420px] pointer-events-none" />
+            <img src={w.image.src} alt={w.image.alt} className="relative block w-full max-h-[560px] object-cover object-top rounded-t-[22px] shadow-[0_30px_80px_-20px_rgba(0,0,0,.45)] ring-1 ring-black/10" />
+          </div>
+          <figcaption className="mt-3 text-center text-sm text-[#6e6e73]">{w.image.caption}</figcaption>
+        </Reveal>
+      )}
+
+      {/* Results: big numbers */}
+      <div className="mt-4 grid md:grid-cols-3 gap-4">
+        {w.results.slice(0, 3).map((r, i) => (
+          <Reveal key={r} className={`rounded-[28px] p-8 md:p-10 flex items-end min-h-[180px] ${["bg-[#1A2B4A] text-white", "bg-gradient-to-br from-[#E8F5F8] to-[#C9E8EE]", "bg-gradient-to-br from-[#FBF1E5] to-[#F1D9BD]"][i % 3]}`} style={{ transitionDelay: `${i * 90}ms` }}>
+            <p className="text-2xl md:text-3xl font-bold tracking-[-0.03em] leading-tight">{r}</p>
+          </Reveal>
         ))}
       </div>
-
-      {w.image && (
-        <figure className="mt-10 m-0">
-          <img src={w.image.src} alt={w.image.alt} className="w-full max-h-[560px] object-cover object-top rounded-3xl border border-gray-100" />
-          <figcaption className="mt-3 text-sm text-[#6e6e73]">{w.image.caption}</figcaption>
-        </figure>
+      {w.results.length > 3 && (
+        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {w.results.slice(3).map((r) => <Reveal key={r} className="rounded-[24px] bg-[#f5f5f7] p-6 text-lg font-semibold tracking-tight">{r}</Reveal>)}
+        </div>
       )}
+
       {w.video && (
-        <figure className="mt-10 m-0">
-          <div className="aspect-video rounded-3xl overflow-hidden border border-gray-100">
+        <Reveal as="figure" className="mt-4 m-0">
+          <div className="aspect-video rounded-[32px] overflow-hidden shadow-[0_30px_80px_-24px_rgba(0,0,0,.4)] ring-1 ring-black/5">
             <iframe src={w.video} title={w.videoCaption} loading="lazy" allow="autoplay; fullscreen" allowFullScreen className="w-full h-full" />
           </div>
-          <figcaption className="mt-3 text-sm text-[#6e6e73]">{w.videoCaption}</figcaption>
-        </figure>
+          <figcaption className="mt-3 text-center text-sm text-[#6e6e73]">{w.videoCaption}</figcaption>
+        </Reveal>
       )}
 
-      <div className="mt-10">
+      <div className="mt-16">
         <Item title={w.problemLabel || "The problem"}><p>{w.problem}</p></Item>
         <Item title="Audience"><p>{w.audience}</p></Item>
         <Item title="Our role"><p>{w.role}</p></Item>
@@ -73,10 +87,10 @@ export default function CaseStudy() {
         </Item>
       </div>
 
-      <div className="mt-14 rounded-[28px] bg-[#F5F5F7] p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <p className="text-[#515154]">Need something like this?</p>
-        <div className="flex flex-wrap gap-3"><Btn to="/contact?topic=services">Request a proposal</Btn><Btn to="/work" ghost>More sample work</Btn></div>
-      </div>
+      <Reveal className="mt-20 rounded-[36px] bg-[#1A2B4A] text-white px-8 py-14 text-center">
+        <h2 className="text-3xl md:text-5xl font-bold tracking-[-0.035em]">Need something like this?</h2>
+        <div className="mt-7 flex flex-wrap gap-3 justify-center"><Btn to="/contact?topic=services" light>Request a proposal</Btn><Link to="/work" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">More sample work</Link></div>
+      </Reveal>
     </Page>
   );
 }

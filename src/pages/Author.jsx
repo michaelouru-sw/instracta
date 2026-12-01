@@ -4,7 +4,7 @@ import { Btn, Chip, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
 
 // Checkout and licence keys live on the licensing site (Paddle is the merchant of record).
-const BUY = "https://instracta-licensing.vercel.app/#pricing";
+const BUY = "https://instracta-licensing.vercel.app/";
 const RELEASES = "https://github.com/michaelouru-sw/instracta-releases/releases/latest";
 
 const PLANS = [
@@ -218,7 +218,7 @@ export default function Author() {
               <p className={`mt-1.5 mb-5 min-h-[52px] ${feat ? "text-white/70" : "text-[#6e6e73]"}`}>{who}</p>
               <div className="text-6xl font-bold tracking-[-0.045em] leading-none">{price}<small className={`text-lg font-medium tracking-normal ${feat ? "text-white/70" : "text-[#6e6e73]"}`}> / year</small></div>
               <ul className="my-7 space-y-2.5 flex-1">{["All features and all export formats", dev].map((x) => <li key={x} className="flex gap-2.5 text-base"><span className="mt-0.5 w-4 h-4 rounded-full bg-[#5AB3C6] text-white text-[10px] flex items-center justify-center shrink-0">✓</span>{x}</li>)}</ul>
-              <a href={BUY} className={`text-center rounded-full py-3 text-[15px] font-medium transition active:scale-[.97] ${feat ? "bg-[#D4A574] text-[#2b1a05] hover:bg-[#dcb184]" : "bg-[#1A2B4A] text-white hover:bg-[#23385C]"}`}>Buy {n}</a>
+              <a href={`${BUY}#buy-${n.toLowerCase()}`} className={`text-center rounded-full py-3 text-[15px] font-medium transition active:scale-[.97] ${feat ? "bg-[#D4A574] text-[#2b1a05] hover:bg-[#dcb184]" : "bg-[#1A2B4A] text-white hover:bg-[#23385C]"}`}>Buy {n}</a>
             </Reveal>
           ))}
         </div>
