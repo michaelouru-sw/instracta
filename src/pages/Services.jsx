@@ -43,7 +43,7 @@ export default function Services() {
         <div className="relative">
           <p className="text-[#b9b9be] text-lg">Past clients include {CLIENTS}.</p>
           <h2 className="mt-3 text-4xl md:text-6xl font-bold tracking-[-0.04em]">Let's design yours.</h2>
-          <div className="mt-8 flex gap-3 justify-center flex-wrap"><Btn to="/contact?topic=services" light>Request a proposal</Btn><Link to="/work" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See sample work</Link></div>
+          <div className="mt-8 flex gap-3 justify-center flex-wrap"><Btn to="/f/discovery-call" light>Book a free call</Btn><Btn to="/contact?topic=services" ghost>Request a proposal</Btn><Link to="/work" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See sample work</Link></div>
         </div>
       </Reveal>
     </Page>

@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
+import FooterSignup from "@/components/site/FooterSignup";
 
 const navLinks = [
   { label: "Initiatives", href: "/initiatives" },
@@ -109,7 +110,7 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Products</h4>
               <ul className="space-y-2">
-                {[["All products", "/products"], ["Instracta Author", "/author"], ["Author pricing", "/author#pricing"], ["Create an account", "/signup"]].map(([l, h]) => (
+                {[["All products", "/products"], ["Instracta Author", "/author"], ["Author pricing", "/author#pricing"], ["Free Moodle theme", "/theme"], ["Create an account", "/signup"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
                 ))}
               </ul>
@@ -117,12 +118,13 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Company</h4>
               <ul className="space-y-2">
-                {[["For funders", "/funders"], ["Contact", "/contact"], ["Log in", "/login"]].map(([l, h]) => (
+                {[["For funders", "/funders"], ["Sponsor pack", "/f/sponsor-pack"], ["Free discovery call", "/f/discovery-call"], ["Contact", "/contact"], ["Log in", "/login"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
                 ))}
               </ul>
             </div>
           </div>
+          <div className="py-8 border-b border-black/10"><FooterSignup /></div>
           <div className="pt-6 flex flex-col md:flex-row md:justify-between gap-2 leading-relaxed">
             <span>© 2026 Instracta eLearning Solutions · Eagle House, Ndemi Road, Kilimani, Nairobi</span>
             <span>All rights reserved.</span>

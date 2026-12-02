@@ -28,6 +28,7 @@ export default function Products() {
           <p className="mt-4 text-xl text-[#b9b9be] leading-snug">Build interactive courses as easily as slides. Publish to SCORM, xAPI, cmi5 or HTML5.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Btn to="/author" light>Learn more</Btn>
+            <Link to="/f/author-free" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">Free edition</Link>
             <Link to="/author#pricing" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See pricing</Link>
           </div>
         </div>

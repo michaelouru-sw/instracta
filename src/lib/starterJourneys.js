@@ -59,3 +59,13 @@ export const STARTER_JOURNEYS = [
   ] },
   { name: "Journey 5: Pre-order makes a Customer", trigger_type: "preorder_placed", stage: null, re_entry: true, steps: [tag(2)] },
 ];
+
+// Sign-up forms (hosted at /subscribe/<slug>). Newsletter signups enter the journey as Stage 1: Lead.
+const F = (slug, name, headline, description, button, success) => ({ slug, name, headline, description, button_label: button, success_message: success,
+  fields: [{ key: "first_name", label: "First name", required: false }], double_opt_in: true, status: "active", stage: 0 });
+export const STARTER_FORMS = [
+  F("evidence-updates", "Evidence updates (footer and newsletter)", "Evidence, once a month", "Results, lessons and one free tool. Short, honest and useful.", "Subscribe", "Thanks. Please check your inbox to confirm."),
+  F("sponsor-updates", "Sponsor and funder updates", "Updates for sponsors and funders", "Impact updates and briefing invitations, a few times a year.", "Keep me updated", "Thanks. Please check your inbox to confirm."),
+  F("product-news", "Product news", "Be first to hear about new tools", "Instracta Author, the Moodle theme and new releases. No spam.", "Notify me", "Thanks. Please check your inbox to confirm."),
+];
+export const STARTER_OFFER_SLUGS = ["author-pro-launch", "author-team-launch", "author-pro", "author-setup-session", "author-quick-start-guide"];

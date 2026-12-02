@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useRows, useRefresh, save, remove, num, day } from "../../data";
 import { PageTitle, Panel, DataTable, Badge, Btn, Modal, Field, inputCls, ErrorLine } from "../../ui";
 import { STARTER_FUNNELS, STARTER_OFFERS } from "@/lib/starterFunnels";
-import { STAGES, FUNNEL_STAGE, STARTER_JOURNEYS } from "@/lib/starterJourneys";
+import { STAGES, FUNNEL_STAGE, STARTER_JOURNEYS, STARTER_FORMS, STARTER_OFFER_SLUGS } from "@/lib/starterJourneys";
 import { Select, slugify, useAction, pct } from "./shared";
 
 export const GOALS = [["leads", "Collect leads"], ["preorder", "Sell a pre-order"], ["sales", "Sell a product"], ["webinar", "Webinar sign-up"]];
@@ -64,7 +64,7 @@ export default function Funnels() {
     });
   };
   const setupJourney = () => {
-    if (!confirm("Set up the client journey (4 stage tags and 5 draft automations) and link your starter funnels to it?")) return;
+    if (!confirm("Set up the client journey (4 stage tags, 5 draft automations), create 3 sign-up forms and open the starter pre-orders and offers?")) return;
     return act.run(async () => {
       const { data: tg } = await supabase.from("mk_tags").select("id, name");
       const tid = Object.fromEntries((tg || []).map((t) => [t.name, t.id]));
@@ -77,13 +77,17 @@ export default function Funnels() {
         const steps = j.steps.map(({ tagStage, ...st }) => (tagStage != null ? { ...st, tag_id: tid[STAGES[tagStage]] } : st));
         await save("mk_automations", { name: j.name, status: "draft", trigger_type: j.trigger_type, trigger_config: j.stage != null ? { tag_id: tid[STAGES[j.stage]] } : {}, steps, re_entry: j.re_entry });
       }
+      const { data: fm } = await supabase.from("mk_forms").select("slug");
+      const haveF = new Set((fm || []).map((x) => x.slug));
+      for (const { stage, ...fo } of STARTER_FORMS) if (!haveF.has(fo.slug)) await save("mk_forms", { ...fo, tag_id: tid[STAGES[stage]] });
+      await supabase.from("mk_offers").update({ status: "open" }).in("slug", STARTER_OFFER_SLUGS).eq("status", "draft");
       refresh();
-      alert("Done. Review the 5 journeys in Marketing, Automations, then switch them on.");
+      alert("Done. Sign-up forms are live and pre-orders are open. Review the 5 journeys in Marketing, Automations, then switch them on.");
     });
   };
   return (
     <>
-      <PageTitle title="Funnels" sub="Guide visitors step by step: landing page, sign-up or checkout, upsell, thank-you. See where people drop off." action={<div className="flex gap-3"><Btn variant="ghost" busy={act.busy} onClick={addStarters}>Add 12 starter funnels</Btn><Btn variant="ghost" busy={act.busy} onClick={setupJourney}>Set up client journey</Btn><Btn onClick={() => setF({ name: "", slug: "", goal: "leads" })}><Plus className="w-4 h-4" />New funnel</Btn></div>} />
+      <PageTitle title="Funnels" sub="Guide visitors step by step: landing page, sign-up or checkout, upsell, thank-you. See where people drop off." action={<div className="flex gap-3"><Btn variant="ghost" busy={act.busy} onClick={addStarters}>Add 12 starter funnels</Btn><Btn variant="ghost" busy={act.busy} onClick={setupJourney}>Set up journey, forms and pre-orders</Btn><Btn onClick={() => setF({ name: "", slug: "", goal: "leads" })}><Plus className="w-4 h-4" />New funnel</Btn></div>} />
       <Panel pad={false}>
         <DataTable query={q} page={0} setPage={() => {}} size={100} empty="No funnels yet." onRow={(r) => nav(`/portal/marketing/funnels/${r.id}`)}
           columns={[

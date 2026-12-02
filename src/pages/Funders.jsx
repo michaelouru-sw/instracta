@@ -89,7 +89,7 @@ export default function Funders() {
       <p className="mt-3 text-[#515154] max-w-xl">Reach has not started. The first cohort report will be published here after the pilot begins in {PILOT}.</p>
       <H>Funding</H>
       <p className="mt-3 text-[#515154] max-w-xl">Funders and amounts will be listed here, with the purpose of each grant.</p>
-      <div className="mt-8"><Btn to="/contact?topic=funding">Contact us</Btn></div>
+      <div className="mt-8 flex flex-wrap gap-3"><Btn to="/f/sponsor-pack">Get the sponsor pack</Btn><Btn to="/contact?topic=funding" ghost>Contact us</Btn></div>
     </Page>
   );
 }
