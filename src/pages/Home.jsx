@@ -30,9 +30,6 @@ export default function Home() {
           <Reveal className="mt-14">
             <figure className="relative m-0 mx-auto max-w-5xl">
               <img src="/img/hero-team.jpg" alt="Three people looking together at a laptop and smiling" width="1600" height="1067" className="w-full aspect-[16/9] object-cover rounded-[36px] shadow-[0_40px_100px_-30px_rgba(0,0,0,.35)]" />
-              <span className="absolute left-5 bottom-5 bg-white/90 backdrop-blur rounded-2xl px-3 py-2 shadow-md">
-                <img src="/instracta-logo.png" alt="Instracta" className="h-7 w-auto" />
-              </span>
             </figure>
           </Reveal>
         </div>
@@ -78,24 +75,27 @@ export default function Home() {
       {/* Proof */}
       <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">
         <Reveal className="rounded-[32px] bg-[#f5f5f7] px-8 py-8 md:px-12 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <p className="text-lg text-[#424245]">Past clients include {CLIENTS}.</p>
+          <p className="text-lg md:text-xl text-[#1d1d1f] font-medium">Trusted by {CLIENTS}.</p>
           <Link to="/work" className="inline-flex items-center text-[17px] font-medium text-[#1A2B4A] hover:underline">See sample work <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
         </Reveal>
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            ["/img/facilitator.jpg", "A facilitator speaking with learners at a shared desk", "20% center"],
-            ["/img/collaboration.jpg", "Three colleagues working through a task on a laptop", "50% center"],
-            ["/img/interview.jpg", "A woman in conversation across a desk with a laptop open", "45% center"],
-          ].map(([src, alt, pos]) => (
+            ["/img/facilitator.jpg", "A facilitator speaking with learners at a shared desk", "20% center", "Training that sticks", "/services"],
+            ["/img/collaboration.jpg", "Three colleagues working through a task on a laptop", "50% center", "Learning by doing", "/initiatives"],
+            ["/img/interview.jpg", "A woman in conversation across a desk with a laptop open", "45% center", "Evidence from every cohort", "/work"],
+          ].map(([src, alt, pos, cap, to]) => (
             <Reveal key={src}>
-              <img src={src} alt={alt} loading="lazy" width="1600" height="1067" style={{ objectPosition: pos }} className="w-full aspect-[4/3] object-cover rounded-[28px]" />
+              <Link to={to} className="group relative block overflow-hidden rounded-[28px]">
+                <img src={src} alt={alt} loading="lazy" width="1600" height="1067" style={{ objectPosition: pos }} className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pb-4 pt-12 text-white text-[17px] font-medium inline-flex items-end justify-between">{cap} <ArrowRight className="w-5 h-5 mb-0.5" /></span>
+              </Link>
             </Reveal>
           ))}
         </div>
 
         <Reveal className="mt-20 text-center">
-          <Link to="/stand" className="text-[15px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership</Link>
+          <Link to="/stand" className="inline-flex items-center text-[17px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
           <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.035em]">Let's talk.</h2>
           <div className="mt-7"><Btn to="/contact">Talk to us</Btn></div>
         </Reveal>
