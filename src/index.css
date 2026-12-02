@@ -89,3 +89,17 @@
 .glow-teal { background: radial-gradient(closest-side, rgba(90,179,198,.30), transparent); }
 .glow-tan { background: radial-gradient(closest-side, rgba(212,165,116,.30), transparent); }
 .soft-shadow { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 40px rgba(0,0,0,.07); }
+
+/* Artefacts: slow, calm motion */
+@keyframes art-spin { to { transform: rotate(360deg); } }
+@keyframes art-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@keyframes art-float { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+@keyframes art-breathe { from { transform: scale(.97); } to { transform: scale(1.03); } }
+.art-spin { animation: art-spin 160s linear infinite; }
+.art-spin-rev { animation: art-spin 200s linear infinite reverse; }
+.art-drift { animation: art-drift 18s ease-in-out infinite alternate; }
+.art-float { animation: art-float 12s ease-in-out infinite alternate; }
+.art-breathe { animation: art-breathe 14s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .art-spin, .art-spin-rev, .art-drift, .art-float, .art-breathe { animation: none; } }
+
+.art-host > :not(.pointer-events-none) { position: relative; z-index: 1; }

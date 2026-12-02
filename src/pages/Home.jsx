@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
+import { Art } from "@/components/site/Artefacts";
 import { CLIENTS } from "@/lib/site";
 
 // One door per audience: funders, institutions, and people who need tools.
@@ -18,6 +19,7 @@ export default function Home() {
       <section className="relative overflow-hidden pt-32 md:pt-44 pb-10 text-center">
         <div className="glow-teal absolute left-1/2 -translate-x-1/2 -top-56 w-[900px] h-[620px] pointer-events-none" />
         <div className="glow-tan absolute left-[62%] -top-32 w-[700px] h-[520px] pointer-events-none" />
+        <Art kind="silk" className="absolute inset-x-0 top-28 h-[340px] opacity-40 overflow-hidden" style={{ WebkitMaskImage: "radial-gradient(ellipse at center,#000 40%,transparent 75%)", maskImage: "radial-gradient(ellipse at center,#000 40%,transparent 75%)" }} />
         <div className="relative max-w-6xl mx-auto px-6">
           <Reveal>
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
@@ -64,6 +66,8 @@ export default function Home() {
       <section className="bg-black text-[#f5f5f7] py-20 md:py-28 overflow-hidden relative">
         <div className="glow-teal absolute -right-40 -top-40 w-[560px] h-[560px] pointer-events-none" />
         <div className="glow-tan absolute -left-40 bottom-[-240px] w-[560px] h-[560px] pointer-events-none" />
+        <Art kind="ring" dark className="hidden md:block absolute -right-52 top-6 w-[720px] opacity-90 [&_svg]:w-full [&_svg]:h-auto" />
+        <Art kind="tunnel" dark className="hidden md:block absolute -left-56 -bottom-48 w-[560px] opacity-50 [&_svg]:w-full [&_svg]:h-auto" />
         <div className="relative max-w-6xl mx-auto px-6 text-center">
           <Reveal>
             <span className="text-[15px] font-semibold text-[#D4A574]">New · Instracta Author</span>
@@ -102,7 +106,8 @@ export default function Home() {
           ))}
         </div>
 
-        <Reveal className="mt-20 text-center">
+        <Reveal className="art-host relative mt-20 text-center">
+          <Art kind="halftone" className="absolute left-1/2 -translate-x-1/2 -top-24 w-[460px] opacity-40 -z-0 [&_svg]:w-full [&_svg]:h-auto" style={{ WebkitMaskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)", maskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)" }} />
           <Link to="/stand" className="inline-flex items-center text-[17px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
           <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.035em]">Let's talk.</h2>
           <div className="mt-7"><Btn to="/contact">Talk to us</Btn></div>
