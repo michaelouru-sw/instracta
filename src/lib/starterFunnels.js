@@ -3,8 +3,18 @@
 const L = (headline, sub, bullets, cta, slug = "start", title = "Landing page") => ({ kind: "landing", slug, title, content: { headline, sub, bullets, cta } });
 const O = (headline, sub, cta, slug = "join", title = "Sign-up") => ({ kind: "optin", slug, title, content: { headline, sub, cta } });
 const K = (headline, sub, slug = "thanks", title = "Thank you") => ({ kind: "thanks", slug, title, content: { headline, sub } });
-const C = (headline, sub) => ({ kind: "checkout", slug: "checkout", title: "Checkout", content: { headline, sub } });
-const U = (headline, sub, cta, decline, slug = "offer", title = "Add-on offer", kind = "upsell") => ({ kind, slug, title, content: { headline, sub, cta, decline_label: decline } });
+const C = (headline, sub, offer) => ({ kind: "checkout", slug: "checkout", title: "Checkout", content: { headline, sub }, offer });
+const U = (headline, sub, cta, decline, slug = "offer", title = "Add-on offer", kind = "upsell", offer) => ({ kind, slug, title, content: { headline, sub, cta, decline_label: decline }, offer });
+
+// Offers the funnels use. All install as DRAFT: review prices, then open them in Marketing, Pre-orders.
+const BUY = "https://instracta-licensing.vercel.app/";
+export const STARTER_OFFERS = [
+  { slug: "author-pro-launch", name: "Instracta Author Pro: launch pre-order", kind: "preorder", plan_id: "pro", price_cents: 7900, deposit_cents: 0, headline: "Instracta Author Pro at the launch price", description: "One designer, two computers, one year of updates. Launch price for early supporters." },
+  { slug: "author-team-launch", name: "Instracta Author Team: launch pre-order", kind: "preorder", plan_id: "team", price_cents: 34900, deposit_cents: 0, headline: "Add the Team pack", description: "Five device activations for a small learning team, at the launch price." },
+  { slug: "author-pro", name: "Instracta Author Pro", kind: "product", plan_id: "pro", price_cents: 9900, payment_url: BUY, headline: "Instracta Author Pro", description: "For one designer working on up to two computers. One year of updates." },
+  { slug: "author-setup-session", name: "Priority setup session (1 hour)", kind: "product", plan_id: null, price_cents: 15000, payment_url: BUY, headline: "Get your first course live", description: "A one-hour working session to set up Author and publish your first course." },
+  { slug: "author-quick-start-guide", name: "Author quick-start guide", kind: "product", plan_id: null, price_cents: 1900, payment_url: BUY, headline: "The quick-start guide", description: "A short guide to building and publishing your first course." },
+];
 
 export const STARTER_FUNNELS = [
   { name: "Lead magnet: free learning checklist", slug: "free-checklist", goal: "leads", steps: [
@@ -33,14 +43,14 @@ export const STARTER_FUNNELS = [
     K("Check your inbox", "Your download link is on its way, with a short getting-started guide.")] },
   { name: "Instracta Author: launch pre-order", slug: "author-preorder", goal: "preorder", steps: [
     L("Pre-order Instracta Author at the launch price", "Limited launch spots for early supporters.", ["Launch price for early supporters", "Updates included", "Direct line to the team"], "Reserve my spot"),
-    C("Reserve your spot", "Choose a quantity and enter your details."),
-    U("Add the Team pack for less", "Seats for a small team, one-time offer on this page.", "Yes, add it", "No thanks"),
+    C("Reserve your spot", "Choose a quantity and enter your details.", "author-pro-launch"),
+    U("Add the Team pack for less", "Seats for a small team, one-time offer on this page.", "Yes, add it", "No thanks", "offer", "Add-on offer", "upsell", "author-team-launch"),
     K("You are on the list", "We emailed your reservation. We will write the moment Author is ready.")] },
   { name: "Instracta Author: sales funnel", slug: "author-buy", goal: "sales", steps: [
     L("Make courses that learners finish", "Everything you need to build, check and publish interactive eLearning.", ["Quizzes, drag and drop and layers", "Narration and captions", "Works in any SCORM or xAPI LMS"], "Buy Instracta Author"),
-    C("Choose your plan", "Pro, Team or Institution. Pay securely."),
-    U("Add priority setup help", "A one-hour session to get your first course live.", "Yes, add it", "No thanks"),
-    U("Maybe just the quick-start guide?", "A short guide to your first course, at a lower price.", "Yes, add the guide", "No thanks", "guide", "Downsell", "downsell"),
+    C("Get Instracta Author Pro", "One designer, two computers, one year of updates. Pay securely.", "author-pro"),
+    U("Add priority setup help", "A one-hour session to get your first course live.", "Yes, add it", "No thanks", "offer", "Add-on offer", "upsell", "author-setup-session"),
+    U("Maybe just the quick-start guide?", "A short guide to your first course, at a lower price.", "Yes, add the guide", "No thanks", "guide", "Downsell", "downsell", "author-quick-start-guide"),
     K("Thank you for your order", "Your receipt and licence key are in your inbox.")] },
   { name: "Moodle setup service", slug: "moodle-setup", goal: "leads", steps: [
     L("A Moodle site that looks and works the way you want", "Branding, course layouts, home page and team training, set up with you.", ["Instracta Theme installed and styled", "Course templates your lecturers will use", "A short training for your team"], "Get a setup quote"),

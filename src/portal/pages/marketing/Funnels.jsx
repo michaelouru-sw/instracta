@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useRows, useRefresh, save, remove, num, day } from "../../data";
 import { PageTitle, Panel, DataTable, Badge, Btn, Modal, Field, inputCls, ErrorLine } from "../../ui";
-import { STARTER_FUNNELS } from "@/lib/starterFunnels";
+import { STARTER_FUNNELS, STARTER_OFFERS } from "@/lib/starterFunnels";
 import { Select, slugify, useAction, pct } from "./shared";
 
 export const GOALS = [["leads", "Collect leads"], ["preorder", "Sell a pre-order"], ["sales", "Sell a product"], ["webinar", "Webinar sign-up"]];
@@ -49,11 +49,14 @@ export default function Funnels() {
     const have = new Set((q.data?.rows || []).map((r) => r.slug));
     const todo = STARTER_FUNNELS.filter((x) => !have.has(x.slug));
     if (!todo.length) return alert("All starter funnels are already added.");
-    if (!confirm(`Add ${todo.length} starter funnels as drafts?`)) return;
+    if (!confirm(`Add ${todo.length} starter funnels as drafts, with 5 draft offers?`)) return;
     return act.run(async () => {
+      const { data: have2 } = await supabase.from("mk_offers").select("id, slug");
+      const oid = Object.fromEntries((have2 || []).map((o) => [o.slug, o.id]));
+      for (const o of STARTER_OFFERS) if (!oid[o.slug]) { const r = await save("mk_offers", { ...o, status: "draft" }); oid[o.slug] = r.id; }
       for (const x of todo) {
         const fn = await save("mk_funnels", { name: x.name, slug: x.slug, goal: x.goal });
-        const { error } = await supabase.from("mk_funnel_steps").insert(x.steps.map((st, i) => ({ ...st, funnel_id: fn.id, position: i })));
+        const { error } = await supabase.from("mk_funnel_steps").insert(x.steps.map(({ offer, ...st }, i) => ({ ...st, funnel_id: fn.id, position: i, ...(offer ? { offer_id: oid[offer] } : {}) })));
         if (error) throw error;
       }
       refresh();
