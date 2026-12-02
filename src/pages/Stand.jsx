@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Unlock, LineChart, MapPin, ArrowRight } from "lucide-react";
 import { Page, PageHead, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
+import { Vignette } from "@/components/site/Artefacts";
 
 const PILLARS = [
   [Unlock, "Access", "Skills should not depend on who can pay. We offer free tiers where we can, and set targets to reach young women, learners with disabilities and displaced youth.", "navy", "access"],
@@ -21,7 +22,8 @@ export default function Stand() {
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${dark ? "bg-white/10" : "bg-white/70"}`}><Icon className={`w-7 h-7 ${dark ? "text-[#D4A574]" : "text-[#1A2B4A]"}`} strokeWidth={1.6} /></div>
               <h2 className="mt-8 text-5xl font-bold tracking-[-0.04em]">{h}.</h2>
               <p className={`mt-4 text-lg leading-snug ${dark ? "text-white/75" : "text-[#515154]"}`}>{p}</p>
-              <Link to={`/research/${slug}`} className={`mt-auto pt-8 inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>Read the paper on {h} <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
+              <Vignette kind={slug === "access" ? "halftone" : slug === "evidence" ? "rings" : "orbits"} dark={dark} size={slug === "evidence" ? 200 : 230} className="mt-auto pt-8" />
+              <Link to={`/research/${slug}`} className={`pt-8 inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>Read the paper on {h} <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
             </Tile>
           );
         })}

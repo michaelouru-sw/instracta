@@ -1,4 +1,4 @@
-import { useMemo, useId } from "react";
+import { useMemo, useId, useRef, useEffect, useState } from "react";
 
 // Generative artefacts: pure SVG, no images, brand colours, slow motion.
 // `dark` = drawn for a dark background (light strokes, glow); otherwise soft on light.
@@ -30,25 +30,42 @@ function Glow({ id, dark }) {
   );
 }
 
+/** Glass card: gradient body, specular edge, soft glow. */
+function GlassDefs({ id, c, dark }) {
+  return (
+    <defs>
+      <linearGradient id={`${id}f`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.34 : 0.22} />
+        <stop offset="0.55" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.16 : 0.1} />
+        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.06 : 0.04} />
+      </linearGradient>
+      <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.85 : 0.9} />
+        <stop offset="0.5" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.25 : 0.35} />
+        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.5 : 0.55} />
+      </linearGradient>
+    </defs>
+  );
+}
+
 /** 1. Glass ring: translucent rounded cards on a circle, each twisted (pinwheel). */
 export function GlassRing({ n = 16, size = 520, dark = true, spin = true, className = "" }) {
-  const gid = useId();
-  const items = useMemo(() => Array.from({ length: n }, (_, i) => {
-    const t = i / n;
-    return { a: t * 360, c: ring(t) };
-  }), [n]);
+  const gid = useId().replace(/:/g, "");
+  const items = useMemo(() => Array.from({ length: n }, (_, i) => ({ a: (i / n) * 360, c: ring(i / n) })), [n]);
   const R = 118;
+  const place = (a) => `rotate(${a} 250 250) rotate(24 250 ${250 - R})`;
   return (
     <Svg size={size} vb="0 0 500 500" spin={spin} className={className}>
-      <Glow id={gid} dark={dark} />
-      <g filter={`url(#${gid})`} opacity={dark ? 0.55 : 0.35}>
-        {items.map((it, i) => <rect key={i} x="203" y={250 - R - 34} width="94" height="68" rx="16" fill={rgb(it.c, 0.5)} transform={`rotate(${it.a} 250 250) rotate(24 250 ${250 - R})`} />)}
+      <defs><filter id={`${gid}b`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={dark ? 9 : 6} /></filter></defs>
+      {items.map((it, i) => <GlassDefs key={i} id={`${gid}${i}`} c={it.c} dark={dark} />)}
+      <g filter={`url(#${gid}b)`} opacity={dark ? 0.6 : 0.4}>
+        {items.map((it, i) => <rect key={i} x="203" y={250 - R - 34} width="94" height="68" rx="16" fill={rgb(it.c, 0.55)} transform={place(it.a)} />)}
       </g>
-      {items.map((it, i) => (
-        <rect key={i} x="203" y={250 - R - 34} width="94" height="68" rx="16"
-          fill={rgb(it.c, dark ? 0.2 : 0.16)} stroke={dark ? "rgba(255,255,255,.42)" : rgb(it.c, 0.7)} strokeWidth="1"
-          transform={`rotate(${it.a} 250 250) rotate(24 250 ${250 - R})`} />
-      ))}
+      <g style={{ mixBlendMode: dark ? "screen" : "multiply" }}>
+        {items.map((it, i) => (
+          <rect key={i} x="203" y={250 - R - 34} width="94" height="68" rx="16" fill={`url(#${gid}${i}f)`} stroke={`url(#${gid}${i}s)`} strokeWidth="1.2" transform={place(it.a)} />
+        ))}
+      </g>
     </Svg>
   );
 }
@@ -61,11 +78,13 @@ export function Tunnel({ n = 26, size = 520, dark = true, spin = "rev", classNam
   }), [n]);
   return (
     <Svg size={size} vb="0 0 500 500" spin={spin} className={className}>
+      <g style={{ mixBlendMode: dark ? "screen" : "multiply" }}>
       {items.map((it, i) => (
         <rect key={i} x="60" y="60" width="380" height="380" rx={70 * it.s}
           fill={rgb(it.c, dark ? 0.035 : 0.03)} stroke={rgb(it.c, dark ? 0.75 : 0.65)} strokeWidth={dark ? 1.1 : 1}
           transform={`translate(250 250) rotate(${it.r}) scale(${it.s}) translate(-250 -250)`} />
       ))}
+      </g>
     </Svg>
   );
 }
@@ -75,10 +94,12 @@ export function Rosette({ n = 18, size = 520, dark = true, spin = true, classNam
   const items = useMemo(() => Array.from({ length: n }, (_, i) => ({ a: (i * 180) / n, c: ring(i / n) })), [n]);
   return (
     <Svg size={size} vb="0 0 500 500" spin={spin} className={className}>
+      <g style={{ mixBlendMode: dark ? "screen" : "multiply" }}>
       {items.map((it, i) => (
         <ellipse key={i} cx="250" cy="250" rx="205" ry="64" transform={`rotate(${it.a} 250 250)`}
           fill={rgb(it.c, dark ? 0.045 : 0.05)} stroke={rgb(it.c, dark ? 0.7 : 0.6)} strokeWidth="1" />
       ))}
+      </g>
       <circle cx="250" cy="250" r="9" fill={dark ? "#fff" : rgb(NAVY, 0.8)} opacity={dark ? 0.9 : 0.7} />
     </Svg>
   );
@@ -169,19 +190,21 @@ export function Halftone({ cols = 30, size = 520, dark = true, className = "" })
 
 /** 7. Glass stack: cascading translucent cards. */
 export function GlassStack({ n = 8, size = 520, dark = true, className = "" }) {
-  const gid = useId();
+  const gid = useId().replace(/:/g, "");
   const items = useMemo(() => Array.from({ length: n }, (_, i) => ({ i, c: ring(i / (n - 1)) })), [n]);
   return (
     <Svg size={size} vb="0 0 500 500" spin={false} className={`art-float ${className}`}>
-      <Glow id={gid} dark={dark} />
+      <defs><filter id={`${gid}b`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={dark ? 8 : 5} /></filter></defs>
+      {items.map(({ i, c }) => <GlassDefs key={i} id={`${gid}${i}`} c={c} dark={dark} />)}
       {items.map(({ i, c }) => {
         const x = 70 + i * 26, y = 330 - i * 34, rot = -8 + i * 2.2;
         return (
           <g key={i} transform={`rotate(${rot} ${x + 120} ${y + 80})`}>
-            <rect x={x} y={y} width="240" height="160" rx="26" fill={rgb(c, 0.5)} filter={`url(#${gid})`} opacity={dark ? 0.35 : 0.18} />
-            <rect x={x} y={y} width="240" height="160" rx="26" fill={rgb(c, dark ? 0.12 : 0.1)} stroke={dark ? "rgba(255,255,255,.45)" : rgb(c, 0.8)} strokeWidth="1" />
-            <rect x={x + 18} y={y + 18} width="64" height="8" rx="4" fill={dark ? "rgba(255,255,255,.5)" : rgb(c, 0.8)} />
-            <rect x={x + 18} y={y + 36} width="110" height="6" rx="3" fill={dark ? "rgba(255,255,255,.25)" : rgb(c, 0.45)} />
+            <rect x={x} y={y + 10} width="240" height="160" rx="26" fill={rgb(c, 0.6)} filter={`url(#${gid}b)`} opacity={dark ? 0.4 : 0.2} />
+            <rect x={x} y={y} width="240" height="160" rx="26" fill={`url(#${gid}${i}f)`} stroke={`url(#${gid}${i}s)`} strokeWidth="1.2" />
+            <rect x={x + 18} y={y + 18} width="64" height="8" rx="4" fill={dark ? "rgba(255,255,255,.6)" : rgb(c, 0.85)} />
+            <rect x={x + 18} y={y + 36} width="110" height="6" rx="3" fill={dark ? "rgba(255,255,255,.28)" : rgb(c, 0.45)} />
+            <circle cx={x + 214} cy={y + 24} r="6" fill={rgb(c, 0.95)} />
           </g>
         );
       })}
@@ -189,14 +212,83 @@ export function GlassStack({ n = 8, size = 520, dark = true, className = "" }) {
   );
 }
 
-const KINDS = { ring: GlassRing, tunnel: Tunnel, rosette: Rosette, orbits: Orbits, halftone: Halftone, stack: GlassStack, silk: Silk };
+/** 8. Rings: concentric progress arcs that draw themselves in when seen (evidence). */
+export function Rings({ size = 360, dark = false, values = [0.92, 0.68, 1], className = "" }) {
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  const gid = useId().replace(/:/g, "");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) { setOn(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const cols = [TEAL, TAN, dark ? [255, 255, 255] : NAVY];
+  return (
+    <svg ref={ref} viewBox="0 0 300 300" width={size} height={size} className={className} aria-hidden="true" focusable="false">
+      <defs><filter id={`${gid}g`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter></defs>
+      {values.map((v, i) => {
+        const r = 124 - i * 34;
+        const len = 2 * Math.PI * r;
+        const c = cols[i];
+        return (
+          <g key={i} transform="rotate(-90 150 150)">
+            <circle cx="150" cy="150" r={r} fill="none" stroke={dark ? "rgba(255,255,255,.12)" : rgb(NAVY, 0.08)} strokeWidth="20" />
+            <circle cx="150" cy="150" r={r} fill="none" stroke={rgb(c, 0.55)} strokeWidth="20" strokeLinecap="round" filter={`url(#${gid}g)`}
+              strokeDasharray={len} strokeDashoffset={on ? len * (1 - v) : len} style={{ transition: `stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1) ${i * 0.18}s` }} />
+            <circle cx="150" cy="150" r={r} fill="none" stroke={rgb(c, 1)} strokeWidth="20" strokeLinecap="round"
+              strokeDasharray={len} strokeDashoffset={on ? len * (1 - v) : len} style={{ transition: `stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1) ${i * 0.18}s` }} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const KINDS = { ring: GlassRing, tunnel: Tunnel, rosette: Rosette, orbits: Orbits, halftone: Halftone, stack: GlassStack, silk: Silk, rings: Rings };
+
+// Gentle depth: the artefact drifts with the pointer and turns slowly as the page scrolls.
+function useDepth(ref, strength) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    let raf = 0, mx = 0, my = 0;
+    const apply = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+      el.style.transform = `translate3d(${(mx * strength).toFixed(1)}px, ${(my * strength - p * 36).toFixed(1)}px, 0) rotate(${(p * -10).toFixed(2)}deg)`;
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    const mm = (e) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; req(); };
+    window.addEventListener("mousemove", mm, { passive: true });
+    window.addEventListener("scroll", req, { passive: true });
+    req();
+    return () => { window.removeEventListener("mousemove", mm); window.removeEventListener("scroll", req); if (raf) cancelAnimationFrame(raf); };
+  }, [ref, strength]);
+}
 
 /** Decorative backdrop. Place inside a `relative` parent. */
-export function Art({ kind = "ring", dark = false, size = 520, className = "", style }) {
+export function Art({ kind = "ring", dark = false, size = 520, className = "", style, depth = 18 }) {
   const C = KINDS[kind];
+  const ref = useRef(null);
+  useDepth(ref, depth);
   return (
     <div className={`pointer-events-none select-none ${className}`} style={style} aria-hidden="true">
-      <C size={size} dark={dark} />
+      <div ref={ref} className="will-change-transform [&_svg]:w-full [&_svg]:h-auto">
+        <C size={size} dark={dark} />
+      </div>
+    </div>
+  );
+}
+
+/** Small purposeful illustration that sits inside a tile (no motion on pointer). */
+export function Vignette({ kind, dark = false, size = 240, className = "" }) {
+  const C = KINDS[kind];
+  return (
+    <div className={`pointer-events-none select-none flex justify-center ${className}`} aria-hidden="true">
+      <C size={size} dark={dark} spin={false} />
     </div>
   );
 }
