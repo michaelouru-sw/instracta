@@ -32,7 +32,7 @@ export default function AuthShell({ title, sub, children, foot }) {
       <div className="hidden lg:flex relative overflow-hidden bg-[#0d1a30] text-white p-14 items-end">
         <div className="absolute -top-24 -right-24 w-[34rem] h-[34rem] rounded-full bg-[#5AB3C6]/25 blur-3xl" />
         <div className="absolute bottom-0 -left-20 w-[28rem] h-[28rem] rounded-full bg-[#D4A574]/20 blur-3xl" />
-        <Art kind="ring" dark depth={26} className="absolute -right-32 -top-24 w-[640px] opacity-95" />
+        <Art kind="ring" dark depth={26} className="absolute -right-28 -top-52 w-[520px] opacity-95" />
         <Art kind="tunnel" dark depth={14} className="absolute -left-48 -bottom-56 w-[560px] opacity-45" />
         <div className="relative max-w-md">
           <p className="text-[15px] font-semibold text-[#E8B98A]">One account</p>
