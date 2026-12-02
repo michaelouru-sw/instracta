@@ -5,31 +5,42 @@ import Reveal from "@/components/site/Reveal";
 import { CLIENTS } from "@/lib/site";
 
 const SERVICES = [
-  [Palette, "Course design and development", "SCORM and xAPI courses, video and interactive modules, built around a clear learning aim.", "md:col-span-4", "navy", "/work/oxfam-novib"],
-  [Server, "Moodle and LMS", "Selection, set-up, theming, migration and staff training.", "md:col-span-2", "teal", "/work/kca-university"],
-  [Users, "Training of trainers", "Facilitation, online teaching and using AI well.", "md:col-span-2", "tan", null],
-  [LineChart, "Learning analytics and retention", "Spot students at risk early and act, using your own LMS data.", "md:col-span-2", "white", "/work/moodle-ml-backend"],
-  [FlaskConical, "Research and evaluation", "Needs assessment, baseline and endline studies, and reporting that funders can check.", "md:col-span-2", "black", null],
+  [Palette, "Course design and development", "SCORM and xAPI courses, video and interactive modules, built around a clear learning aim. We build them in our own authoring tool, Instracta Author, so your team can keep editing after handover.", "md:col-span-4", "navy", "/work/oxfam-novib", ["Try Instracta Author", "/author"]],
+  [Server, "Moodle and LMS", "Selection, set-up, theming, migration and staff training, with our Instracta theme and plugins.", "md:col-span-2", "teal", "/work/kca-university", ["Get the free theme", "/theme"]],
+  [Users, "Training of trainers", "Facilitation, online teaching and using AI well.", "md:col-span-2", "tan", null, null],
+  [LineChart, "Learning analytics and retention", "Spot students at risk early and act, using your own LMS data and our Instracta plugins.", "md:col-span-2", "white", "/work/moodle-ml-backend", ["See our products", "/products"]],
+  [FlaskConical, "Research and evaluation", "Needs assessment, baseline and endline studies, and reporting that funders can check.", "md:col-span-2", "black", null, null],
 ];
 
 export default function Services() {
   return (
     <Page>
-      <PageHead art="community" tag="Services" title="Need a team instead of a tool?" lead="We design, build and evaluate learning for institutions and NGOs." />
+      <PageHead art="community" tag="Services" title="A team and our own tools." lead="We design, build and evaluate learning for institutions and NGOs, using tools we make ourselves." />
 
       <div className="mt-16 grid md:grid-cols-6 gap-4">
-        {SERVICES.map(([Icon, h, p, span, tone, to]) => {
+        {SERVICES.map(([Icon, h, p, span, tone, to, tool]) => {
           const dark = tone === "navy" || tone === "black";
           return (
             <Tile key={h} tone={tone} className={`${span} min-h-[320px] flex flex-col`}>
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${dark ? "bg-white/10" : "bg-white/70"}`}><Icon className={`w-7 h-7 ${dark ? "text-[#D4A574]" : "text-[#1A2B4A]"}`} strokeWidth={1.6} /></div>
               <h2 className="mt-6 text-3xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h2>
               <p className={`mt-3 text-lg leading-snug ${dark ? "text-white/80" : "text-[#515154]"}`}>{p}</p>
-              {to && <Link to={to} className={`mt-auto pt-6 inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>See an example <ArrowRight className="ml-1.5 w-4 h-4" /></Link>}
+              {(to || tool) && (
+                <div className="mt-auto pt-6 flex flex-wrap gap-x-6 gap-y-2">
+                  {to && <Link to={to} className={`inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>See an example <ArrowRight className="ml-1.5 w-4 h-4" /></Link>}
+                  {tool && <Link to={tool[1]} className={`inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{tool[0]} <ArrowRight className="ml-1.5 w-4 h-4" /></Link>}
+                </div>
+              )}
             </Tile>
           );
         })}
       </div>
+
+      <Reveal className="mt-4 rounded-[36px] bg-[#f5f5f7] p-8 md:p-12">
+        <h2 className="text-3xl md:text-4xl font-bold tracking-[-0.035em]">Our tools come with the work.</h2>
+        <p className="mt-3 text-lg leading-snug text-[#515154] max-w-2xl">Every project can use what we have built: Instracta Author to build courses, Instracta Theme to style your Moodle, and plugins to audit course quality and track results. You are never locked in, and your team can keep using them.</p>
+        <div className="mt-6 flex flex-wrap gap-3"><Btn to="/author">Instracta Author</Btn><Btn to="/theme" ghost>Instracta Theme</Btn><Btn to="/products" ghost>All products</Btn></div>
+      </Reveal>
 
       <Reveal as="h2" className="mt-24 text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">How we work.</Reveal>
       <Three items={[
