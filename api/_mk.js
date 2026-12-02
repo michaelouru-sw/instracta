@@ -75,6 +75,10 @@ async function advance(db, run, auto, contact) {
   const steps = auto.steps || [];
   let idx = run.step_idx;
   const done = (status, extra = {}) => db.from('mk_runs').update({ status, step_idx: idx, finished_at: new Date().toISOString(), ...extra }).eq('id', run.id);
+  // Funnel sign-ups are 'pending' until they confirm their email: wait up to 7 days instead of dropping them.
+  if (contact?.status === 'pending' && Date.now() - new Date(run.started_at).getTime() < 7 * 86400000) {
+    return db.from('mk_runs').update({ next_run_at: new Date(Date.now() + 3600000).toISOString() }).eq('id', run.id);
+  }
   if (!contact || contact.status !== 'subscribed') return done('exited');
   for (let guard = 0; guard < 25; guard++) {
     const s = steps[idx];
