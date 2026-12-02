@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { admin, HttpError, need } from './_lib.js';
 import { sendOne, SITE, ipOf, hashIp, EMAIL_RE } from './_mk.js';
 import { esc } from '../src/lib/mkEmail.js';
+import { threadKey } from './mk-hook.js';
 
 // Public endpoints for the website: subscribe forms, funnel pages, coupon check, pre-orders.
 // No login. Every input is validated, rate-limited per IP, and written through the service key.
@@ -86,6 +87,28 @@ export default async function handler(req, res) {
         double: f.double_opt_in, list_id: f.list_id, tag_id: f.tag_id, consent_text: f.consent_text, fields, form_id: f.id,
       });
       return out(200, { ok: true, message: needsConfirm || f.double_opt_in ? f.success_message : 'Thanks. You are subscribed.', redirect: f.redirect_url || null });
+    }
+
+    // ---------- website contact form -> hello@ inbox
+    if (b.action === 'contact') {
+      await limit(db, req, 'contact', 5, 600);
+      if (b.hp) return out(200, { ok: true });
+      const email = norm(b.email);
+      if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Please enter a valid email address');
+      const name = clean(b.name, 100), org = clean(b.org, 120), topic = clean(b.topic, 80), message = clean(b.message, 5000);
+      if (!name || !message) throw new HttpError(400, 'Please add your name and a message');
+      const { data: box } = await db.from('mk_mailboxes').select('id, address').eq('address', 'hello@instracta.com').eq('active', true).maybeSingle();
+      if (!box) throw new HttpError(500, 'Inbox unavailable');
+      const subject = `Website enquiry: ${topic || 'General'} (${name})`;
+      const text = `${message}\n\n--\nName: ${name}\nEmail: ${email}\nOrganisation: ${org || '-'}\nInterested in: ${topic || '-'}\nSent from the instracta.com contact form`;
+      const { data: c } = await db.from('mk_contacts').select('id').eq('email', email).maybeSingle();
+      const { error } = await db.from('mk_mail').insert({
+        provider_id: `web-${crypto.randomUUID()}`, mailbox_id: box.id, direction: 'in', from_email: email, from_name: name,
+        to_email: box.address, subject, snippet: message.replace(/\s+/g, ' ').slice(0, 160), body_text: text,
+        thread_key: threadKey(email, subject), attachments: [], contact_id: c?.id || null,
+      });
+      if (error) throw new HttpError(500, 'Could not send your message');
+      return out(200, { ok: true });
     }
 
     // ---------- coupons

@@ -15,7 +15,7 @@ export const TOPICS = [
 // Links like /contact?topic=services pre-select the right topic.
 export const TOPIC_BY_KEY = { funding: TOPICS[0], services: TOPICS[1], products: TOPICS[2] };
 
-// Same Web3Forms integration as before (VITE_WEB3FORMS_KEY), with topic and organisation added.
+// Posts to our own endpoint; enquiries land in the hello@instracta.com inbox in the portal.
 export default function ContactForm({ defaultTopic = TOPICS[0] }) {
   const [form, setForm] = useState({ name: "", email: "", org: "", topic: defaultTopic, message: "" });
   const [status, setStatus] = useState("idle");
@@ -24,24 +24,14 @@ export default function ContactForm({ defaultTopic = TOPICS[0] }) {
     e.preventDefault();
     setStatus("sending");
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch("/api/mk-public", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: import.meta.env.VITE_WEB3FORMS_KEY || "YOUR_ACCESS_KEY_HERE",
-          name: form.name,
-          email: form.email,
-          organisation: form.org,
-          topic: form.topic,
-          message: form.message,
-          subject: `New contact from ${form.name} (${form.topic}) - Instracta`,
-          from_name: "Instracta Website",
-          to: CONTACT_EMAIL,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "contact", name: form.name, email: form.email, org: form.org, topic: form.topic, message: form.message, hp: "" }),
       });
-      const data = await res.json();
-      setStatus(data.success ? "sent" : "error");
-      if (data.success) setForm({ name: "", email: "", org: "", topic: defaultTopic, message: "" });
+      const data = await res.json().catch(() => ({}));
+      setStatus(res.ok && data.ok ? "sent" : "error");
+      if (res.ok && data.ok) setForm({ name: "", email: "", org: "", topic: defaultTopic, message: "" });
     } catch (err) {
       console.error("Form submission error:", err);
       setStatus("error");
