@@ -19,7 +19,7 @@ export default function Home() {
       <section className="relative overflow-hidden pt-32 md:pt-44 pb-10 text-center">
         <div className="glow-teal absolute left-1/2 -translate-x-1/2 -top-56 w-[900px] h-[620px] pointer-events-none" />
         <div className="glow-tan absolute left-[62%] -top-32 w-[700px] h-[520px] pointer-events-none" />
-        <Art kind="silk" className="absolute inset-x-0 top-28 h-[340px] opacity-70 overflow-hidden" style={{ WebkitMaskImage: "radial-gradient(ellipse at center,#000 40%,transparent 75%)", maskImage: "radial-gradient(ellipse at center,#000 40%,transparent 75%)" }} />
+        <Art kind="silk" className="absolute inset-x-0 top-28 h-[340px] opacity-70 overflow-hidden" style={{ WebkitMaskImage: "linear-gradient(to right,#000 0%,transparent 30%,transparent 70%,#000 100%)", maskImage: "linear-gradient(to right,#000 0%,transparent 30%,transparent 70%,#000 100%)" }} />
         <div className="relative max-w-6xl mx-auto px-6">
           <Reveal>
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
