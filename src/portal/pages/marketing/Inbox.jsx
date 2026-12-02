@@ -1,117 +1,322 @@
-import { useState, useMemo } from "react";
-import { Archive, Star, Send, PenSquare, Mail, ArchiveRestore } from "lucide-react";
-import { useRows, useRefresh, save, adminApi } from "../../data";
-import { PageTitle, Panel, Btn, Modal, Field, inputCls, ErrorLine, cx } from "../../ui";
-import { useAction } from "./shared";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Archive, ArchiveRestore, Star, Reply, ReplyAll, Forward, PenSquare, Mail, MailOpen, Inbox as InboxI, Send, FileText, ShieldAlert, Trash2, Search, Settings, Paperclip, ChevronLeft, Download, RefreshCw, X, Undo2 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useRows, useRefresh, save, remove, adminApi } from "../../data";
+import { Modal, Btn, Field, ErrorLine, cx } from "../../ui";
+import Compose from "./inbox/Compose";
 
-const when = (d) => {
-  const x = new Date(d), n = new Date();
-  return x.toDateString() === n.toDateString() ? x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const COLS = "id, direction, from_email, from_name, to_email, cc, subject, snippet, is_read, starred, archived, spam, trashed, created_at, thread_key, attachments";
+const BASE = [["trashed", "eq", false]];
+const FOLDERS = {
+  inbox: { label: "Inbox", icon: InboxI, f: [["direction", "eq", "in"], ["archived", "eq", false], ["spam", "eq", false], ...BASE] },
+  starred: { label: "Starred", icon: Star, f: [["starred", "eq", true], ["direction", "neq", "draft"], ...BASE] },
+  sent: { label: "Sent", icon: Send, f: [["direction", "eq", "out"], ...BASE] },
+  drafts: { label: "Drafts", icon: FileText, f: [["direction", "eq", "draft"], ...BASE] },
+  archive: { label: "Archive", icon: Archive, f: [["archived", "eq", true], ["spam", "eq", false], ["direction", "neq", "draft"], ...BASE] },
+  spam: { label: "Spam", icon: ShieldAlert, f: [["spam", "eq", true], ["direction", "neq", "draft"], ...BASE] },
+  trash: { label: "Trash", icon: Trash2, f: [["trashed", "eq", true]] },
 };
-const who = (m) => (m.direction === "out" ? `To ${m.to_email}` : m.from_name || m.from_email);
+const ME = /@instracta\.com$/i;
+const esc = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const split = (s) => String(s || "").split(/[,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+const when = (d, long) => {
+  const x = new Date(d), n = new Date();
+  if (long) return x.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  if (x.toDateString() === n.toDateString()) return x.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return x.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(x.getFullYear() !== n.getFullYear() && { year: "2-digit" }) });
+};
+const nameOf = (m) => (m.direction === "in" ? m.from_name || m.from_email : m.direction === "draft" ? "Draft" : `To ${split(m.to_email)[0] || ""}`);
+const HUES = ["#1A2B4A", "#2f6f6a", "#8a5a2b", "#5b4b8a", "#a33a4a", "#3a6ea5", "#4d7c3a"];
+const Avatar = ({ s }) => { const t = String(s || "?"); const h = [...t].reduce((a, c) => a + c.charCodeAt(0), 0); return <span style={{ background: HUES[h % HUES.length] }} className="w-9 h-9 rounded-full text-white text-[13px] font-semibold flex items-center justify-center shrink-0">{t.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "?"}</span>; };
 
-function Body({ m }) {
-  // Sandboxed with no scripts: received HTML can never run code inside the portal.
-  if (m.body_html) return <iframe title="message" sandbox="" srcDoc={`<base target="_blank"><style>body{font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;margin:0;word-wrap:break-word}img{max-width:100%;height:auto}</style>${m.body_html}`} className="w-full min-h-[220px] rounded-xl bg-white" onLoad={(e) => { try { e.target.style.height = e.target.contentDocument.body.scrollHeight + 24 + "px"; } catch {} }} />;
-  return <pre className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed text-[#1d1d1f]">{m.body_text || "(no content)"}</pre>;
+// strip anything executable from received HTML before it goes into the editor
+function clean(html) {
+  const d = new DOMParser().parseFromString(html || "", "text/html");
+  d.querySelectorAll("script,style,iframe,object,embed,link,meta,form").forEach((n) => n.remove());
+  d.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
+  return d.body.innerHTML;
 }
 
-function Compose({ init, onClose, onSent }) {
-  const [f, setF] = useState(init);
-  const a = useAction();
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+function Body({ m }) {
+  const [img, setImg] = useState(false);
+  const ref = useRef(null);
+  const has = /<img\s/i.test(m.body_html || "");
+  const doc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${img ? "https: http:" : ""}; style-src 'unsafe-inline'"><base target="_blank"><style>body{font:15px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;margin:0;word-wrap:break-word}img{max-width:100%;height:auto}a{color:#1A2B4A}blockquote{border-left:2px solid #ccc;margin:0;padding-left:12px;color:#6e6e73}pre{white-space:pre-wrap}</style>${m.body_html || `<pre style="font:inherit">${esc(m.body_text || "(no content)")}</pre>`}`;
+  const fit = () => { try { const b = ref.current.contentDocument.documentElement; ref.current.style.height = b.scrollHeight + 8 + "px"; } catch {} };
   return (
-    <Modal title={init.in_reply_to ? "Reply" : "New message"} onClose={onClose} wide>
-      <div className="space-y-4">
-        <Field label="To"><input className={inputCls} value={f.to} onChange={set("to")} placeholder="name@example.com" /></Field>
-        <Field label="Subject"><input className={inputCls} value={f.subject} onChange={set("subject")} /></Field>
-        <Field label="Message"><textarea className={cx(inputCls, "h-56 py-3 resize-y")} value={f.body} onChange={set("body")} /></Field>
-        <ErrorLine error={a.err} />
-        <div className="flex justify-end gap-2">
-          <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
-          <Btn busy={a.busy} onClick={() => a.run(async () => { await adminApi("mk-admin", { action: "mail_send", ...f }); onSent(); })}><Send className="w-4 h-4" />Send</Btn>
-        </div>
-      </div>
+    <div>
+      {has && !img && <button onClick={() => setImg(true)} className="mb-2 text-[13px] px-3 h-8 rounded-full bg-black/[.05] hover:bg-black/[.09]">Images are hidden. Show images</button>}
+      <iframe ref={ref} title="message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} onLoad={fit} className="w-full min-h-[80px] bg-white" />
+    </div>
+  );
+}
+
+function Attachments({ m }) {
+  const [err, setErr] = useState("");
+  if (!m.attachments?.length) return null;
+  const get = async (a) => { try { setErr(""); const { url } = await adminApi("mk-admin", { action: "mail_attachment", id: m.id, att: a.id }); window.open(url, "_blank"); } catch (e) { setErr(e.message); } };
+  return (
+    <div className="mt-4 flex flex-wrap gap-2">
+      {m.attachments.map((a, i) => (
+        <button key={i} disabled={m.direction !== "in" || !a.id} onClick={() => get(a)} className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-[#f5f5f7] hover:bg-[#ececf0] text-[13px] disabled:cursor-default">
+          <Paperclip className="w-3.5 h-3.5" />{a.filename}{a.size ? <span className="text-[#6e6e73]">{Math.max(1, Math.round(a.size / 1024))} KB</span> : null}{m.direction === "in" && a.id && <Download className="w-3.5 h-3.5" />}
+        </button>
+      ))}
+      {err && <span className="text-[13px] text-[#b42318] self-center">{err}</span>}
+    </div>
+  );
+}
+
+function SignatureModal({ settings, onClose }) {
+  const refresh = useRefresh();
+  const [v, setV] = useState(settings?.mail_signature || "");
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(null);
+  return (
+    <Modal title="Email signature" onClose={onClose} wide>
+      <Field label="Added to every new message" hint="Plain text. Line breaks are kept."><textarea className="w-full h-40 rounded-xl bg-[#f5f5f7] p-3.5 text-[15px] outline-none focus:ring-2 focus:ring-[#1A2B4A]" value={v} onChange={(e) => setV(e.target.value)} placeholder={"Michael Ouru\nFounder, Instracta eLearning Solutions\ninstracta.com"} /></Field>
+      <div className="mt-4"><ErrorLine error={err} /></div>
+      <div className="flex justify-end gap-2 mt-4"><Btn variant="ghost" onClick={onClose}>Cancel</Btn><Btn busy={busy} onClick={async () => { setBusy(true); try { await save("mk_settings", { mail_signature: v }, 1); await refresh(); onClose(); } catch (e) { setErr(e); } setBusy(false); }}>Save</Btn></div>
     </Modal>
   );
 }
 
 export default function Inbox() {
+  const nav = useNavigate();
   const refresh = useRefresh();
-  const [view, setView] = useState("inbox");
-  const [sel, setSel] = useState(null);
+  const [folder, setFolder] = useState("inbox");
+  const [q, setQ] = useState(""), [qq, setQq] = useState("");
+  const [sel, setSel] = useState(null);           // thread key
+  const [checked, setChecked] = useState(new Set());
   const [compose, setCompose] = useState(null);
-  const filters = view === "archived" ? [["archived", "eq", true]] : view === "sent" ? [["direction", "eq", "out"], ["archived", "eq", false]] : view === "starred" ? [["starred", "eq", true]] : [["archived", "eq", false], ["direction", "eq", "in"]];
-  const q = useRows("mk_mail", { select: "id, direction, from_email, from_name, to_email, subject, is_read, starred, archived, created_at, thread_key", filters, order: ["created_at", false], page: 0, size: 100 });
-  const rows = q.data?.rows || [];
-  const unread = rows.filter((r) => !r.is_read && r.direction === "in").length;
-  const one = useRows("mk_mail", { filters: sel ? [["id", "eq", sel]] : [["id", "eq", "00000000-0000-0000-0000-000000000000"]], page: 0, size: 1 });
-  const m = sel ? one.data?.rows?.[0] : null;
-  const thread = useRows("mk_mail", { select: "id, direction, from_name, from_email, to_email, created_at, body_text", filters: m ? [["thread_key", "eq", m.thread_key], ["id", "neq", m.id]] : [["id", "eq", "00000000-0000-0000-0000-000000000000"]], order: ["created_at", true], page: 0, size: 20 });
+  const [sigOpen, setSigOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [open, setOpen] = useState(new Set());
+  const pending = useRef(null);
+  const searchRef = useRef(null);
 
-  const open = async (r) => { setSel(r.id); if (!r.is_read && r.direction === "in") { await save("mk_mail", { is_read: true }, r.id); refresh(); } };
-  const patch = async (v) => { await save("mk_mail", v, m.id); refresh(); };
-  const reply = () => setCompose({ to: m.direction === "out" ? m.to_email : m.from_email, subject: /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject}`, body: `\n\nOn ${new Date(m.created_at).toLocaleString("en-GB")}, ${m.from_name || m.from_email} wrote:\n${(m.body_text || "").split("\n").map((l) => "> " + l).join("\n")}`, in_reply_to: m.message_id || "" });
+  useEffect(() => { const t = setTimeout(() => setQq(q), 250); return () => clearTimeout(t); }, [q]);
+  useEffect(() => { const t = setInterval(() => document.visibilityState === "visible" && refresh(), 30000); return () => clearInterval(t); }, []);
+
+  const settings = useRows("mk_settings", { order: null, size: 1 }).data?.rows?.[0];
+  const list = useRows("mk_mail", { select: COLS, filters: FOLDERS[folder].f, search: qq, searchCols: ["subject", "from_email", "to_email", "snippet", "body_text"], order: ["created_at", false], page: 0, size: 120 });
+  const unread = useRows("mk_mail", { select: "id", filters: [["direction", "eq", "in"], ["is_read", "eq", false], ["archived", "eq", false], ["spam", "eq", false], ["trashed", "eq", false]], page: 0, size: 1, order: null }).data?.total || 0;
+  const draftsN = useRows("mk_mail", { select: "id", filters: [["direction", "eq", "draft"], ["trashed", "eq", false]], page: 0, size: 1, order: null }).data?.total || 0;
+  const rows = list.data?.rows || [];
+
+  // one line per conversation (drafts stay separate)
+  const groups = useMemo(() => {
+    const map = new Map();
+    for (const r of rows) {
+      const k = folder === "drafts" || !r.thread_key ? r.id : r.thread_key;
+      const g = map.get(k) || { key: k, rep: r, ids: [], n: 0, unread: false, star: false };
+      g.ids.push(r.id); g.n++; g.unread ||= !r.is_read && r.direction === "in"; g.star ||= r.starred;
+      map.set(k, g);
+    }
+    return [...map.values()];
+  }, [rows, folder]);
+
+  const froms = useMemo(() => {
+    const s = new Set([settings?.from_email || "hello@instracta.com", "hello@instracta.com"]);
+    rows.forEach((r) => split(r.to_email).forEach((a) => ME.test(a) && s.add(a)));
+    return [...s];
+  }, [rows, settings]);
+
+  const thread = useRows("mk_mail", { filters: sel ? [["thread_key", "eq", sel], ["direction", "neq", "draft"], ["trashed", "eq", folder === "trash"]] : [["id", "eq", "00000000-0000-0000-0000-000000000000"]], order: ["created_at", true], page: 0, size: 60 });
+  const msgs = sel ? thread.data?.rows || [] : [];
+  const last = msgs[msgs.length - 1];
+  const draftOpen = folder === "drafts";
+
+  const patch = async (ids, v) => { if (!ids.length) return; const { error } = await supabase.from("mk_mail").update(v).in("id", ids); if (error) setToast({ text: error.message, err: true }); await refresh(); };
+  const idsOf = (key) => (key === sel && msgs.length ? msgs.map((m) => m.id) : groups.find((g) => g.key === key)?.ids || []);
+  const targets = () => (checked.size ? [...checked].flatMap(idsOf) : sel ? idsOf(sel) : []);
+  const say = (text) => setToast({ text, ms: 3500 });
+  const act = async (kind) => {
+    const ids = targets(); if (!ids.length) return;
+    const v = { archive: { archived: true }, unarchive: { archived: false, spam: false }, trash: { trashed: true }, restore: { trashed: false, spam: false }, spam: { spam: true, archived: false }, notspam: { spam: false }, read: { is_read: true }, unread: { is_read: false } }[kind];
+    if (kind === "forever") { if (!confirm("Delete permanently? This cannot be undone.")) return; for (const id of ids) await remove("mk_mail", id); await refresh(); }
+    else if (kind === "unread" && last) await patch([last.id], v);
+    else await patch(ids, v);
+    if (["archive", "trash", "spam", "forever", "unarchive", "restore", "notspam"].includes(kind)) { say({ archive: "Archived", trash: "Moved to Trash", spam: "Marked as spam", forever: "Deleted", unarchive: "Moved to Inbox", restore: "Restored", notspam: "Moved to Inbox" }[kind]); setSel(null); }
+    setChecked(new Set());
+  };
+  const openThread = async (g) => {
+    if (draftOpen) return openDraft(g.rep.id);
+    setSel(g.key); setOpen(new Set()); setChecked(new Set());
+    if (g.unread) { await patch(g.ids, { is_read: true }); }
+  };
+  const openDraft = async (id) => {
+    const { data: d } = await supabase.from("mk_mail").select("*").eq("id", id).maybeSingle(); if (!d) return;
+    setCompose({ key: id, from: d.from_email, to: split(d.to_email), cc: split(d.cc), bcc: split(d.bcc), subject: d.subject, html: d.body_html || "", in_reply_to: d.in_reply_to, thread_key: d.thread_key, draft_id: d.id });
+  };
+
+  // --- compose builders
+  const sigHtml = settings?.mail_signature ? `<br><div style="color:#6e6e73">${esc(settings.mail_signature).replace(/\n/g, "<br>")}</div>` : "";
+  const quote = (m, fwd) => {
+    const body = m.body_html ? clean(m.body_html) : esc(m.body_text).replace(/\n/g, "<br>");
+    const who = esc(`${m.from_name ? m.from_name + " " : ""}<${m.from_email}>`);
+    return fwd ? `<br><br><div>---------- Forwarded message ----------<br>From: ${who}<br>Date: ${esc(when(m.created_at, true))}<br>Subject: ${esc(m.subject)}<br>To: ${esc(m.to_email)}</div><br>${body}`
+      : `${sigHtml}<br><div>On ${esc(when(m.created_at, true))}, ${who} wrote:</div><blockquote>${body}</blockquote>`;
+  };
+  const myAddr = (m) => split(m.to_email).find((a) => ME.test(a)) || (m.direction === "out" ? m.from_email : null) || froms[0];
+  const start = (kind, m) => {
+    if (!m) return;
+    const from = myAddr(m);
+    const sub = (p) => (new RegExp(`^${p}:`, "i").test(m.subject) ? m.subject : `${p}: ${m.subject}`);
+    const mid = thread.data?.rows?.find((x) => x.id === m.id)?.message_id;
+    if (kind === "fwd") return setCompose({ key: Math.random(), from, to: [], subject: sub("Fwd"), html: `<br>${sigHtml}${quote(m, true)}`, thread_key: "" });
+    const primary = m.direction === "out" ? split(m.to_email) : [m.from_email];
+    let to = primary, cc = [];
+    if (kind === "all") { const rest = [...split(m.to_email), ...split(m.cc)].filter((a) => !ME.test(a) && !primary.includes(a)); cc = rest; if (m.direction === "in") to = [m.from_email]; }
+    setCompose({ key: Math.random(), from, to, cc, subject: sub("Re"), html: `<br>${quote(m)}`, in_reply_to: mid || m.message_id, thread_key: m.thread_key });
+  };
+  const fresh = () => setCompose({ key: Math.random(), from: froms[0], to: [], subject: "", html: `<br>${sigHtml}`, thread_key: "" });
+
+  // --- send with undo
+  const doSend = async (p, snap) => {
+    try { await adminApi("mk-admin", { action: "mail_send", ...p }); say("Message sent"); await refresh(); }
+    catch (e) { setToast({ text: e.message, err: true }); setCompose({ ...snap, key: Math.random() }); }
+  };
+  const onSend = (p) => {
+    const snap = { from: p.from, to: p.to, cc: p.cc, bcc: p.bcc, subject: p.subject, html: p.html, in_reply_to: p.in_reply_to, thread_key: p.thread_key, draft_id: p.draft_id };
+    setCompose(null);
+    const timer = setTimeout(() => { pending.current = null; setToast(null); doSend(p, snap); }, 6000);
+    pending.current = () => { clearTimeout(timer); pending.current = null; setToast(null); setCompose({ ...snap, key: Math.random() }); };
+    setToast({ text: "Sending…", undo: true, hold: true });
+  };
+  useEffect(() => { if (toast && !toast.hold) { const t = setTimeout(() => setToast(null), toast.ms || 5000); return () => clearTimeout(t); } }, [toast]);
+
+  // --- keyboard
+  useEffect(() => {
+    const k = (e) => {
+      const t = e.target; if (t.closest?.("input,textarea,select,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+      const i = groups.findIndex((g) => g.key === sel);
+      const go = (n) => groups[n] && openThread(groups[n]);
+      if (e.key === "c") { e.preventDefault(); fresh(); }
+      else if (e.key === "/") { e.preventDefault(); searchRef.current?.focus(); }
+      else if (e.key === "j") go(i + 1);
+      else if (e.key === "k") go(Math.max(0, i - 1));
+      else if (e.key === "Escape") setSel(null);
+      else if (sel && last) {
+        if (e.key === "r") start("reply", last); else if (e.key === "a") start("all", last); else if (e.key === "f") start("fwd", last);
+        else if (e.key === "e") act(folder === "archive" ? "unarchive" : "archive"); else if (e.key === "#") act("trash"); else if (e.key === "!") act("spam");
+        else if (e.key === "u") act("unread"); else if (e.key === "s") patch([last.id], { starred: !last.starred });
+      }
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  });
+
+  const Ic = ({ icon: I, label, on, active }) => <button title={label} onClick={on} className={cx("w-9 h-9 rounded-lg hover:bg-black/[.06] flex items-center justify-center text-[#3a3a3c]", active && "text-[#f5a623]")}><I className={cx("w-[18px] h-[18px]", active && "fill-[#f5a623]")} /></button>;
+  const inTrash = folder === "trash", inSpam = folder === "spam", inArch = folder === "archive";
+  const Actions = () => (
+    <div className="flex items-center">
+      {inTrash ? <><Ic icon={Undo2} label="Restore" on={() => act("restore")} /><Ic icon={Trash2} label="Delete forever" on={() => act("forever")} /></> : <>
+        <Ic icon={inArch ? ArchiveRestore : Archive} label={inArch ? "Move to inbox" : "Archive (e)"} on={() => act(inArch ? "unarchive" : "archive")} />
+        <Ic icon={ShieldAlert} label={inSpam ? "Not spam" : "Report spam (!)"} on={() => act(inSpam ? "notspam" : "spam")} />
+        <Ic icon={Trash2} label="Delete (#)" on={() => act("trash")} />
+        <Ic icon={MailOpen} label="Mark as read" on={() => act("read")} />
+        <Ic icon={Mail} label="Mark as unread (u)" on={() => act("unread")} />
+      </>}
+    </div>
+  );
 
   return (
-    <div>
-      <PageTitle title="Inbox" sub="Mail sent to any address at instracta.com lands here." action={<Btn onClick={() => setCompose({ to: "", subject: "", body: "" })}><PenSquare className="w-4 h-4" />Compose</Btn>} />
-      <div className="flex gap-2 mb-4 flex-wrap">
-        {[["inbox", `Inbox${unread ? ` (${unread})` : ""}`], ["starred", "Starred"], ["sent", "Sent"], ["archived", "Archived"]].map(([k, l]) => (
-          <button key={k} onClick={() => { setView(k); setSel(null); }} className={cx("h-9 px-4 rounded-full text-sm font-medium", view === k ? "bg-[#1A2B4A] text-white" : "bg-black/[.05] text-[#1d1d1f] hover:bg-black/[.09]")}>{l}</button>
-        ))}
+    <div className="-mx-2 sm:mx-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h1 className="text-[32px] leading-tight font-semibold tracking-tight">Inbox</h1>
+        <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
+          <div className="relative flex-1 sm:w-80"><Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e6e73]" /><input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail ( / )" className="w-full h-10 rounded-full bg-black/[.05] pl-10 pr-9 text-[14px] outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B4A]" />{q && <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-[#6e6e73]" /></button>}</div>
+          <button title="Refresh" onClick={() => refresh()} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><RefreshCw className="w-4 h-4" /></button>
+          <button title="Signature" onClick={() => setSigOpen(true)} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><Settings className="w-4 h-4" /></button>
+          <Btn onClick={fresh}><PenSquare className="w-4 h-4" />Compose</Btn>
+        </div>
       </div>
-      <div className="grid lg:grid-cols-[360px_1fr] gap-5 items-start">
-        <Panel pad={false}>
-          {!rows.length && <p className="p-8 text-center text-[15px] text-[#6e6e73]">{q.isLoading ? "Loading…" : "No messages here."}</p>}
-          <ul className="divide-y divide-black/[.06] max-h-[70vh] overflow-auto">
-            {rows.map((r) => (
-              <li key={r.id}>
-                <button onClick={() => open(r)} className={cx("w-full text-left px-4 py-3 hover:bg-black/[.03]", sel === r.id && "bg-black/[.05]")}>
+
+      <div className="grid lg:grid-cols-[190px_minmax(300px,380px)_1fr] gap-4 items-start">
+        <nav className="flex lg:flex-col gap-1 overflow-x-auto">
+          {Object.entries(FOLDERS).map(([k, F]) => (
+            <button key={k} onClick={() => { setFolder(k); setSel(null); setChecked(new Set()); }} className={cx("h-10 px-3.5 rounded-xl flex items-center gap-3 text-[14px] font-medium whitespace-nowrap", folder === k ? "bg-[#1A2B4A] text-white" : "text-[#3a3a3c] hover:bg-black/[.05]")}>
+              <F.icon className="w-[18px] h-[18px]" />{F.label}
+              {k === "inbox" && unread > 0 && <span className={cx("ml-auto text-xs rounded-full px-2", folder === k ? "bg-white/20" : "bg-[#1A2B4A] text-white")}>{unread}</span>}
+              {k === "drafts" && draftsN > 0 && <span className="ml-auto text-xs text-[#6e6e73]">{draftsN}</span>}
+            </button>
+          ))}
+        </nav>
+
+        <section className={cx("rounded-3xl bg-white ring-1 ring-black/[.06] overflow-hidden", sel && "hidden lg:block")}>
+          <div className="h-12 px-3 flex items-center gap-2 border-b border-black/[.06]">
+            <input type="checkbox" aria-label="Select all" checked={groups.length > 0 && checked.size === groups.length} onChange={(e) => setChecked(e.target.checked ? new Set(groups.map((g) => g.key)) : new Set())} className="w-4 h-4 accent-[#1A2B4A]" />
+            {checked.size ? <><span className="text-[13px] text-[#6e6e73]">{checked.size} selected</span><Actions /></> : <span className="text-[13px] text-[#6e6e73]">{qq ? `Results for “${qq}”` : FOLDERS[folder].label}</span>}
+          </div>
+          {!groups.length && <p className="py-16 text-center text-[15px] text-[#6e6e73]">{list.isLoading ? "Loading…" : qq ? "Nothing matches your search." : "Nothing here."}</p>}
+          <ul className="divide-y divide-black/[.05] max-h-[68vh] overflow-auto">
+            {groups.map((g) => { const r = g.rep; return (
+              <li key={g.key} className={cx("group flex items-start gap-2.5 px-3 py-3 cursor-pointer hover:bg-black/[.03]", sel === g.key && "bg-[#eef1f6]")} onClick={() => openThread(g)}>
+                <input type="checkbox" checked={checked.has(g.key)} onClick={(e) => e.stopPropagation()} onChange={(e) => { const n = new Set(checked); e.target.checked ? n.add(g.key) : n.delete(g.key); setChecked(n); }} className="w-4 h-4 mt-1 accent-[#1A2B4A]" />
+                <button onClick={(e) => { e.stopPropagation(); patch(g.ids, { starred: !g.star }); }} className="mt-0.5"><Star className={cx("w-4 h-4", g.star ? "fill-[#f5a623] text-[#f5a623]" : "text-[#c7c7cc]")} /></button>
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    {!r.is_read && r.direction === "in" && <span className="w-2 h-2 rounded-full bg-[#1A2B4A] shrink-0" />}
-                    <span className={cx("truncate text-[14px] flex-1", !r.is_read && r.direction === "in" ? "font-semibold" : "text-[#3a3a3c]")}>{who(r)}</span>
-                    {r.starred && <Star className="w-3.5 h-3.5 fill-[#f5a623] text-[#f5a623]" />}
+                    <span className={cx("truncate text-[14px] flex-1", g.unread ? "font-semibold text-[#1d1d1f]" : "text-[#3a3a3c]")}>{nameOf(r)}{g.n > 1 && <span className="ml-1.5 text-xs font-normal text-[#6e6e73]">{g.n}</span>}</span>
+                    {!!r.attachments?.length && <Paperclip className="w-3.5 h-3.5 text-[#6e6e73]" />}
                     <span className="text-xs text-[#6e6e73] shrink-0">{when(r.created_at)}</span>
                   </div>
-                  <p className="truncate text-[14px] text-[#1d1d1f] mt-0.5">{r.subject || "(no subject)"}</p>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <Panel>
-          {!m ? <div className="py-20 text-center text-[#6e6e73]"><Mail className="w-8 h-8 mx-auto mb-3 opacity-50" />Select a message</div> : (
-            <div>
-              <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="min-w-0">
-                  <h2 className="text-[20px] font-semibold tracking-tight">{m.subject || "(no subject)"}</h2>
-                  <p className="text-[14px] text-[#6e6e73] mt-1">{m.direction === "out" ? `To ${m.to_email}` : `${m.from_name ? m.from_name + " · " : ""}${m.from_email}`} · {new Date(m.created_at).toLocaleString("en-GB")}</p>
-                  {m.direction === "in" && <p className="text-[13px] text-[#6e6e73]">Sent to {m.to_email}</p>}
+                  <p className={cx("truncate text-[14px]", g.unread ? "font-semibold" : "")}>{r.subject || "(no subject)"}</p>
+                  <p className="truncate text-[13px] text-[#6e6e73]">{r.snippet}</p>
                 </div>
-                <div className="flex gap-1.5 shrink-0">
-                  <Btn variant="ghost" className="!px-3" title="Star" onClick={() => patch({ starred: !m.starred })}><Star className={cx("w-4 h-4", m.starred && "fill-[#f5a623] text-[#f5a623]")} /></Btn>
-                  <Btn variant="ghost" className="!px-3" title={m.archived ? "Move to inbox" : "Archive"} onClick={async () => { await patch({ archived: !m.archived }); setSel(null); }}>{m.archived ? <ArchiveRestore className="w-4 h-4" /> : <Archive className="w-4 h-4" />}</Btn>
-                  <Btn onClick={reply}><Send className="w-4 h-4" />Reply</Btn>
+                {g.unread && <span className="w-2 h-2 rounded-full bg-[#1A2B4A] mt-2 shrink-0" />}
+              </li>
+            ); })}
+          </ul>
+        </section>
+
+        <section className={cx("rounded-3xl bg-white ring-1 ring-black/[.06] min-h-[420px]", !sel && "hidden lg:block")}>
+          {!sel || !last ? (
+            <div className="py-28 text-center text-[#6e6e73]"><Mail className="w-9 h-9 mx-auto mb-3 opacity-40" /><p className="text-[15px]">Select a conversation</p><p className="text-xs mt-3 opacity-70">c compose · r reply · a reply all · f forward · e archive · # delete · j/k next/previous</p></div>
+          ) : (
+            <div>
+              <div className="h-12 px-3 flex items-center justify-between border-b border-black/[.06]">
+                <div className="flex items-center"><button className="lg:hidden w-9 h-9 flex items-center justify-center" onClick={() => setSel(null)}><ChevronLeft className="w-5 h-5" /></button><Actions /></div>
+                <Ic icon={Star} label="Star (s)" active={last.starred} on={() => patch([last.id], { starred: !last.starred })} />
+              </div>
+              <div className="px-6 pt-5 pb-8">
+                <h2 className="text-[22px] font-semibold tracking-tight mb-5">{last.subject || "(no subject)"}</h2>
+                {msgs.map((m, i) => {
+                  const isLast = i === msgs.length - 1, isOpen = isLast || open.has(m.id);
+                  return (
+                    <article key={m.id} className={cx("py-4", i > 0 && "border-t border-black/[.06]")}>
+                      <header className="flex items-start gap-3 cursor-pointer" onClick={() => !isLast && setOpen((s) => { const n = new Set(s); n.has(m.id) ? n.delete(m.id) : n.add(m.id); return n; })}>
+                        <Avatar s={m.direction === "in" ? m.from_name || m.from_email : "Me"} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-2 flex-wrap"><span className="font-semibold text-[14px]">{m.direction === "in" ? m.from_name || m.from_email : "You"}</span>{m.direction === "in" && m.from_name && <span className="text-[13px] text-[#6e6e73]">&lt;{m.from_email}&gt;</span>}</div>
+                          <p className="text-[13px] text-[#6e6e73] truncate">{isOpen ? <>to {m.to_email}{m.cc ? ` · cc ${m.cc}` : ""}{m.bcc ? ` · bcc ${m.bcc}` : ""}</> : m.snippet}</p>
+                        </div>
+                        <span className="text-xs text-[#6e6e73] shrink-0 pt-1">{when(m.created_at, isOpen)}</span>
+                      </header>
+                      {isOpen && <div className="mt-3 pl-12"><Body m={m} /><Attachments m={m} /></div>}
+                    </article>
+                  );
+                })}
+                {last.contact_id && <button onClick={() => nav(`/portal/marketing/contacts/${last.contact_id}`)} className="mt-2 text-[13px] text-[#1A2B4A] underline">View contact record</button>}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <Btn variant="ghost" onClick={() => start("reply", last)}><Reply className="w-4 h-4" />Reply</Btn>
+                  <Btn variant="ghost" onClick={() => start("all", last)}><ReplyAll className="w-4 h-4" />Reply all</Btn>
+                  <Btn variant="ghost" onClick={() => start("fwd", last)}><Forward className="w-4 h-4" />Forward</Btn>
                 </div>
               </div>
-              <Body m={m} />
-              {!!m.attachments?.length && <p className="mt-4 text-[13px] text-[#6e6e73]">Attachments: {m.attachments.map((a) => a.filename).join(", ")} (view in the Resend dashboard)</p>}
-              {!!thread.data?.rows?.length && (
-                <div className="mt-6 pt-4 border-t border-black/[.06]">
-                  <p className="text-[13px] font-medium text-[#6e6e73] mb-2">Earlier in this conversation</p>
-                  {thread.data.rows.map((t) => (
-                    <button key={t.id} onClick={() => setSel(t.id)} className="block w-full text-left py-2 text-[14px] hover:bg-black/[.03] rounded-lg px-2">
-                      <span className="font-medium">{t.direction === "out" ? "You" : t.from_name || t.from_email}</span> <span className="text-[#6e6e73]">· {when(t.created_at)} · {(t.body_text || "").replace(/\s+/g, " ").slice(0, 80)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           )}
-        </Panel>
+        </section>
       </div>
-      {compose && <Compose init={compose} onClose={() => setCompose(null)} onSent={() => { setCompose(null); refresh(); }} />}
+
+      {compose && <Compose key={compose.key} init={compose} froms={froms} signature={settings?.mail_signature || ""} onClose={(gone) => { setCompose(null); refresh(); }} onSend={onSend} />}
+      {sigOpen && <SignatureModal settings={settings} onClose={() => setSigOpen(false)} />}
+      {toast && (
+        <div className={cx("fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] flex items-center gap-4 rounded-full px-5 h-12 text-[14px] shadow-2xl", toast.err ? "bg-[#b42318] text-white" : "bg-[#1d1d1f] text-white")}>
+          {toast.text}
+          {toast.undo && <button className="font-semibold underline" onClick={() => pending.current?.()}>Undo</button>}
+          {!toast.hold && <button onClick={() => setToast(null)}><X className="w-4 h-4" /></button>}
+        </div>
+      )}
     </div>
   );
 }

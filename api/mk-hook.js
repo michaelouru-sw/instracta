@@ -23,7 +23,7 @@ async function storeInbound(db, d) {
   const subject = full.subject || d.subject || '';
   const { data: c } = await db.from('mk_contacts').select('id').eq('email', from.email).maybeSingle();
   await db.from('mk_mail').insert({
-    provider_id: id, direction: 'in', from_email: from.email, from_name: from.name || null, to_email: to, subject,
+    provider_id: id, direction: 'in', from_email: from.email, from_name: from.name || null, to_email: to, cc: (Array.isArray(d.cc) ? d.cc : []).join(', ') || null, subject, snippet: String(full.text || '').replace(/\s+/g, ' ').trim().slice(0, 160),
     body_text: full.text || null, body_html: full.html || null,
     message_id: full.message_id || d.message_id || get('message-id') || null, in_reply_to: get('in-reply-to') || null,
     thread_key: threadKey(from.email, subject),

@@ -29,22 +29,48 @@ export default handler(async (req, b) => {
     return { ok: true };
   }
 
-  // Reply to, or start, a conversation from the portal inbox. Sent from the configured address.
+  // Send a message from the portal inbox (new, reply, reply-all, forward), with cc/bcc, attachments and a chosen From alias.
   if (b.action === 'mail_send') {
-    need(b, 'to', 'subject', 'body');
-    if (!EMAIL_RE.test(b.to)) throw new HttpError(400, 'Enter a valid email address');
+    need(b, 'subject');
+    const list = (v) => (Array.isArray(v) ? v : String(v || '').split(/[,;\s]+/)).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+    const to = list(b.to), cc = list(b.cc), bcc = list(b.bcc);
+    if (!to.length) throw new HttpError(400, 'Add at least one recipient');
+    for (const a of [...to, ...cc, ...bcc]) if (!EMAIL_RE.test(a)) throw new HttpError(400, `"${a}" is not a valid email address`);
+    if (to.length + cc.length + bcc.length > 50) throw new HttpError(400, 'Too many recipients');
     if (!emailReady()) throw new HttpError(400, 'Email sending is not set up yet. Add RESEND_API_KEY in Vercel.');
     const settings = await getSettings(db);
-    const from = `${settings.from_name || 'Instracta'} <${settings.from_email}>`;
-    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const html = `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;white-space:pre-wrap">${esc(b.body)}</div>`;
+    const fromEmail = String(b.from || settings.from_email).toLowerCase();
+    if (!/@instracta\.com$/.test(fromEmail)) throw new HttpError(400, 'Send from an @instracta.com address');
+    const atts = Array.isArray(b.attachments) ? b.attachments.slice(0, 10) : [];
+    if (atts.reduce((n, a) => n + (a.content || '').length * 0.75, 0) > 3.2e6) throw new HttpError(400, 'Attachments are over 3 MB in total');
+    const html = String(b.html || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
+    const text = b.body || html.replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+    const wrapped = `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f">${html || String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>`;
     const headers = {};
     if (b.in_reply_to) { headers['In-Reply-To'] = b.in_reply_to; headers['References'] = b.in_reply_to; }
-    const [sent] = await resendBatch([{ from, to: [b.to], subject: b.subject, text: b.body, html, reply_to: settings.from_email, ...(Object.keys(headers).length ? { headers } : {}) }]);
-    const { data: c } = await db.from('mk_contacts').select('id').eq('email', b.to.toLowerCase()).maybeSingle();
-    await db.from('mk_mail').insert({ provider_id: sent?.id || null, direction: 'out', from_email: settings.from_email, from_name: settings.from_name, to_email: b.to.toLowerCase(), subject: b.subject, body_text: b.body, body_html: html, in_reply_to: b.in_reply_to || null, thread_key: threadKey(b.to.toLowerCase(), b.subject), contact_id: c?.id || null, is_read: true });
-    await log(db, actor, 'inbox.sent', 'mk_mail', '', { to: b.to, subject: b.subject });
+    const name = fromEmail === settings.from_email ? (settings.from_name || 'Instracta') : 'Instracta';
+    const [sent] = await resendBatch([{
+      from: `${name} <${fromEmail}>`, to, ...(cc.length ? { cc } : {}), ...(bcc.length ? { bcc } : {}), subject: b.subject, text, html: wrapped, reply_to: fromEmail,
+      ...(Object.keys(headers).length ? { headers } : {}),
+      ...(atts.length ? { attachments: atts.map((a) => ({ filename: a.filename, content: a.content })) } : {}),
+    }]);
+    const { data: c } = await db.from('mk_contacts').select('id').eq('email', to[0]).maybeSingle();
+    await db.from('mk_mail').insert({ provider_id: sent?.id || null, direction: 'out', from_email: fromEmail, from_name: name, to_email: to.join(', '), cc: cc.join(', ') || null, bcc: bcc.join(', ') || null, subject: b.subject, snippet: String(text).replace(/\s+/g, ' ').slice(0, 160), body_text: text, body_html: wrapped, in_reply_to: b.in_reply_to || null, thread_key: b.thread_key || threadKey(to[0], b.subject), attachments: atts.map((a) => ({ filename: a.filename, content_type: a.content_type, size: Math.round((a.content || '').length * 0.75) })), contact_id: c?.id || null, is_read: true });
+    if (b.draft_id) await db.from('mk_mail').delete().eq('id', b.draft_id).eq('direction', 'draft');
+    await log(db, actor, 'inbox.sent', 'mk_mail', '', { to, subject: b.subject });
     return { ok: true };
+  }
+
+  // Short-lived download link for a received attachment.
+  if (b.action === 'mail_attachment') {
+    need(b, 'id', 'att');
+    const { data: m } = await db.from('mk_mail').select('provider_id').eq('id', b.id).maybeSingle();
+    if (!m?.provider_id) throw new HttpError(404, 'Message not found');
+    const r = await fetch(`https://api.resend.com/emails/receiving/${m.provider_id}/attachments/${b.att}`, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` } });
+    const j = await r.json().catch(() => ({}));
+    const url = j.download_url || j.url;
+    if (!r.ok || !url) throw new HttpError(502, 'Could not fetch that attachment from Resend');
+    return { url };
   }
 
   if (b.action === 'campaign_send') {
