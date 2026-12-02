@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useRows, useRefresh, save, remove, num, day } from "../../data";
 import { PageTitle, Panel, DataTable, Badge, Btn, Modal, Field, inputCls, ErrorLine } from "../../ui";
+import { STARTER_FUNNELS } from "@/lib/starterFunnels";
 import { Select, slugify, useAction, pct } from "./shared";
 
 export const GOALS = [["leads", "Collect leads"], ["preorder", "Sell a pre-order"], ["sales", "Sell a product"], ["webinar", "Webinar sign-up"]];
@@ -44,9 +45,23 @@ export default function Funnels() {
     const { error } = await supabase.from("mk_funnel_steps").insert(steps); if (error) throw error;
     refresh(); nav(`/portal/marketing/funnels/${fn.id}`);
   });
+  const addStarters = () => {
+    const have = new Set((q.data?.rows || []).map((r) => r.slug));
+    const todo = STARTER_FUNNELS.filter((x) => !have.has(x.slug));
+    if (!todo.length) return alert("All starter funnels are already added.");
+    if (!confirm(`Add ${todo.length} starter funnels as drafts?`)) return;
+    return act.run(async () => {
+      for (const x of todo) {
+        const fn = await save("mk_funnels", { name: x.name, slug: x.slug, goal: x.goal });
+        const { error } = await supabase.from("mk_funnel_steps").insert(x.steps.map((st, i) => ({ ...st, funnel_id: fn.id, position: i })));
+        if (error) throw error;
+      }
+      refresh();
+    });
+  };
   return (
     <>
-      <PageTitle title="Funnels" sub="Guide visitors step by step: landing page, sign-up or checkout, upsell, thank-you. See where people drop off." action={<Btn onClick={() => setF({ name: "", slug: "", goal: "leads" })}><Plus className="w-4 h-4" />New funnel</Btn>} />
+      <PageTitle title="Funnels" sub="Guide visitors step by step: landing page, sign-up or checkout, upsell, thank-you. See where people drop off." action={<div className="flex gap-3"><Btn variant="ghost" busy={act.busy} onClick={addStarters}>Add 12 starter funnels</Btn><Btn onClick={() => setF({ name: "", slug: "", goal: "leads" })}><Plus className="w-4 h-4" />New funnel</Btn></div>} />
       <Panel pad={false}>
         <DataTable query={q} page={0} setPage={() => {}} size={100} empty="No funnels yet." onRow={(r) => nav(`/portal/marketing/funnels/${r.id}`)}
           columns={[
