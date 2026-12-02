@@ -16,7 +16,7 @@ const SERVICES = [
 export default function Services() {
   return (
     <Page>
-      <PageHead art="rosette" tag="Services" title="Need a team instead of a tool?" lead="We design, build and evaluate learning for institutions and NGOs." />
+      <PageHead art="steps" tag="Services" title="Need a team instead of a tool?" lead="We design, build and evaluate learning for institutions and NGOs." />
 
       <div className="mt-16 grid md:grid-cols-6 gap-4">
         {SERVICES.map(([Icon, h, p, span, tone, to]) => {
@@ -41,7 +41,7 @@ export default function Services() {
 
       <Reveal className="mt-20 rounded-[36px] bg-black text-white px-8 py-14 md:py-20 text-center relative overflow-hidden">
         <div className="glow-teal absolute -right-20 -top-32 w-[460px] h-[460px] pointer-events-none" />
-        <Art kind="ring" dark className="absolute -left-40 -bottom-44 w-[480px] opacity-80 [&_svg]:w-full [&_svg]:h-auto" />
+        <Art kind="cap" dark className="hidden md:block absolute -left-8 -bottom-10 w-[300px] opacity-95 [&_svg]:w-full [&_svg]:h-auto" />
         <div className="relative">
           <p className="text-[#a1a1a6] text-lg">Past clients include {CLIENTS}.</p>
           <h2 className="mt-3 text-4xl md:text-6xl font-bold tracking-[-0.04em]">Let's design yours.</h2>

@@ -18,7 +18,7 @@ function Card({ title, chip, actions, children, tone = "light", className = "" }
 export default function Products() {
   return (
     <Page>
-      <PageHead art="stack" tag="Products" title="Tools to build, run and track learning." />
+      <PageHead art="screen" tag="Products" title="Tools to build, run and track learning." />
 
       {/* Flagship */}
       <Tile tone="black" className="mt-14 !p-0 grid md:grid-cols-[1fr_1.2fr] items-center">

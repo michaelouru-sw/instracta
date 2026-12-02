@@ -14,7 +14,7 @@ export default function Research() {
   return (
     <Page>
       <PageHead
-        art="ring"
+        art="book"
         tag="Research"
         title="The evidence behind what we stand for."
         lead="Three working papers, one for each pillar: Access, Evidence and Local. Each reviews published research, states its limits, and sets out what it means for how we work."

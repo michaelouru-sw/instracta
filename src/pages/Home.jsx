@@ -2,14 +2,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
-import { Art } from "@/components/site/Artefacts";
+import { Art, Vignette } from "@/components/site/Artefacts";
 import { CLIENTS } from "@/lib/site";
 
 // One door per audience: funders, institutions, and people who need tools.
 const DOORS = [
-  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy"],
-  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal"],
-  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan"],
+  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy", "cap"],
+  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal", "steps"],
+  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan", "screen"],
 ];
 
 export default function Home() {
@@ -51,12 +51,13 @@ export default function Home() {
           <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.035em] leading-[1.05]">Three ways to work with us.</h2>
         </Reveal>
         <div className="grid md:grid-cols-3 gap-4">
-          {DOORS.map(([tag, h, p, to, cta, tone]) => (
-            <Tile key={to} tone={tone} className="min-h-[380px] flex flex-col">
+          {DOORS.map(([tag, h, p, to, cta, tone, kind]) => (
+            <Tile key={to} tone={tone} className="min-h-[500px] flex flex-col">
               <span className={`text-[15px] font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>{tag}</span>
               <h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h3>
               <p className={`mt-4 text-lg leading-snug ${tone === "navy" ? "text-white/70" : "text-[#515154]"}`}>{p}</p>
-              <Link to={to} className={`group mt-auto pt-8 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>
+              <Vignette kind={kind} dark={tone === "navy"} size={230} className="mt-auto pt-4" />
+              <Link to={to} className={`group pt-4 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>
             </Tile>
           ))}
         </div>
@@ -107,7 +108,7 @@ export default function Home() {
         </div>
 
         <Reveal className="art-host relative mt-20 text-center">
-          <Art kind="halftone" className="absolute left-1/2 -translate-x-1/2 -top-24 w-[460px] opacity-40 -z-0 [&_svg]:w-full [&_svg]:h-auto" style={{ WebkitMaskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)", maskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)" }} />
+          <Art kind="community" className="absolute left-1/2 -translate-x-1/2 -top-36 w-[520px] opacity-35 -z-0 [&_svg]:w-full [&_svg]:h-auto" style={{ WebkitMaskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)", maskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)" }} />
           <Link to="/stand" className="inline-flex items-center text-[17px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
           <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.035em]">Let's talk.</h2>
           <div className="mt-7"><Btn to="/contact">Talk to us</Btn></div>

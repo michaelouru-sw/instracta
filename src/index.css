@@ -103,3 +103,8 @@
 @media (prefers-reduced-motion: reduce) { .art-spin, .art-spin-rev, .art-drift, .art-float, .art-breathe { animation: none; } }
 
 .art-host > :not(.pointer-events-none) { position: relative; z-index: 1; }
+
+@keyframes art-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.art-pulse { animation: art-pulse 6s ease-in-out infinite; }
+.art-float-b { animation: art-float 7s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .art-pulse, .art-float-b { animation: none; } }
