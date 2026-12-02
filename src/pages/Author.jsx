@@ -233,7 +233,7 @@ export default function Author() {
             <table className="w-full text-left">
               <thead className="bg-[#f5f5f7] text-sm text-[#6e6e73]"><tr><th className="px-6 py-4 font-semibold">What you can do</th><th className="px-6 py-4 font-semibold">Free</th><th className="px-6 py-4 font-semibold">Paid</th></tr></thead>
               <tbody>{COMPARE.map(([x, f, p]) => (
-                <tr key={x} className="border-t border-[#ececf0]"><td className="px-6 py-4">{x}</td><td className={`px-6 py-4 font-bold ${f ? "text-[#1c7a4e]" : "text-[#6e6e73]"}`}>{f ? "Yes" : "No"}</td><td className={`px-6 py-4 font-bold ${p ? "text-[#2FA36B]" : "text-[#aeaeb2]"}`}>{p ? "Yes" : "No"}</td></tr>
+                <tr key={x} className="border-t border-[#ececf0]"><td className="px-6 py-4">{x}</td><td className={`px-6 py-4 font-bold ${f ? "text-[#1c7a4e]" : "text-[#6e6e73]"}`}>{f ? "Yes" : "No"}</td><td className={`px-6 py-4 font-bold ${p ? "text-[#1c7a4e]" : "text-[#6e6e73]"}`}>{p ? "Yes" : "No"}</td></tr>
               ))}</tbody>
             </table>
           </div>
