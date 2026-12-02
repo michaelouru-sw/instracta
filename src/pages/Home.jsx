@@ -30,6 +30,14 @@ export default function Home() {
           <Reveal className="mt-14">
             <figure className="relative m-0 mx-auto max-w-5xl">
               <img src="/img/hero-team.jpg" alt="Three people looking together at a laptop and smiling" width="1600" height="1067" className="w-full aspect-[16/9] object-cover rounded-[36px] shadow-[0_40px_100px_-30px_rgba(0,0,0,.35)]" />
+              <div className="absolute inset-x-3 bottom-3 md:inset-x-6 md:bottom-6 grid grid-cols-3 gap-2 md:gap-3">
+                {[["600,000+", "learners trained"], ["10", "happy clients"], ["5", "solutions deployed"]].map(([n, l]) => (
+                  <div key={l} className="bg-white/90 backdrop-blur rounded-2xl px-3 py-2.5 md:px-5 md:py-4 shadow-md text-left">
+                    <div className="text-xl md:text-4xl font-bold tracking-tight text-[#1A2B4A] leading-none">{n}</div>
+                    <div className="mt-1 text-[11px] md:text-base text-[#515154] leading-tight">{l}</div>
+                  </div>
+                ))}
+              </div>
             </figure>
           </Reveal>
         </div>
