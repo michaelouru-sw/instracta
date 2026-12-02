@@ -78,7 +78,7 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal className="art-host relative mt-14">
-            <Art kind="ring" dark className="hidden md:block absolute -right-24 -top-44 w-[440px] opacity-95 [&_svg]:w-full [&_svg]:h-auto" />
+            <Art kind="ring" dark className="hidden md:block absolute -right-24 -top-10 w-[440px] opacity-95 [&_svg]:w-full [&_svg]:h-auto" />
             <img src="/img/author/editor.jpg" alt="Instracta Author editor with a course open" width="1600" height="960" className="w-full max-w-5xl mx-auto rounded-[28px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10" />
           </Reveal>
         </div>
