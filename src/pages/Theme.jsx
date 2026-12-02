@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Page, PageHead, Tile } from "@/components/site/parts";
+import Reveal from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -11,6 +12,32 @@ const POINTS = [
   ["Free", "No licence fee. Enter your email and the download link arrives in your inbox."],
   ["Yours to adapt", "Released under the GPL, so you can change it to match your brand."],
 ];
+
+// Drop real screenshots into public/img/theme/ and list them here: [file, caption].
+const SHOTS = [];
+const FEATURES = [
+  ["Reading first", "17 px text, 1.7 line height, 68-character lines, a dyslexia-friendly font option and a reading tools button for every learner."],
+  ["Six course layouts", "Classic, Reading, Timeline, Cards, Compact and one section at a time, with four header styles."],
+  ["Home page builder", "20 section types, live preview for desktop, tablet and phone, drag to reorder, undo, publish and restore."],
+  ["Analytics", "Activity, enrolments, completion and a weekday heatmap, with CSV export, inside Moodle."],
+  ["Learner dashboard", "Progress, streak and a resume strip so learners pick up where they left off."],
+  ["Your brand", "Eight palettes or your own colours, bundled fonts with no outside requests, light and dark."],
+];
+const FAQ = [
+  ["Which Moodle version?", "Moodle 5.0 and later."],
+  ["Is it really free?", "Yes. You pay with your email address, and you can unsubscribe at any time."],
+  ["Can I change it?", "Yes. It is released under the GPL, so you can adapt it for your own sites."],
+  ["Do you offer setup help?", "Yes. Write to us about setup, branding and training."],
+];
+
+function Frame({ src, alt }) {
+  return (
+    <div className="rounded-[20px] bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
+      <div className="flex gap-1.5 px-4 py-3 bg-[#f5f5f7]"><i className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" /><i className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" /><i className="w-2.5 h-2.5 rounded-full bg-[#28c840]" /></div>
+      <img src={src} alt={alt} loading="lazy" className="w-full block" />
+    </div>
+  );
+}
 
 export default function Theme() {
   const [f, setF] = useState({ name: "", email: "", org: "", use: USES[0], consent: false });
@@ -70,6 +97,35 @@ export default function Theme() {
             </Button>
           </form>
         )}
+      </div>
+      {SHOTS.length > 0 && (
+        <div className="mt-20">
+          <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">See it in use.</Reveal>
+          <div className="mt-10"><Frame src={`/img/theme/${SHOTS[0][0]}`} alt={SHOTS[0][1]} /></div>
+          {SHOTS.length > 1 && (
+            <div className="mt-6 grid md:grid-cols-2 gap-6">
+              {SHOTS.slice(1).map(([f, c]) => (
+                <figure key={f}><Frame src={`/img/theme/${f}`} alt={c} /><figcaption className="mt-3 text-center text-[15px] text-[#515154]">{c}</figcaption></figure>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="mt-24">
+        <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">Everything a learning site needs.</Reveal>
+        <div className="mt-10 grid md:grid-cols-3 gap-4">
+          {FEATURES.map(([h, p]) => (
+            <Tile key={h}><h3 className="text-xl font-bold tracking-[-0.02em]">{h}</h3><p className="mt-2 text-[16px] leading-snug text-[#515154]">{p}</p></Tile>
+          ))}
+        </div>
+      </div>
+      <div className="mt-24 max-w-3xl mx-auto">
+        <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">Questions.</Reveal>
+        <div className="mt-8 divide-y divide-black/10">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="py-5 group"><summary className="cursor-pointer text-xl font-semibold tracking-tight list-none flex justify-between">{q}<span className="text-[#86868b] group-open:rotate-45 transition-transform">+</span></summary><p className="mt-3 text-[17px] text-[#515154]">{a}</p></details>
+          ))}
+        </div>
       </div>
     </Page>
   );
