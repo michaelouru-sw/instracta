@@ -4,6 +4,7 @@ import Layout from './Layout'
 import { AuthProvider } from '@/lib/AuthContext'
 import Home from '@/pages/Home'
 import Stand from '@/pages/Stand'
+import Theme from "./pages/Theme";
 import Commitments from '@/pages/Commitments'
 import Initiatives from '@/pages/Initiatives'
 import Products from '@/pages/Products'
@@ -38,7 +39,8 @@ function App() {
             <Route path="/" element={<MarketingPage><Home /></MarketingPage>} />
             <Route path="/pricing" element={<Navigate to="/author#pricing" replace />} />
             <Route path="/stand" element={<MarketingPage><Stand /></MarketingPage>} />
-            <Route path="/commitments" element={<MarketingPage><Commitments /></MarketingPage>} />
+            <Route path="/theme" element={<MarketingPage><Theme /></MarketingPage>} />
+          <Route path="/commitments" element={<MarketingPage><Commitments /></MarketingPage>} />
             <Route path="/initiatives" element={<MarketingPage><Initiatives /></MarketingPage>} />
             <Route path="/products" element={<MarketingPage><Products /></MarketingPage>} />
             <Route path="/author" element={<MarketingPage><Author /></MarketingPage>} />

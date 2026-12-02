@@ -36,7 +36,7 @@ export default function Products() {
 
       <H>Available now</H>
       <div className="grid md:grid-cols-2 gap-4">
-        <Card title="Instracta Theme" chip="Open source" actions={<Btn href="https://github.com/michaelouru-sw/instracta_moodle_theme">Free on GitHub</Btn>}>
+        <Card title="Instracta Theme" chip="Free download" actions={<Btn to="/theme">Get it free</Btn>}>
           A clean, accessible theme for Moodle 5. Free to use and adapt.
         </Card>
         <Card title="Instracta Audit" chip="Moodle plugin" actions={<Btn to="/contact?topic=products" ghost>Request access</Btn>}>

@@ -3,6 +3,7 @@ import { admin, HttpError, need } from './_lib.js';
 import { sendOne, SITE, ipOf, hashIp, EMAIL_RE } from './_mk.js';
 import { esc } from '../src/lib/mkEmail.js';
 import { threadKey } from './mk-hook.js';
+import { themeLink } from './theme-dl.js';
 
 // Public endpoints for the website: subscribe forms, funnel pages, coupon check, pre-orders.
 // No login. Every input is validated, rate-limited per IP, and written through the service key.
@@ -108,6 +109,35 @@ export default async function handler(req, res) {
         thread_key: threadKey(email, subject), attachments: [], contact_id: c?.id || null,
       });
       if (error) throw new HttpError(500, 'Could not send your message');
+      return out(200, { ok: true });
+    }
+
+    // ---------- free theme download in exchange for an email (emails a signed, expiring link)
+    if (b.action === 'theme') {
+      await limit(db, req, 'theme', 5, 600);
+      if (b.hp) return out(200, { ok: true });
+      const email = norm(b.email);
+      if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Please enter a valid email address');
+      const name = clean(b.name, 100);
+      if (!name) throw new HttpError(400, 'Please add your name');
+      if (!b.consent) throw new HttpError(400, 'Please tick the box to agree to receive emails');
+      const org = clean(b.org, 120), use = clean(b.use, 80);
+      await db.from('mk_tags').upsert({ name: 'Moodle theme' }, { onConflict: 'name', ignoreDuplicates: true });
+      const { data: tag } = await db.from('mk_tags').select('id').eq('name', 'Moodle theme').maybeSingle();
+      const { contact } = await upsertSubscriber(db, req, {
+        email, first_name: name.split(' ')[0], last_name: name.split(' ').slice(1).join(' '), source: 'theme', double: false,
+        tag_id: tag?.id, consent_text: 'I agree to receive emails from Instracta about the theme and related tools.',
+        fields: { ...(org ? { company: org } : {}), ...(use ? { use } : {}) }, form_id: null,
+      });
+      const link = themeLink(SITE());
+      try {
+        await sendOne(db, { to: email, subject: 'Your Instracta theme for Moodle', contact: { email, unsub_token: contact.unsub_token },
+          content: { mode: 'blocks', blocks: [
+            { type: 'heading', text: 'Your theme is ready', size: 'm' },
+            { type: 'text', text: `Hi ${esc(name.split(' ')[0])}, thanks for downloading Instracta Theme for Moodle 5. The link below works for 7 days.` },
+            { type: 'button', label: 'Download the theme', url: link },
+            { type: 'text', text: 'To install: in Moodle go to Site administration, Plugins, Install plugins, upload the zip, then choose Instracta under Appearance, Themes. Reply to this email if you get stuck.' }] } });
+      } catch (e) { throw new HttpError(500, 'We could not send the email. Please try again or write to hello@instracta.com'); }
       return out(200, { ok: true });
     }
 
