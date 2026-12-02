@@ -124,7 +124,7 @@ export default function Layout({ children }) {
             </div>
           </div>
           <div className="pt-6 flex flex-col md:flex-row md:justify-between gap-2 leading-relaxed">
-            <span>© 2026 Instracta eLearning Solutions · Business name BN-6ASR3RYZ · Eagle House, Ndemi Road, Kilimani, Nairobi</span>
+            <span>© 2026 Instracta eLearning Solutions · Eagle House, Ndemi Road, Kilimani, Nairobi</span>
             <span>All rights reserved.</span>
           </div>
         </div>

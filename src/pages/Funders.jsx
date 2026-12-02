@@ -59,7 +59,7 @@ export default function Funders() {
       <H>Who we are</H>
       <KV rows={[
         ["Legal name", "Instracta eLearning Solutions"],
-        ["Registration", "Business name BN-6ASR3RYZ. Active. Registered 4 February 2026."],
+        ["Registration", "Registered business in Kenya, active since February 2026. Certificate shared on request."],
         ["Business", "eLearning consulting services"],
         ["Address", "Eagle House, Ndemi Road, Kilimani, Nairobi. P.O. Box 55888-00100, Nairobi"],
         ["Contact", MAIL + " · " + CONTACT_PHONE],
