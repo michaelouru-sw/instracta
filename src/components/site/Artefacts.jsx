@@ -35,14 +35,14 @@ function GlassDefs({ id, c, dark }) {
   return (
     <defs>
       <linearGradient id={`${id}f`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.34 : 0.22} />
-        <stop offset="0.55" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.16 : 0.1} />
-        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.06 : 0.04} />
+        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.34 : 0.55} />
+        <stop offset="0.55" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.16 : 0.34} />
+        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.06 : 0.2} />
       </linearGradient>
       <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.85 : 0.9} />
-        <stop offset="0.5" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.25 : 0.35} />
-        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.5 : 0.55} />
+        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.85 : 1} />
+        <stop offset="0.5" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.25 : 0.7} />
+        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.5 : 0.9} />
       </linearGradient>
     </defs>
   );
