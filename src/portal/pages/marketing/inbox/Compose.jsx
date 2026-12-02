@@ -46,7 +46,7 @@ const fileToB64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r
 
 // init: { from, to[], cc[], bcc[], subject, html, in_reply_to, thread_key, draft_id }
 export default function Compose({ init, froms, signature, onClose, onSend }) {
-  const [f, setF] = useState({ from: init.from || froms[0], to: init.to || [], cc: init.cc || [], bcc: init.bcc || [], subject: init.subject || "" });
+  const [f, setF] = useState({ from: init.from || froms[0]?.address, to: init.to || [], cc: init.cc || [], bcc: init.bcc || [], subject: init.subject || "" });
   const [showCc, setShowCc] = useState(!!(init.cc?.length || init.bcc?.length));
   const [atts, setAtts] = useState([]);
   const [min, setMin] = useState(false);
@@ -66,7 +66,7 @@ export default function Compose({ init, froms, signature, onClose, onSend }) {
     if (!dirty.current || empty()) return;
     dirty.current = false;
     const text = ed.current?.innerText || "";
-    const row = { direction: "draft", from_email: f.from, to_email: f.to.join(", "), cc: f.cc.join(", ") || null, bcc: f.bcc.join(", ") || null, subject: f.subject, body_html: html(), body_text: text, snippet: text.replace(/\s+/g, " ").slice(0, 160), in_reply_to: init.in_reply_to || null, thread_key: init.thread_key || "", is_read: true };
+    const row = { direction: "draft", mailbox_id: froms.find((x) => x.address === f.from)?.id || null, from_email: f.from, to_email: f.to.join(", "), cc: f.cc.join(", ") || null, bcc: f.bcc.join(", ") || null, subject: f.subject, body_html: html(), body_text: text, snippet: text.replace(/\s+/g, " ").slice(0, 160), in_reply_to: init.in_reply_to || null, thread_key: init.thread_key || "", is_read: true };
     try { const r = await save("mk_mail", row, draft.current || undefined); draft.current = r?.id || draft.current; setState("Draft saved"); } catch { setState(""); }
   };
   useEffect(() => { const t = setInterval(flush, 2500); return () => clearInterval(t); }, [f, atts]);
@@ -107,7 +107,7 @@ export default function Compose({ init, froms, signature, onClose, onSend }) {
           <div className="overflow-auto flex-1 flex flex-col min-h-0">
             <div className="flex items-center gap-2 border-b border-black/[.06] px-4 h-10">
               <span className="text-[13px] text-[#6e6e73] w-9">From</span>
-              <select value={f.from} onChange={(e) => touch({ from: e.target.value })} className="flex-1 bg-transparent outline-none text-[14px]">{froms.map((a) => <option key={a}>{a}</option>)}</select>
+              <select value={f.from} onChange={(e) => touch({ from: e.target.value })} className="flex-1 bg-transparent outline-none text-[14px]">{froms.map((a) => <option key={a.address} value={a.address}>{a.name ? `${a.name} <${a.address}>` : a.address}</option>)}</select>
               {!showCc && <button className="text-[13px] text-[#1A2B4A] font-medium" onClick={() => setShowCc(true)}>Cc Bcc</button>}
             </div>
             <Chips label="To" value={f.to} onChange={(v) => touch({ to: v })} autoFocus={!init.to?.length} />

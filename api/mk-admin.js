@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { requireAdmin, handler, HttpError, log, need } from './_lib.js';
+import { requireAdmin, requireUser, mailAccess, handler, HttpError, log, need } from './_lib.js';
 import { threadKey } from './mk-hook.js';
 import { buildEmail, getSettings, resendBatch, runTick, emailReady, EMAIL_RE } from './_mk.js';
 
@@ -15,8 +15,8 @@ const issueKey = async (body) => {
 
 // POST /api/mk-admin { action, ... } : the admin-only operations that need the service key.
 export default handler(async (req, b) => {
-  const { db, actor } = await requireAdmin(req);
   need(b, 'action');
+  const { db, actor, role } = ['mail_send', 'mail_attachment'].includes(b.action) ? await requireUser(req) : await requireAdmin(req);
 
   // Sends one sample copy of the content to an address (not tracked, not counted).
   if (b.action === 'send_test') {
@@ -29,18 +29,21 @@ export default handler(async (req, b) => {
     return { ok: true };
   }
 
-  // Send a message from the portal inbox (new, reply, reply-all, forward), with cc/bcc, attachments and a chosen From alias.
+  // Send a message from a mailbox (new, reply, reply-all, forward) with cc/bcc, attachments. Needs agent/owner access to that mailbox.
   if (b.action === 'mail_send') {
-    need(b, 'subject');
+    need(b, 'subject', 'from');
     const list = (v) => (Array.isArray(v) ? v : String(v || '').split(/[,;\s]+/)).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
     const to = list(b.to), cc = list(b.cc), bcc = list(b.bcc);
     if (!to.length) throw new HttpError(400, 'Add at least one recipient');
     for (const a of [...to, ...cc, ...bcc]) if (!EMAIL_RE.test(a)) throw new HttpError(400, `"${a}" is not a valid email address`);
     if (to.length + cc.length + bcc.length > 50) throw new HttpError(400, 'Too many recipients');
     if (!emailReady()) throw new HttpError(400, 'Email sending is not set up yet. Add RESEND_API_KEY in Vercel.');
-    const settings = await getSettings(db);
-    const fromEmail = String(b.from || settings.from_email).toLowerCase();
-    if (!/@instracta\.com$/.test(fromEmail)) throw new HttpError(400, 'Send from an @instracta.com address');
+    const fromEmail = String(b.from).toLowerCase();
+    const { data: mb } = await db.from('mk_mailboxes').select('id, address, name, active').eq('address', fromEmail).maybeSingle();
+    if (!mb || !mb.active) throw new HttpError(400, 'That address is not an active mailbox');
+    if (!['owner', 'agent'].includes(await mailAccess(db, actor, role, mb.id))) throw new HttpError(403, 'You can read this mailbox but not send from it');
+    const { count: sentToday } = await db.from('mk_mail').select('id', { count: 'exact', head: true }).eq('mailbox_id', mb.id).eq('direction', 'out').gte('created_at', new Date(Date.now() - 864e5).toISOString());
+    if ((sentToday || 0) >= 300) throw new HttpError(429, 'Daily sending limit for this mailbox reached (300)');
     const atts = Array.isArray(b.attachments) ? b.attachments.slice(0, 10) : [];
     if (atts.reduce((n, a) => n + (a.content || '').length * 0.75, 0) > 3.2e6) throw new HttpError(400, 'Attachments are over 3 MB in total');
     const html = String(b.html || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
@@ -48,24 +51,47 @@ export default handler(async (req, b) => {
     const wrapped = `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f">${html || String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</div>`;
     const headers = {};
     if (b.in_reply_to) { headers['In-Reply-To'] = b.in_reply_to; headers['References'] = b.in_reply_to; }
-    const name = fromEmail === settings.from_email ? (settings.from_name || 'Instracta') : 'Instracta';
+    const name = (mb.name || 'Instracta').replace(/[<>",]/g, '');
     const [sent] = await resendBatch([{
-      from: `${name} <${fromEmail}>`, to, ...(cc.length ? { cc } : {}), ...(bcc.length ? { bcc } : {}), subject: b.subject, text, html: wrapped, reply_to: fromEmail,
+      from: `${name} <${mb.address}>`, to, ...(cc.length ? { cc } : {}), ...(bcc.length ? { bcc } : {}), subject: b.subject, text, html: wrapped, reply_to: mb.address,
       ...(Object.keys(headers).length ? { headers } : {}),
       ...(atts.length ? { attachments: atts.map((a) => ({ filename: a.filename, content: a.content })) } : {}),
     }]);
     const { data: c } = await db.from('mk_contacts').select('id').eq('email', to[0]).maybeSingle();
-    await db.from('mk_mail').insert({ provider_id: sent?.id || null, direction: 'out', from_email: fromEmail, from_name: name, to_email: to.join(', '), cc: cc.join(', ') || null, bcc: bcc.join(', ') || null, subject: b.subject, snippet: String(text).replace(/\s+/g, ' ').slice(0, 160), body_text: text, body_html: wrapped, in_reply_to: b.in_reply_to || null, thread_key: b.thread_key || threadKey(to[0], b.subject), attachments: atts.map((a) => ({ filename: a.filename, content_type: a.content_type, size: Math.round((a.content || '').length * 0.75) })), contact_id: c?.id || null, is_read: true });
-    if (b.draft_id) await db.from('mk_mail').delete().eq('id', b.draft_id).eq('direction', 'draft');
-    await log(db, actor, 'inbox.sent', 'mk_mail', '', { to, subject: b.subject });
+    await db.from('mk_mail').insert({ provider_id: sent?.id || null, mailbox_id: mb.id, direction: 'out', from_email: mb.address, from_name: name, to_email: to.join(', '), cc: cc.join(', ') || null, bcc: bcc.join(', ') || null, subject: b.subject, snippet: String(text).replace(/\s+/g, ' ').slice(0, 160), body_text: text, body_html: wrapped, in_reply_to: b.in_reply_to || null, thread_key: b.thread_key || threadKey(to[0], b.subject), attachments: atts.map((a) => ({ filename: a.filename, content_type: a.content_type, size: Math.round((a.content || '').length * 0.75) })), contact_id: c?.id || null, is_read: true });
+    if (b.draft_id) await db.from('mk_mail').delete().eq('id', b.draft_id).eq('direction', 'draft').eq('mailbox_id', mb.id);
+    await log(db, actor, 'inbox.sent', 'mk_mail', '', { from: mb.address, to, subject: b.subject });
     return { ok: true };
+  }
+
+  // Add (or invite) a person to a mailbox. Existing staff/admin accounts keep their role; other account types are refused.
+  if (b.action === 'mailbox_add_person') {
+    need(b, 'email', 'mailbox_id');
+    const email = String(b.email).trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Enter a valid email address');
+    const access = ['owner', 'agent', 'viewer'].includes(b.access) ? b.access : 'agent';
+    let { data: p } = await db.from('profiles').select('id, role').eq('email', email).maybeSingle();
+    let invited = false;
+    if (p && !['admin', 'staff'].includes(p.role)) throw new HttpError(400, `${email} already has a ${p.role} account, which cannot also be staff`);
+    if (!p) {
+      const site = (process.env.SITE_URL || 'https://instracta.vercel.app').replace(/\/$/, '');
+      const inv = await db.auth.admin.inviteUserByEmail(email, { data: { full_name: b.full_name || '', invited: '1' }, redirectTo: `${site}/set-password` });
+      if (inv.error) throw new HttpError(400, inv.error.message);
+      await db.from('profiles').update({ role: 'staff', status: 'active', ...(b.full_name ? { full_name: b.full_name } : {}) }).eq('id', inv.data.user.id);
+      p = { id: inv.data.user.id, role: 'staff' }; invited = true;
+    }
+    const { error } = await db.from('mk_mailbox_members').upsert({ mailbox_id: b.mailbox_id, user_id: p.id, access }, { onConflict: 'mailbox_id,user_id' });
+    if (error) throw new HttpError(400, error.message);
+    await log(db, actor, 'inbox.member_added', 'mk_mailboxes', b.mailbox_id, { email, access });
+    return { ok: true, invited };
   }
 
   // Short-lived download link for a received attachment.
   if (b.action === 'mail_attachment') {
     need(b, 'id', 'att');
-    const { data: m } = await db.from('mk_mail').select('provider_id').eq('id', b.id).maybeSingle();
+    const { data: m } = await db.from('mk_mail').select('provider_id, mailbox_id').eq('id', b.id).maybeSingle();
     if (!m?.provider_id) throw new HttpError(404, 'Message not found');
+    if (!(await mailAccess(db, actor, role, m.mailbox_id))) throw new HttpError(403, 'No access to this mailbox');
     const r = await fetch(`https://api.resend.com/emails/receiving/${m.provider_id}/attachments/${b.att}`, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` } });
     const j = await r.json().catch(() => ({}));
     const url = j.download_url || j.url;

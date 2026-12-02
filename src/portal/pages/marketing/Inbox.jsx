@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Archive, ArchiveRestore, Star, Reply, ReplyAll, Forward, PenSquare, Mail, MailOpen, Inbox as InboxI, Send, FileText, ShieldAlert, Trash2, Search, Settings, Paperclip, ChevronLeft, Download, RefreshCw, X, Undo2 } from "lucide-react";
+import { Archive, ArchiveRestore, Star, Reply, ReplyAll, Forward, PenSquare, Mail, MailOpen, Inbox as InboxI, Send, FileText, ShieldAlert, Trash2, Search, Settings, Paperclip, ChevronLeft, Download, RefreshCw, X, Undo2, Ban, Users } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useRows, useRefresh, save, remove, adminApi } from "../../data";
 import { Modal, Btn, Field, ErrorLine, cx } from "../../ui";
 import Compose from "./inbox/Compose";
+import Mailboxes from "./inbox/Mailboxes";
+import { useAuth } from "@/lib/AuthContext";
 
 const COLS = "id, direction, from_email, from_name, to_email, cc, subject, snippet, is_read, starred, archived, spam, trashed, created_at, thread_key, attachments";
 const BASE = [["trashed", "eq", false]];
@@ -83,6 +85,7 @@ function SignatureModal({ settings, onClose }) {
 
 export default function Inbox() {
   const nav = useNavigate();
+  const { user, isAdmin } = useAuth();
   const refresh = useRefresh();
   const [folder, setFolder] = useState("inbox");
   const [q, setQ] = useState(""), [qq, setQq] = useState("");
@@ -92,6 +95,8 @@ export default function Inbox() {
   const [sigOpen, setSigOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [open, setOpen] = useState(new Set());
+  const [mb, setMb] = useState("all");
+  const [manage, setManage] = useState(false);
   const pending = useRef(null);
   const searchRef = useRef(null);
 
@@ -99,16 +104,25 @@ export default function Inbox() {
   useEffect(() => { const t = setInterval(() => document.visibilityState === "visible" && refresh(), 30000); return () => clearInterval(t); }, []);
 
   const settings = useRows("mk_settings", { order: null, size: 1 }).data?.rows?.[0];
-  const list = useRows("mk_mail", { select: COLS, filters: FOLDERS[folder].f, search: qq, searchCols: ["subject", "from_email", "to_email", "snippet", "body_text"], order: ["created_at", false], page: 0, size: 120 });
-  const unread = useRows("mk_mail", { select: "id", filters: [["direction", "eq", "in"], ["is_read", "eq", false], ["archived", "eq", false], ["spam", "eq", false], ["trashed", "eq", false]], page: 0, size: 1, order: null }).data?.total || 0;
-  const draftsN = useRows("mk_mail", { select: "id", filters: [["direction", "eq", "draft"], ["trashed", "eq", false]], page: 0, size: 1, order: null }).data?.total || 0;
+  const boxQ = useRows("mk_mailboxes", { order: ["address", true], page: 0, size: 100 });
+  const boxes = (boxQ.data?.rows || []).filter((x) => x.active || isAdmin);
+  const memQ = useRows("mk_mailbox_members", { filters: [["user_id", "eq", user?.id || "none"]], order: null, page: 0, size: 100 });
+  const accessOf = (id) => (isAdmin ? "owner" : (memQ.data?.rows || []).find((m) => m.mailbox_id === id)?.access || null);
+  const writable = (id) => ["owner", "agent"].includes(accessOf(id));
+  useEffect(() => { if (!isAdmin && boxes.length === 1 && mb === "all") setMb(boxes[0].id); }, [boxes.length, isAdmin]);
+  const mbf = mb !== "all" ? [["mailbox_id", "eq", mb]] : [];
+  const list = useRows("mk_mail", { select: COLS + ", mailbox_id", filters: [...FOLDERS[folder].f, ...mbf], search: qq, searchCols: ["subject", "from_email", "to_email", "snippet", "body_text"], order: ["created_at", false], page: 0, size: 120 });
+  const unreadRows = useRows("mk_mail", { select: "mailbox_id", filters: [["direction", "eq", "in"], ["is_read", "eq", false], ["archived", "eq", false], ["spam", "eq", false], ["trashed", "eq", false]], page: 0, size: 1000, order: null }).data?.rows || [];
+  const unread = (mb === "all" ? unreadRows : unreadRows.filter((r) => r.mailbox_id === mb)).length;
+  const unreadBy = (id) => unreadRows.filter((r) => r.mailbox_id === id).length;
+  const draftsN = useRows("mk_mail", { select: "id", filters: [["direction", "eq", "draft"], ["trashed", "eq", false], ...mbf], page: 0, size: 1, order: null }).data?.total || 0;
   const rows = list.data?.rows || [];
 
   // one line per conversation (drafts stay separate)
   const groups = useMemo(() => {
     const map = new Map();
     for (const r of rows) {
-      const k = folder === "drafts" || !r.thread_key ? r.id : r.thread_key;
+      const k = folder === "drafts" || !r.thread_key ? r.id : `${r.mailbox_id}|${r.thread_key}`;
       const g = map.get(k) || { key: k, rep: r, ids: [], n: 0, unread: false, star: false };
       g.ids.push(r.id); g.n++; g.unread ||= !r.is_read && r.direction === "in"; g.star ||= r.starred;
       map.set(k, g);
@@ -116,16 +130,15 @@ export default function Inbox() {
     return [...map.values()];
   }, [rows, folder]);
 
-  const froms = useMemo(() => {
-    const s = new Set([settings?.from_email || "hello@instracta.com", "hello@instracta.com"]);
-    rows.forEach((r) => split(r.to_email).forEach((a) => ME.test(a) && s.add(a)));
-    return [...s];
-  }, [rows, settings]);
+  const froms = useMemo(() => boxes.filter((x) => x.active && writable(x.id)).map((x) => ({ id: x.id, address: x.address, name: x.name })).sort((a, b) => (b.id === mb) - (a.id === mb)), [boxQ.data, memQ.data, isAdmin, mb]);
+  const boxOf = (id) => boxes.find((x) => x.id === id);
+  const listWritable = mb === "all" ? isAdmin || boxes.some((x) => writable(x.id)) : writable(mb);
 
-  const thread = useRows("mk_mail", { filters: sel ? [["thread_key", "eq", sel], ["direction", "neq", "draft"], ["trashed", "eq", folder === "trash"]] : [["id", "eq", "00000000-0000-0000-0000-000000000000"]], order: ["created_at", true], page: 0, size: 60 });
+  const thread = useRows("mk_mail", { filters: sel ? [["thread_key", "eq", sel.split("|").slice(1).join("|")], sel.startsWith("null|") ? ["mailbox_id", "is", null] : ["mailbox_id", "eq", sel.split("|")[0]], ["direction", "neq", "draft"], ["trashed", "eq", folder === "trash"]] : [["id", "eq", "00000000-0000-0000-0000-000000000000"]], order: ["created_at", true], page: 0, size: 60 });
   const msgs = sel ? thread.data?.rows || [] : [];
   const last = msgs[msgs.length - 1];
   const draftOpen = folder === "drafts";
+  const canWrite = last ? writable(last.mailbox_id) : false;
 
   const patch = async (ids, v) => { if (!ids.length) return; const { error } = await supabase.from("mk_mail").update(v).in("id", ids); if (error) setToast({ text: error.message, err: true }); await refresh(); };
   const idsOf = (key) => (key === sel && msgs.length ? msgs.map((m) => m.id) : groups.find((g) => g.key === key)?.ids || []);
@@ -139,6 +152,12 @@ export default function Inbox() {
     else await patch(ids, v);
     if (["archive", "trash", "spam", "forever", "unarchive", "restore", "notspam"].includes(kind)) { say({ archive: "Archived", trash: "Moved to Trash", spam: "Marked as spam", forever: "Deleted", unarchive: "Moved to Inbox", restore: "Restored", notspam: "Moved to Inbox" }[kind]); setSel(null); }
     setChecked(new Set());
+  };
+  const blockSender = async () => {
+    if (!last || !confirm(`Block ${last.from_email}? Future mail from them is refused.`)) return;
+    const { error } = await supabase.from("mk_blocked_senders").upsert({ pattern: last.from_email.toLowerCase() });
+    if (error) return setToast({ text: error.message, err: true });
+    await act("spam"); say(`Blocked ${last.from_email}`);
   };
   const openThread = async (g) => {
     if (draftOpen) return openDraft(g.rep.id);
@@ -158,19 +177,19 @@ export default function Inbox() {
     return fwd ? `<br><br><div>---------- Forwarded message ----------<br>From: ${who}<br>Date: ${esc(when(m.created_at, true))}<br>Subject: ${esc(m.subject)}<br>To: ${esc(m.to_email)}</div><br>${body}`
       : `${sigHtml}<br><div>On ${esc(when(m.created_at, true))}, ${who} wrote:</div><blockquote>${body}</blockquote>`;
   };
-  const myAddr = (m) => split(m.to_email).find((a) => ME.test(a)) || (m.direction === "out" ? m.from_email : null) || froms[0];
+  const myAddr = (m) => (writable(m.mailbox_id) ? boxOf(m.mailbox_id)?.address : null) || froms[0]?.address;
   const start = (kind, m) => {
-    if (!m) return;
+    if (!m || !froms.length) return;
     const from = myAddr(m);
     const sub = (p) => (new RegExp(`^${p}:`, "i").test(m.subject) ? m.subject : `${p}: ${m.subject}`);
     const mid = thread.data?.rows?.find((x) => x.id === m.id)?.message_id;
     if (kind === "fwd") return setCompose({ key: Math.random(), from, to: [], subject: sub("Fwd"), html: `<br>${sigHtml}${quote(m, true)}`, thread_key: "" });
     const primary = m.direction === "out" ? split(m.to_email) : [m.from_email];
     let to = primary, cc = [];
-    if (kind === "all") { const rest = [...split(m.to_email), ...split(m.cc)].filter((a) => !ME.test(a) && !primary.includes(a)); cc = rest; if (m.direction === "in") to = [m.from_email]; }
+    if (kind === "all") { const mine = boxes.map((x) => x.address); const rest = [...split(m.to_email), ...split(m.cc)].filter((a) => !mine.includes(a) && !primary.includes(a)); cc = rest; if (m.direction === "in") to = [m.from_email]; }
     setCompose({ key: Math.random(), from, to, cc, subject: sub("Re"), html: `<br>${quote(m)}`, in_reply_to: mid || m.message_id, thread_key: m.thread_key });
   };
-  const fresh = () => setCompose({ key: Math.random(), from: froms[0], to: [], subject: "", html: `<br>${sigHtml}`, thread_key: "" });
+  const fresh = () => { if (!froms.length) return say("You have read-only access to this mailbox"); setCompose({ key: Math.random(), from: froms[0].address, to: [], subject: "", html: `<br>${sigHtml}`, thread_key: "" }); };
 
   // --- send with undo
   const doSend = async (p, snap) => {
@@ -197,7 +216,7 @@ export default function Inbox() {
       else if (e.key === "j") go(i + 1);
       else if (e.key === "k") go(Math.max(0, i - 1));
       else if (e.key === "Escape") setSel(null);
-      else if (sel && last) {
+      else if (sel && last && canWrite) {
         if (e.key === "r") start("reply", last); else if (e.key === "a") start("all", last); else if (e.key === "f") start("fwd", last);
         else if (e.key === "e") act(folder === "archive" ? "unarchive" : "archive"); else if (e.key === "#") act("trash"); else if (e.key === "!") act("spam");
         else if (e.key === "u") act("unread"); else if (e.key === "s") patch([last.id], { starred: !last.starred });
@@ -227,8 +246,9 @@ export default function Inbox() {
         <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
           <div className="relative flex-1 sm:w-80"><Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e6e73]" /><input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail ( / )" className="w-full h-10 rounded-full bg-black/[.05] pl-10 pr-9 text-[14px] outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B4A]" />{q && <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-[#6e6e73]" /></button>}</div>
           <button title="Refresh" onClick={() => refresh()} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><RefreshCw className="w-4 h-4" /></button>
-          <button title="Signature" onClick={() => setSigOpen(true)} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><Settings className="w-4 h-4" /></button>
-          <Btn onClick={fresh}><PenSquare className="w-4 h-4" />Compose</Btn>
+          {isAdmin && <button title="Mailboxes and access" onClick={() => setManage(true)} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><Users className="w-4 h-4" /></button>}
+          {isAdmin && <button title="Signature" onClick={() => setSigOpen(true)} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><Settings className="w-4 h-4" /></button>}
+          {!!froms.length && <Btn onClick={fresh}><PenSquare className="w-4 h-4" />Compose</Btn>}
         </div>
       </div>
 
@@ -241,12 +261,23 @@ export default function Inbox() {
               {k === "drafts" && draftsN > 0 && <span className="ml-auto text-xs text-[#6e6e73]">{draftsN}</span>}
             </button>
           ))}
+          {(isAdmin || boxes.length > 1) && (
+            <div className="flex lg:flex-col gap-1 lg:mt-4 lg:pt-4 lg:border-t border-black/[.06]">
+              <p className="hidden lg:block px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#a1a1a6]">Mailboxes</p>
+              {[{ id: "all", name: "All mail", address: "" }, ...boxes].map((x) => (
+                <button key={x.id} title={x.address} onClick={() => { setMb(x.id); setSel(null); setChecked(new Set()); }} className={cx("h-9 px-3.5 rounded-xl flex items-center gap-2 text-[13px] whitespace-nowrap", mb === x.id ? "bg-[#eef1f6] text-[#1A2B4A] font-semibold" : "text-[#3a3a3c] hover:bg-black/[.05]", !x.active && x.id !== "all" && "opacity-50")}>
+                  <span className="truncate max-w-[110px]">{x.name || x.address}</span>
+                  {(x.id === "all" ? unreadRows.length : unreadBy(x.id)) > 0 && <span className="ml-auto text-[11px] rounded-full px-1.5 bg-[#1A2B4A] text-white">{x.id === "all" ? unreadRows.length : unreadBy(x.id)}</span>}
+                </button>
+              ))}
+            </div>
+          )}
         </nav>
 
         <section className={cx("rounded-3xl bg-white ring-1 ring-black/[.06] overflow-hidden", sel && "hidden lg:block")}>
           <div className="h-12 px-3 flex items-center gap-2 border-b border-black/[.06]">
             <input type="checkbox" aria-label="Select all" checked={groups.length > 0 && checked.size === groups.length} onChange={(e) => setChecked(e.target.checked ? new Set(groups.map((g) => g.key)) : new Set())} className="w-4 h-4 accent-[#1A2B4A]" />
-            {checked.size ? <><span className="text-[13px] text-[#6e6e73]">{checked.size} selected</span><Actions /></> : <span className="text-[13px] text-[#6e6e73]">{qq ? `Results for “${qq}”` : FOLDERS[folder].label}</span>}
+            {checked.size ? <><span className="text-[13px] text-[#6e6e73]">{checked.size} selected</span>{listWritable && <Actions />}</> : <span className="text-[13px] text-[#6e6e73]">{qq ? `Results for “${qq}”` : FOLDERS[folder].label}</span>}
           </div>
           {!groups.length && <p className="py-16 text-center text-[15px] text-[#6e6e73]">{list.isLoading ? "Loading…" : qq ? "Nothing matches your search." : "Nothing here."}</p>}
           <ul className="divide-y divide-black/[.05] max-h-[68vh] overflow-auto">
@@ -275,8 +306,8 @@ export default function Inbox() {
           ) : (
             <div>
               <div className="h-12 px-3 flex items-center justify-between border-b border-black/[.06]">
-                <div className="flex items-center"><button className="lg:hidden w-9 h-9 flex items-center justify-center" onClick={() => setSel(null)}><ChevronLeft className="w-5 h-5" /></button><Actions /></div>
-                <Ic icon={Star} label="Star (s)" active={last.starred} on={() => patch([last.id], { starred: !last.starred })} />
+                <div className="flex items-center"><button className="lg:hidden w-9 h-9 flex items-center justify-center" onClick={() => setSel(null)}><ChevronLeft className="w-5 h-5" /></button>{canWrite ? <Actions /> : <span className="text-[13px] text-[#6e6e73] px-2">Read-only</span>}{isAdmin && last.direction === "in" && <Ic icon={Ban} label="Block sender" on={blockSender} />}</div>
+                {canWrite && <Ic icon={Star} label="Star (s)" active={last.starred} on={() => patch([last.id], { starred: !last.starred })} />}
               </div>
               <div className="px-6 pt-5 pb-8">
                 <h2 className="text-[22px] font-semibold tracking-tight mb-5">{last.subject || "(no subject)"}</h2>
@@ -296,12 +327,12 @@ export default function Inbox() {
                     </article>
                   );
                 })}
-                {last.contact_id && <button onClick={() => nav(`/portal/marketing/contacts/${last.contact_id}`)} className="mt-2 text-[13px] text-[#1A2B4A] underline">View contact record</button>}
-                <div className="mt-6 flex flex-wrap gap-2">
+                {isAdmin && last.contact_id && <button onClick={() => nav(`/portal/marketing/contacts/${last.contact_id}`)} className="mt-2 text-[13px] text-[#1A2B4A] underline">View contact record</button>}
+                {canWrite && <div className="mt-6 flex flex-wrap gap-2">
                   <Btn variant="ghost" onClick={() => start("reply", last)}><Reply className="w-4 h-4" />Reply</Btn>
                   <Btn variant="ghost" onClick={() => start("all", last)}><ReplyAll className="w-4 h-4" />Reply all</Btn>
                   <Btn variant="ghost" onClick={() => start("fwd", last)}><Forward className="w-4 h-4" />Forward</Btn>
-                </div>
+                </div>}
               </div>
             </div>
           )}
@@ -309,6 +340,7 @@ export default function Inbox() {
       </div>
 
       {compose && <Compose key={compose.key} init={compose} froms={froms} signature={settings?.mail_signature || ""} onClose={(gone) => { setCompose(null); refresh(); }} onSend={onSend} />}
+      {manage && <Mailboxes onClose={() => setManage(false)} />}
       {sigOpen && <SignatureModal settings={settings} onClose={() => setSigOpen(false)} />}
       {toast && (
         <div className={cx("fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] flex items-center gap-4 rounded-full px-5 h-12 text-[14px] shadow-2xl", toast.err ? "bg-[#b42318] text-white" : "bg-[#1d1d1f] text-white")}>

@@ -31,6 +31,13 @@ const MARKETING = [
 ];
 
 export const ROLES = {
+  staff: {
+    label: "Staff",
+    routes: [
+      { path: "", label: "Inbox", icon: InboxIcon, component: M(() => import("./pages/marketing/Inbox")) },
+      { path: "settings", label: "Settings", icon: Settings, component: Settings_ },
+    ],
+  },
   admin: {
     label: "Administrator",
     routes: [

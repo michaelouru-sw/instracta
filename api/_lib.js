@@ -22,7 +22,25 @@ export async function requireAdmin(req) {
   if (error || !data?.user) throw new HttpError(401, 'Invalid session');
   const { data: p } = await db.from('profiles').select('id, role, status').eq('id', data.user.id).maybeSingle();
   if (!p || p.role !== 'admin' || p.status !== 'active') throw new HttpError(403, 'Administrators only');
-  return { db, actor: p.id };
+  return { db, actor: p.id, role: 'admin' };
+}
+
+// Administrators and staff (inbox access). Per-mailbox rights are checked by the caller.
+export async function requireUser(req) {
+  const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
+  if (!token) throw new HttpError(401, 'Not signed in');
+  const db = admin();
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data?.user) throw new HttpError(401, 'Invalid session');
+  const { data: p } = await db.from('profiles').select('id, role, status').eq('id', data.user.id).maybeSingle();
+  if (!p || !['admin', 'staff'].includes(p.role) || p.status !== 'active') throw new HttpError(403, 'No access');
+  return { db, actor: p.id, role: p.role };
+}
+
+export async function mailAccess(db, actor, role, mailboxId) {
+  if (role === 'admin') return 'owner';
+  const { data } = await db.from('mk_mailbox_members').select('access').eq('mailbox_id', mailboxId).eq('user_id', actor).maybeSingle();
+  return data?.access || null;
 }
 
 export const log = (db, actor, action, entity, entity_id, meta) =>
