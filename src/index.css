@@ -108,3 +108,15 @@
 .art-pulse { animation: art-pulse 6s ease-in-out infinite; }
 .art-float-b { animation: art-float 7s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .art-pulse, .art-float-b { animation: none; } }
+
+/* Quality pass: crisp type, calm focus, considered details */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-optical-sizing: auto; font-feature-settings: "kern", "liga", "calt", "cv11"; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: #1A2B4A; color: #fff; }
+:focus-visible { outline: 2px solid #1F5B6B; outline-offset: 3px; border-radius: 6px; }
+.dark-surface :focus-visible, .bg-black :focus-visible { outline-color: #7fcadb; }
+img { image-rendering: auto; }
+main img[src^="/img/"] { filter: contrast(1.05) saturate(1.06); }
+a, button { -webkit-tap-highlight-color: transparent; }

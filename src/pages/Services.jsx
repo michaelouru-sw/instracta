@@ -24,7 +24,7 @@ export default function Services() {
             <Tile key={h} tone={tone} className={`${span} min-h-[320px] flex flex-col`}>
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${dark ? "bg-white/10" : "bg-white/70"}`}><Icon className={`w-7 h-7 ${dark ? "text-[#D4A574]" : "text-[#1A2B4A]"}`} strokeWidth={1.6} /></div>
               <h2 className="mt-6 text-3xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h2>
-              <p className={`mt-3 text-lg leading-snug ${dark ? "text-white/70" : "text-[#515154]"}`}>{p}</p>
+              <p className={`mt-3 text-lg leading-snug ${dark ? "text-white/80" : "text-[#515154]"}`}>{p}</p>
               {to && <Link to={to} className={`mt-auto pt-6 inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>See an example <ArrowRight className="ml-1.5 w-4 h-4" /></Link>}
             </Tile>
           );
@@ -41,7 +41,7 @@ export default function Services() {
       <Reveal className="mt-20 rounded-[36px] bg-black text-white px-8 py-14 md:py-20 text-center relative overflow-hidden">
         <div className="glow-teal absolute -right-20 -top-32 w-[460px] h-[460px] pointer-events-none" />
         <div className="relative">
-          <p className="text-[#a1a1a6] text-lg">Past clients include {CLIENTS}.</p>
+          <p className="text-[#b9b9be] text-lg">Past clients include {CLIENTS}.</p>
           <h2 className="mt-3 text-4xl md:text-6xl font-bold tracking-[-0.04em]">Let's design yours.</h2>
           <div className="mt-8 flex gap-3 justify-center flex-wrap"><Btn to="/contact?topic=services" light>Request a proposal</Btn><Link to="/work" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See sample work</Link></div>
         </div>

@@ -17,5 +17,5 @@ export default function AuthCallback() {
     const t = setTimeout(() => { if (!done) navigate("/login", { replace: true }); }, 8000);
     return () => { done = true; clearTimeout(t); l.subscription.unsubscribe(); };
   }, [navigate]);
-  return <div className="min-h-screen flex items-center justify-center text-[#a1a1a6]">Signing you in…</div>;
+  return <div className="min-h-screen flex items-center justify-center text-[#b9b9be]">Signing you in…</div>;
 }

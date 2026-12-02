@@ -22,7 +22,7 @@ export default function SetPassword() {
     finally { setBusy(false); }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-[#a1a1a6]">Checking your link…</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-[#b9b9be]">Checking your link…</div>;
   if (!user) return <AuthShell title="This link has expired" sub="Ask for a new reset link from the sign-in page, or ask our team to resend your invitation."><span /></AuthShell>;
   return (
     <AuthShell title="Set your password" sub={`Signed in as ${user.email}.`}>

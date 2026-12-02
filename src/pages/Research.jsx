@@ -35,7 +35,7 @@ export default function Research() {
                   <Link to={`/research/${p.slug}`} className="hover:underline">{p.title}</Link>
                 </h2>
                 <p className="mt-2 text-xl text-[#515154] tracking-tight">{p.subtitle}</p>
-                <p className="mt-3 text-sm text-[#6e6e73]">{p.date}{p.doi ? ` · doi:${p.doi}` : ""}</p>
+                <p className="mt-3 text-sm text-[#515154]">{p.date}{p.doi ? ` · doi:${p.doi}` : ""}</p>
                 <p className="mt-4 text-[#515154] leading-relaxed line-clamp-4">{p.abstract}</p>
                 <div className="mt-auto pt-6 flex flex-wrap gap-3">
                   <Link to={`/research/${p.slug}`} className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium bg-[#1A2B4A] text-white hover:bg-[#23385C]">Read paper <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
@@ -46,7 +46,7 @@ export default function Research() {
           );
         })}
       </div>
-      <p className="mt-12 text-sm text-[#6e6e73] max-w-2xl leading-relaxed">
+      <p className="mt-12 text-sm text-[#515154] max-w-2xl leading-relaxed">
         These are working papers. They are narrative reviews of published sources, not original studies. We are an interested party, which each paper states. If you find an error or know of evidence we have missed, please tell us through the <Link to="/contact" className="underline">Contact</Link> page.
       </p>
     </Page>

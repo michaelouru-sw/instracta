@@ -248,11 +248,6 @@ export function Rings({ size = 360, dark = false, values = [0.92, 0.68, 1], clas
 
 /* ---------- Learning illustrations (glass style) ---------- */
 
-function Sparkle({ x, y, s = 10, o = 0.9, dark }) {
-  const d = `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z`;
-  return <path d={d} fill={dark ? "#fff" : rgb(TAN, 1)} opacity={o} />;
-}
-
 /** 9. Graduation cap: floating glass mortarboard with tassel. */
 export function Cap({ size = 420, dark = true, className = "" }) {
   const gid = useId().replace(/:/g, "");
@@ -269,7 +264,6 @@ export function Cap({ size = 420, dark = true, className = "" }) {
       <path d="M250 200 L432 212 L432 300" fill="none" stroke={rgb(TAN, 1)} strokeWidth="3" strokeLinecap="round" />
       <path d="M432 296 L424 352 M432 296 L432 356 M432 296 L440 352" stroke={rgb(TAN, 1)} strokeWidth="5" strokeLinecap="round" />
       <circle cx="432" cy="296" r="8" fill={rgb(TAN, 1)} />
-      <Sparkle x={96} y={110} s={14} dark={dark} /><Sparkle x={410} y={96} s={9} o={0.7} dark={dark} /><Sparkle x={70} y={290} s={8} o={0.6} dark={dark} /><Sparkle x={300} y={60} s={7} o={0.8} dark={dark} />
     </Svg>
   );
 }
@@ -301,7 +295,6 @@ export function Screen({ size = 480, dark = true, className = "" }) {
         <rect x="34" y="236" width="104" height="70" rx="18" fill={`url(#${gid}af)`} stroke={`url(#${gid}as)`} strokeWidth="1.3" />
         {[0, 1, 2].map((i) => <rect key={i} x={52 + i * 24} y={286 - [20, 34, 46][i]} width="16" height={[20, 34, 46][i]} rx="5" fill={ring(i / 2.5)[0] ? rgb(ring(i / 2.5), 1) : "#fff"} />)}
       </g>
-      <Sparkle x={72} y={140} s={13} dark={dark} /><Sparkle x={440} y={250} s={9} o={0.7} dark={dark} /><Sparkle x={250} y={70} s={8} o={0.8} dark={dark} />
     </Svg>
   );
 }
@@ -339,7 +332,6 @@ export function Community({ size = 480, dark = true, className = "" }) {
       {people.map((p, i) => { const q = people[(i + 1) % people.length]; return <path key={`l${i}`} d={`M${p.x} ${p.y} Q250 250 ${q.x} ${q.y}`} fill="none" stroke={lineCol} strokeWidth="0.8" opacity=".6" />; })}
       {people.map((p, i) => <Person key={i} {...p} delay={-i * 0.9} />)}
       <Person x={250} y={250} s={46} c={TAN} />
-      <Sparkle x={70} y={90} s={10} dark={dark} /><Sparkle x={440} y={420} s={9} o={0.7} dark={dark} />
     </Svg>
   );
 }
@@ -370,7 +362,6 @@ export function Book({ size = 480, dark = true, className = "" }) {
         <rect x="104" y="116" width="58" height="42" rx="10" transform="rotate(12 133 137)" fill={`url(#${gid}af)`} stroke={`url(#${gid}as)`} strokeWidth="1.2" />
         <rect x="336" y="140" width="54" height="40" rx="10" transform="rotate(-14 363 160)" fill={`url(#${gid}af)`} stroke={`url(#${gid}as)`} strokeWidth="1.2" />
       </g>
-      <Sparkle x={190} y={70} s={12} dark={dark} /><Sparkle x={330} y={86} s={9} o={0.7} dark={dark} /><Sparkle x={420} y={110} s={8} o={0.6} dark={dark} /><Sparkle x={86} y={96} s={8} o={0.7} dark={dark} />
     </Svg>
   );
 }
@@ -393,7 +384,6 @@ export function Steps({ size = 480, dark = true, className = "" }) {
         <path d="M391 118 Q402 100 413 118Z" fill={dark ? "#fff" : rgb(NAVY, 0.9)} />
         <path d="M402 80 L402 54 L428 62 L402 70" fill={rgb(TAN, 1)} stroke={rgb(TAN, 1)} strokeWidth="2" strokeLinejoin="round" />
       </g>
-      <Sparkle x={330} y={80} s={11} dark={dark} /><Sparkle x={448} y={170} s={8} o={0.7} dark={dark} /><Sparkle x={90} y={250} s={8} o={0.6} dark={dark} />
     </Svg>
   );
 }

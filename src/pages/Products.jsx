@@ -9,7 +9,7 @@ function Card({ title, chip, actions, children, tone = "light", className = "" }
     <Tile tone={tone} className={`flex flex-col min-h-[300px] ${className}`}>
       <h3 className="text-2xl md:text-3xl font-bold tracking-[-0.025em]">{title}</h3>
       {chip && <div className="mt-3"><Chip dark={tone === "navy" || tone === "black"}>{chip}</Chip></div>}
-      <p className={`mt-4 text-[17px] leading-snug ${tone === "navy" || tone === "black" ? "text-white/70" : "text-[#515154]"}`}>{children}</p>
+      <p className={`mt-4 text-[17px] leading-snug ${tone === "navy" || tone === "black" ? "text-white/80" : "text-[#515154]"}`}>{children}</p>
       {actions && <div className="mt-auto pt-6 flex flex-wrap gap-3">{actions}</div>}
     </Tile>
   );
@@ -25,7 +25,7 @@ export default function Products() {
         <div className="p-8 md:p-14">
           <span className="text-[15px] font-semibold text-[#D4A574]">New · Desktop app for Mac and Windows</span>
           <h2 className="mt-2 text-4xl md:text-6xl font-bold tracking-[-0.04em] leading-[1.04]">Instracta Author.</h2>
-          <p className="mt-4 text-xl text-[#a1a1a6] leading-snug">Build interactive courses as easily as slides. Publish to SCORM, xAPI, cmi5 or HTML5.</p>
+          <p className="mt-4 text-xl text-[#b9b9be] leading-snug">Build interactive courses as easily as slides. Publish to SCORM, xAPI, cmi5 or HTML5.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Btn to="/author" light>Learn more</Btn>
             <Link to="/author#pricing" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See pricing</Link>
@@ -72,7 +72,7 @@ export default function Products() {
         <div className="flex gap-3 flex-wrap"><Btn to="/author#pricing">Author pricing</Btn></div>
       </Reveal>
 
-      <p className="mt-10 text-[15px] text-[#6e6e73]">Need these set up for you? <Link to="/services" className="font-semibold text-[#1A2B4A] underline">See our services</Link></p>
+      <p className="mt-10 text-[15px] text-[#515154]">Need these set up for you? <Link to="/services" className="font-semibold text-[#1A2B4A] underline">See our services</Link></p>
     </Page>
   );
 }

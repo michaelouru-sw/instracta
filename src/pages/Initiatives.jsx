@@ -20,7 +20,7 @@ export default function Initiatives() {
             <div key={h} className="rounded-[24px] bg-white/[.07] ring-1 ring-white/10 backdrop-blur p-6">
               <div className="text-4xl font-bold tracking-tighter text-[#D4A574]">0{i + 1}</div>
               <div className="mt-3 font-bold text-xl tracking-tight">{h}</div>
-              <p className="mt-1 text-white/70">{p}</p>
+              <p className="mt-1 text-white/80">{p}</p>
             </div>
           ))}
         </div>

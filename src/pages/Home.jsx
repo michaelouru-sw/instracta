@@ -22,7 +22,7 @@ export default function Home() {
         <div className="relative max-w-6xl mx-auto px-6">
           <Reveal>
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
-            <p className="mt-6 text-xl md:text-3xl text-[#6e6e73] leading-snug tracking-tight max-w-3xl mx-auto">We build learning programmes and tools that track what changes.</p>
+            <p className="mt-6 text-xl md:text-3xl text-[#515154] leading-snug tracking-tight max-w-3xl mx-auto">We build learning programmes and tools that track what changes.</p>
             <div className="mt-9 flex flex-wrap gap-3 justify-center">
               <Btn to="/contact">Talk to us</Btn>
               <Btn to="/stand" ghost>What we stand for</Btn>
@@ -54,7 +54,7 @@ export default function Home() {
             <Tile key={to} tone={tone} className="min-h-[500px] flex flex-col">
               <span className={`text-[15px] font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>{tag}</span>
               <h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h3>
-              <p className={`mt-4 text-lg leading-snug ${tone === "navy" ? "text-white/70" : "text-[#515154]"}`}>{p}</p>
+              <p className={`mt-4 text-lg leading-snug ${tone === "navy" ? "text-white/80" : "text-[#515154]"}`}>{p}</p>
               <Vignette kind={kind} dark={tone === "navy"} size={230} className="mt-auto pt-4" />
               <Link to={to} className={`group pt-4 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>
             </Tile>
@@ -71,7 +71,7 @@ export default function Home() {
           <Reveal>
             <span className="text-[15px] font-semibold text-[#D4A574]">New · Instracta Author</span>
             <h2 className="mt-2 text-4xl md:text-7xl font-bold tracking-[-0.04em] leading-[1.04] max-w-4xl mx-auto">Build interactive courses as easily as slides.</h2>
-            <p className="mt-5 text-xl md:text-2xl text-[#a1a1a6] max-w-2xl mx-auto leading-snug">A desktop authoring app for Mac and Windows. Publish to SCORM, xAPI, cmi5 or HTML5.</p>
+            <p className="mt-5 text-xl md:text-2xl text-[#b9b9be] max-w-2xl mx-auto leading-snug">A desktop authoring app for Mac and Windows. Publish to SCORM, xAPI, cmi5 or HTML5.</p>
             <div className="mt-8 flex flex-wrap gap-3 justify-center">
               <Btn to="/author" light>Learn more</Btn>
               <Link to="/author#try" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">Try the sample course</Link>

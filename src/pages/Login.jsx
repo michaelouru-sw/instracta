@@ -41,7 +41,7 @@ export default function Login() {
       {mode === "login" && (
         <>
           <GoogleButton label="Continue with Google" />
-          <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#6e6e73]">or</span><div className="h-px flex-1 bg-black/10" /></div>
+          <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#515154]">or</span><div className="h-px flex-1 bg-black/10" /></div>
         </>
       )}
       <form onSubmit={submit} className="space-y-5">
@@ -50,7 +50,7 @@ export default function Login() {
         </label>
         {mode === "login" && (
           <label className="block text-sm font-medium text-[#1d1d1f]">
-            <span className="flex justify-between">Password<button type="button" onClick={() => { setMode("reset"); setError(""); }} className="text-[#6e6e73] font-normal hover:underline">Forgot?</button></span>
+            <span className="flex justify-between">Password<button type="button" onClick={() => { setMode("reset"); setError(""); }} className="text-[#515154] font-normal hover:underline">Forgot?</button></span>
             <input type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={authInput} />
           </label>
         )}
@@ -59,7 +59,7 @@ export default function Login() {
         <button type="submit" disabled={busy} className={authBtn}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : mode === "reset" ? "Send reset link" : "Sign in"}
         </button>
-        {mode === "reset" && <button type="button" onClick={() => setMode("login")} className="w-full text-sm text-[#6e6e73] hover:underline">Back to sign in</button>}
+        {mode === "reset" && <button type="button" onClick={() => setMode("login")} className="w-full text-sm text-[#515154] hover:underline">Back to sign in</button>}
       </form>
     </AuthShell>
   );

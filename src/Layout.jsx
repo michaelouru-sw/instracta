@@ -26,11 +26,10 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen bg-[#fbfbfd] text-[#1d1d1f]">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
         html { scroll-behavior: smooth; }
       `}</style>
 
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#fbfbfd]/75 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[.08]">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#fbfbfd]/75 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[.1] shadow-[0_1px_0_rgba(255,255,255,.6)]">
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-14">
           <Link to="/" className="flex items-center gap-2.5" onClick={() => window.scrollTo(0, 0)}>
             <img src="/instracta-logo.png" alt="" className="h-7 w-auto" />
@@ -39,17 +38,17 @@ export default function Layout({ children }) {
 
           <div className="hidden lg:flex items-center gap-7 whitespace-nowrap">
             {navLinks.map((l) => (
-              <Link key={l.href} to={l.href} onClick={() => window.scrollTo(0, 0)} className={`text-[13px] transition-colors ${active(l.href) ? "text-black" : "text-[#424245] hover:text-black"}`}>{l.label}</Link>
+              <Link key={l.href} to={l.href} onClick={() => window.scrollTo(0, 0)} className={`text-[14px] transition-colors ${active(l.href) ? "text-black font-medium" : "text-[#3a3a3d] hover:text-black"}`}>{l.label}</Link>
             ))}
             {user ? (
               <>
-                <Link to="/portal" className="text-[13px] text-[#424245] hover:text-black">Portal</Link>
-                <button onClick={signOut} className="text-[13px] px-4 py-1.5 rounded-full bg-[#1A2B4A] text-white hover:bg-[#23385C]">Logout</button>
+                <Link to="/portal" className="text-[14px] text-[#3a3a3d] hover:text-black">Portal</Link>
+                <button onClick={signOut} className="text-[14px] font-medium px-4 py-1.5 rounded-full bg-gradient-to-b from-[#28406a] to-[#1A2B4A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.16),0_1px_2px_rgba(10,20,40,.3)] hover:from-[#2f4a79] hover:to-[#203558]">Logout</button>
               </>
             ) : (
               <>
-                <Link to="/login" className="text-[13px] text-[#424245] hover:text-black">Login</Link>
-                <Link to="/contact" onClick={() => window.scrollTo(0, 0)} className="text-[13px] px-4 py-1.5 rounded-full bg-[#1A2B4A] text-white hover:bg-[#23385C]">Contact</Link>
+                <Link to="/login" className="text-[14px] text-[#3a3a3d] hover:text-black">Login</Link>
+                <Link to="/contact" onClick={() => window.scrollTo(0, 0)} className="text-[14px] font-medium px-4 py-1.5 rounded-full bg-gradient-to-b from-[#28406a] to-[#1A2B4A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.16),0_1px_2px_rgba(10,20,40,.3)] hover:from-[#2f4a79] hover:to-[#203558]">Contact</Link>
               </>
             )}
           </div>
@@ -87,7 +86,7 @@ export default function Layout({ children }) {
 
       <main>{children}</main>
 
-      <footer className="bg-[#f5f5f7] text-[#6e6e73] text-xs">
+      <footer className="bg-[#f5f5f7] text-[#515154] text-[13px] border-t border-black/[.06]">
         <div className="max-w-6xl mx-auto px-6 py-12">
           <div className="grid md:grid-cols-[2fr_1fr_1fr_1fr] gap-10 pb-8 border-b border-black/10">
             <div>
@@ -95,10 +94,10 @@ export default function Layout({ children }) {
                 <img src="/instracta-logo.png" alt="" className="h-7 w-auto" />
                 <span className="text-base font-semibold text-[#1A2B4A] tracking-tight">Instracta</span>
               </div>
-              <p className="max-w-xs leading-relaxed text-[13px]">Learning programmes and tools that track what changes. Nairobi, Kenya.</p>
+              <p className="max-w-xs leading-relaxed text-[14px]">Learning programmes and tools that track what changes. Nairobi, Kenya.</p>
             </div>
             <div>
-              <h4 className="text-[#1d1d1f] font-semibold mb-3">Explore</h4>
+              <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Explore</h4>
               <ul className="space-y-2">
                 {[["Initiatives", "/initiatives"], ["Services", "/services"], ["Sample work", "/work"], ["Evidence", "/research"], ["About", "/stand"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
@@ -106,7 +105,7 @@ export default function Layout({ children }) {
               </ul>
             </div>
             <div>
-              <h4 className="text-[#1d1d1f] font-semibold mb-3">Products</h4>
+              <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Products</h4>
               <ul className="space-y-2">
                 {[["All products", "/products"], ["Instracta Author", "/author"], ["Author pricing", "/author#pricing"], ["Create an account", "/signup"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
@@ -114,7 +113,7 @@ export default function Layout({ children }) {
               </ul>
             </div>
             <div>
-              <h4 className="text-[#1d1d1f] font-semibold mb-3">Company</h4>
+              <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Company</h4>
               <ul className="space-y-2">
                 {[["For funders", "/funders"], ["Contact", "/contact"], ["Log in", "/login"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>

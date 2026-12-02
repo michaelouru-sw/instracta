@@ -24,7 +24,7 @@ export default function CaseStudy() {
       <Reveal className="mt-8 text-center max-w-4xl mx-auto">
         <span className="text-[15px] font-semibold text-[#7a4d1f]">{w.year} · {w.sector}</span>
         <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.045em] text-[#1d1d1f] leading-[1.04]">{w.title}</h1>
-        <p className="mt-5 text-xl md:text-2xl text-[#6e6e73] tracking-tight">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
+        <p className="mt-5 text-xl md:text-2xl text-[#515154] tracking-tight">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
         <div className="mt-7 flex flex-wrap gap-3 justify-center">
           {w.links.map(([label, href], i) => <Btn key={href} href={href} ghost={i > 0}>{label}</Btn>)}
         </div>
@@ -38,7 +38,7 @@ export default function CaseStudy() {
             <div className="glow-tan absolute -right-24 bottom-0 w-[420px] h-[420px] pointer-events-none" />
             <img src={w.image.src} alt={w.image.alt} className="relative block w-full max-h-[560px] object-cover object-top rounded-t-[22px] shadow-[0_30px_80px_-20px_rgba(0,0,0,.45)] ring-1 ring-black/10" />
           </div>
-          <figcaption className="mt-3 text-center text-sm text-[#6e6e73]">{w.image.caption}</figcaption>
+          <figcaption className="mt-3 text-center text-sm text-[#515154]">{w.image.caption}</figcaption>
         </Reveal>
       )}
 
@@ -61,7 +61,7 @@ export default function CaseStudy() {
           <div className="aspect-video rounded-[32px] overflow-hidden shadow-[0_30px_80px_-24px_rgba(0,0,0,.4)] ring-1 ring-black/5">
             <iframe src={w.video} title={w.videoCaption} loading="lazy" allow="autoplay; fullscreen" allowFullScreen className="w-full h-full" />
           </div>
-          <figcaption className="mt-3 text-center text-sm text-[#6e6e73]">{w.videoCaption}</figcaption>
+          <figcaption className="mt-3 text-center text-sm text-[#515154]">{w.videoCaption}</figcaption>
         </Reveal>
       )}
 

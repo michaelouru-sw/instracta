@@ -19,7 +19,7 @@ export default function Work() {
           <div className="relative p-9 md:p-14 flex flex-col">
             <span className="text-[15px] font-semibold text-[#D4A574]">Featured · {featured.year} · {featured.sector}</span>
             <h2 className="mt-3 text-4xl md:text-6xl font-bold tracking-[-0.04em] leading-[1.04]">{featured.title}</h2>
-            <p className="mt-3 text-lg text-[#a1a1a6]">{featured.client}</p>
+            <p className="mt-3 text-lg text-[#b9b9be]">{featured.client}</p>
             <p className="mt-5 text-xl text-[#d2d2d7] leading-snug">{featured.summary}</p>
             <p className="mt-6 text-2xl font-semibold tracking-tight text-white">{featured.metric}</p>
             <span className="mt-auto pt-8 inline-flex items-center text-[17px] font-medium text-[#7fcadb]">Read the case study <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>

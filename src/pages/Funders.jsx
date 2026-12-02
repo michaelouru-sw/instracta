@@ -46,7 +46,7 @@ const req = (what) => `mailto:${MAIL}?subject=${encodeURIComponent("Request: " +
 function KV({ rows }) {
   return (
     <dl className="mt-6 grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-8 gap-y-4 rounded-[28px] bg-[#f5f5f7] p-7 md:p-9 text-[16px]">
-      {rows.map(([k, v]) => (<Fragment key={k}><dt className="text-[#6e6e73]">{k}</dt><dd className="text-[#1d1d1f] mb-3 sm:mb-0">{v}</dd></Fragment>))}
+      {rows.map(([k, v]) => (<Fragment key={k}><dt className="text-[#515154]">{k}</dt><dd className="text-[#1d1d1f] mb-3 sm:mb-0">{v}</dd></Fragment>))}
     </dl>
   );
 }
@@ -72,7 +72,7 @@ export default function Funders() {
       <H>Documents</H>
       <div className="mt-6 overflow-x-auto rounded-[28px] bg-white soft-shadow">
         <table className="w-full text-[15px] border-collapse">
-          <thead><tr className="bg-[#f5f5f7] text-[#6e6e73] text-left text-sm"><th className="p-4 font-semibold">Document</th><th className="p-4 font-semibold">Status</th><th className="p-4 font-semibold">Updated</th><th className="p-4 font-semibold">PDF</th></tr></thead>
+          <thead><tr className="bg-[#f5f5f7] text-[#515154] text-left text-sm"><th className="p-4 font-semibold">Document</th><th className="p-4 font-semibold">Status</th><th className="p-4 font-semibold">Updated</th><th className="p-4 font-semibold">PDF</th></tr></thead>
           <tbody>
             {DOCS.map(([d, s, u]) => (
               <tr key={d} className="border-t border-[#ececf0]"><td className="p-4">{d}</td><td className="p-4">{s}</td><td className="p-4 whitespace-nowrap">Oct 2026</td>
