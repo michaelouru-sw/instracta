@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { requireAdmin, handler, HttpError, log, need } from './_lib.js';
+import { threadKey } from './mk-hook.js';
 import { buildEmail, getSettings, resendBatch, runTick, emailReady, EMAIL_RE } from './_mk.js';
 
 const LIC = () => (process.env.LICENSE_API || 'https://instracta-licensing.vercel.app').replace(/\/$/, '');
@@ -25,6 +26,24 @@ export default handler(async (req, b) => {
     const contact = { email: b.to, first_name: b.first_name || 'Alex', last_name: 'Sample', unsub_token: crypto.randomUUID() };
     const p = buildEmail({ content: b.content, subject: `[Test] ${b.subject || 'Preview'}`, from_name: b.from_name, from_email: b.from_email, reply_to: b.reply_to, contact, settings });
     await resendBatch([p]);
+    return { ok: true };
+  }
+
+  // Reply to, or start, a conversation from the portal inbox. Sent from the configured address.
+  if (b.action === 'mail_send') {
+    need(b, 'to', 'subject', 'body');
+    if (!EMAIL_RE.test(b.to)) throw new HttpError(400, 'Enter a valid email address');
+    if (!emailReady()) throw new HttpError(400, 'Email sending is not set up yet. Add RESEND_API_KEY in Vercel.');
+    const settings = await getSettings(db);
+    const from = `${settings.from_name || 'Instracta'} <${settings.from_email}>`;
+    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = `<div style="font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;white-space:pre-wrap">${esc(b.body)}</div>`;
+    const headers = {};
+    if (b.in_reply_to) { headers['In-Reply-To'] = b.in_reply_to; headers['References'] = b.in_reply_to; }
+    const [sent] = await resendBatch([{ from, to: [b.to], subject: b.subject, text: b.body, html, reply_to: settings.from_email, ...(Object.keys(headers).length ? { headers } : {}) }]);
+    const { data: c } = await db.from('mk_contacts').select('id').eq('email', b.to.toLowerCase()).maybeSingle();
+    await db.from('mk_mail').insert({ provider_id: sent?.id || null, direction: 'out', from_email: settings.from_email, from_name: settings.from_name, to_email: b.to.toLowerCase(), subject: b.subject, body_text: b.body, body_html: html, in_reply_to: b.in_reply_to || null, thread_key: threadKey(b.to.toLowerCase(), b.subject), contact_id: c?.id || null, is_read: true });
+    await log(db, actor, 'inbox.sent', 'mk_mail', '', { to: b.to, subject: b.subject });
     return { ok: true };
   }
 

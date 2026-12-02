@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { LayoutDashboard, Users, Receipt, KeyRound, ScrollText, Settings, BarChart3, FileText, HeartHandshake, LifeBuoy, Megaphone, Contact, Mail, Workflow, Ticket as TicketIcon, Rocket, Filter, FormInput, ListFilter } from "lucide-react";
+import { LayoutDashboard, Users, Receipt, KeyRound, ScrollText, Settings, BarChart3, FileText, HeartHandshake, LifeBuoy, Megaphone, Contact, Mail, Workflow, Ticket as TicketIcon, Rocket, Inbox as InboxIcon, Filter, FormInput, ListFilter } from "lucide-react";
 
 // THE place that decides what each role can open. To add a role: add a row to `roles` in the
 // database (supabase/migrations), then add its entry here. Pages are code-split per screen, so a
@@ -13,6 +13,7 @@ const InvoiceView = page(() => import("./pages/shared/InvoiceView"));
 // Admin-only marketing suite. `group` puts them under one heading in the sidebar.
 const M = (f) => page(f);
 const MARKETING = [
+  { group: "Marketing", path: "inbox", label: "Inbox", icon: InboxIcon, component: M(() => import("./pages/marketing/Inbox")) },
   { group: "Marketing", path: "marketing", label: "Marketing", icon: Megaphone, component: M(() => import("./pages/marketing/Overview")) },
   { group: "Marketing", path: "marketing/contacts", label: "Contacts", icon: Contact, component: M(() => import("./pages/marketing/Contacts")) },
   { path: "marketing/contacts/:id", component: M(() => import("./pages/marketing/ContactDetail")), nav: "marketing/contacts" },
