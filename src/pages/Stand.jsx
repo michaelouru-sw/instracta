@@ -13,7 +13,7 @@ const PILLARS = [
 export default function Stand() {
   return (
     <Page>
-      <PageHead art="silk" tag="About" title="Learning should be open, measured and local." />
+      <PageHead art="steps" tag="About" title="Learning should be open, measured and local." />
       <div className="mt-16 grid md:grid-cols-3 gap-4">
         {PILLARS.map(([Icon, h, p, tone, slug]) => {
           const dark = tone === "navy";

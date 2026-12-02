@@ -1,17 +1,15 @@
 import { Link } from "react-router-dom";
 import { Page, PageHead, Btn, Chip, Tile } from "@/components/site/parts";
-import { Art } from "@/components/site/Artefacts";
 import { FlaskConical, GraduationCap, HeartHandshake } from "lucide-react";
 import { PILOT } from "@/lib/site";
 
 export default function Initiatives() {
   return (
     <Page>
-      <PageHead art="community" tag="Initiatives" title="Work we do for learners, not clients." lead="Free skills for young Kenyans, funded by sponsors and reported openly." />
+      <PageHead art="cap" tag="Initiatives" title="Work we do for learners, not clients." lead="Free skills for young Kenyans, funded by sponsors and reported openly." />
 
       {/* Reach: the lead initiative for grants and sponsors */}
       <section className="art-host relative overflow-hidden mt-14 rounded-[40px] bg-[#1A2B4A] text-white p-8 md:p-14"><div className="glow-teal absolute -right-24 -top-32 w-[460px] h-[460px] pointer-events-none" />
-        <Art kind="cap" dark className="hidden md:block absolute right-4 -bottom-6 w-[330px] opacity-95 [&_svg]:w-full [&_svg]:h-auto" />
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.04em]">Instracta Reach</h2>
           <Chip dark>In preparation · pilot planned {PILOT}</Chip>

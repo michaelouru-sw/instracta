@@ -10,7 +10,7 @@ export default function Work() {
   const rest = WORK.filter((w) => !w.featured);
   return (
     <Page>
-      <PageHead art="tunnel" tag="Sample work" title="Work we have delivered." lead="Ten engagements across NGOs, government, UN agencies and universities." />
+      <PageHead art="book" tag="Sample work" title="Work we have delivered." lead="Ten engagements across NGOs, government, UN agencies and universities." />
 
       {/* Featured */}
       <Reveal className="mt-16">

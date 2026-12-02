@@ -16,7 +16,7 @@ export default function Contact() {
   const tones = { navy: "bg-[#1A2B4A] text-white", teal: "bg-gradient-to-br from-[#E8F5F8] to-[#C9E8EE]", tan: "bg-gradient-to-br from-[#FBF1E5] to-[#F1D9BD]" };
   return (
     <Page>
-      <PageHead art="rosette" tag="Contact" title="Tell us what you are working on." lead="We reply within five working days." />
+      <PageHead tag="Contact" title="Tell us what you are working on." lead="We reply within five working days." />
       <div className="mt-16 grid lg:grid-cols-[1fr_1.3fr] gap-4 items-start">
         <div className="grid gap-4">
           {info.map(([Icon, h, v, href, tone]) => (

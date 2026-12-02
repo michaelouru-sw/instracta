@@ -19,7 +19,6 @@ export default function Home() {
       <section className="relative overflow-hidden pt-32 md:pt-44 pb-10 text-center">
         <div className="glow-teal absolute left-1/2 -translate-x-1/2 -top-56 w-[900px] h-[620px] pointer-events-none" />
         <div className="glow-tan absolute left-[62%] -top-32 w-[700px] h-[520px] pointer-events-none" />
-        <Art kind="silk" className="absolute inset-x-0 top-28 h-[340px] opacity-70 overflow-hidden" style={{ WebkitMaskImage: "linear-gradient(to right,#000 0%,transparent 30%,transparent 70%,#000 100%)", maskImage: "linear-gradient(to right,#000 0%,transparent 30%,transparent 70%,#000 100%)" }} />
         <div className="relative max-w-6xl mx-auto px-6">
           <Reveal>
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
@@ -67,7 +66,6 @@ export default function Home() {
       <section className="bg-black text-[#f5f5f7] py-20 md:py-28 overflow-hidden relative">
         <div className="glow-teal absolute -right-40 -top-40 w-[560px] h-[560px] pointer-events-none" />
         <div className="glow-tan absolute -left-40 bottom-[-240px] w-[560px] h-[560px] pointer-events-none" />
-        <Art kind="ring" dark className="hidden md:block absolute -right-52 top-6 w-[720px] opacity-90 [&_svg]:w-full [&_svg]:h-auto" />
         <Art kind="tunnel" dark className="hidden md:block absolute -left-56 -bottom-48 w-[560px] opacity-50 [&_svg]:w-full [&_svg]:h-auto" />
         <div className="relative max-w-6xl mx-auto px-6 text-center">
           <Reveal>
@@ -79,7 +77,8 @@ export default function Home() {
               <Link to="/author#try" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">Try the sample course</Link>
             </div>
           </Reveal>
-          <Reveal className="mt-14">
+          <Reveal className="art-host relative mt-14">
+            <Art kind="ring" dark className="hidden md:block absolute -right-24 -top-44 w-[440px] opacity-95 [&_svg]:w-full [&_svg]:h-auto" />
             <img src="/img/author/editor.jpg" alt="Instracta Author editor with a course open" width="1600" height="960" className="w-full max-w-5xl mx-auto rounded-[28px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10" />
           </Reveal>
         </div>
@@ -107,8 +106,8 @@ export default function Home() {
           ))}
         </div>
 
-        <Reveal className="art-host relative mt-20 text-center">
-          <Art kind="community" className="absolute left-1/2 -translate-x-1/2 -top-36 w-[520px] opacity-35 -z-0 [&_svg]:w-full [&_svg]:h-auto" style={{ WebkitMaskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)", maskImage: "radial-gradient(closest-side,#000 40%,transparent 100%)" }} />
+        <Reveal className="relative mt-20 text-center">
+          <Art kind="community" className="mx-auto mb-2 w-[240px] md:w-[300px] [&_svg]:w-full [&_svg]:h-auto" depth={10} />
           <Link to="/stand" className="inline-flex items-center text-[17px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
           <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.035em]">Let's talk.</h2>
           <div className="mt-7"><Btn to="/contact">Talk to us</Btn></div>

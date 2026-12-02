@@ -55,7 +55,7 @@ const H = ({ children }) => <h2 className="mt-20 text-3xl md:text-4xl font-bold 
 export default function Funders() {
   return (
     <Page>
-      <PageHead art="halftone" tag="For funders" title="Everything you need to check us." lead="Documents, people and results, in one place. Gaps are marked." />
+      <PageHead art="rings" tag="For funders" title="Everything you need to check us." lead="Documents, people and results, in one place. Gaps are marked." />
       <H>Who we are</H>
       <KV rows={[
         ["Legal name", "Instracta eLearning Solutions"],

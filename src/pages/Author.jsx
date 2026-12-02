@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Btn, Chip, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
-import { Art } from "@/components/site/Artefacts";
 
 // Checkout and licence keys live on the licensing site (Paddle is the merchant of record).
 const BUY = "https://instracta-licensing.vercel.app/";
@@ -48,7 +47,6 @@ export default function Author() {
       <section className="relative overflow-hidden pt-32 md:pt-44 pb-10 text-center">
         <div className="glow-teal absolute left-1/2 -translate-x-1/2 -top-56 w-[900px] h-[620px] pointer-events-none" />
         <div className="glow-tan absolute left-[62%] -top-32 w-[700px] h-[520px] pointer-events-none" />
-        <Art kind="ring" className="absolute left-1/2 -translate-x-1/2 top-4 w-[620px] md:w-[860px] opacity-45 [&_svg]:w-full [&_svg]:h-auto" style={{ WebkitMaskImage: "radial-gradient(closest-side,#000 45%,transparent 100%)", maskImage: "radial-gradient(closest-side,#000 45%,transparent 100%)" }} />
         <div className="relative max-w-6xl mx-auto px-6">
           <Reveal>
             <span className="text-[15px] font-semibold text-[#7a4d1f]">Rapid eLearning authoring for Mac and Windows</span>
@@ -201,7 +199,6 @@ export default function Author() {
 
       {/* Publish */}
       <section className="relative overflow-hidden bg-black text-[#f5f5f7] py-24 md:py-32">
-        <Art kind="tunnel" dark className="hidden md:block absolute -right-48 -top-32 w-[620px] opacity-45 [&_svg]:w-full [&_svg]:h-auto" />
         <div className="relative max-w-6xl mx-auto px-6">
           <SecH dark kick="Publish" title="Works with the LMS you already use." lead="One course, many outputs. Moodle, Canvas, Blackboard, TalentLMS and any system that accepts these standards." />
           <Reveal className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
@@ -246,7 +243,6 @@ export default function Author() {
           <Reveal className="relative overflow-hidden rounded-[40px] bg-black text-white text-center px-6 py-20">
             <div className="glow-teal absolute -right-24 -top-40 w-[520px] h-[520px] pointer-events-none" />
             <div className="glow-tan absolute -left-24 -bottom-52 w-[520px] h-[520px] pointer-events-none" />
-            <Art kind="rosette" dark className="hidden md:block absolute -right-40 -bottom-48 w-[520px] opacity-60 [&_svg]:w-full [&_svg]:h-auto" />
             <div className="relative">
               <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.04em]">Download Instracta Author.</h2>
               <p className="mt-4 text-xl text-[#a1a1a6] max-w-xl mx-auto leading-snug">Free to install on Mac and Windows. Activate a licence key any time to unlock building and publishing.</p>

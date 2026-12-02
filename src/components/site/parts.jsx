@@ -11,16 +11,13 @@ export function Page({ children }) {
 const EDGES = { WebkitMaskImage: "linear-gradient(to right, #000 0%, transparent 32%, transparent 68%, #000 100%)", maskImage: "linear-gradient(to right, #000 0%, transparent 32%, transparent 68%, #000 100%)" };
 const FADE = { WebkitMaskImage: "radial-gradient(closest-side, #000 68%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 68%, transparent 100%)" };
 
-const LEARN = ["cap", "screen", "community", "book", "steps"];
+const LEARN = ["cap", "screen", "community", "book", "steps", "rings"];
 
 export function PageHead({ tag, title, lead, left, art }) {
   const inline = LEARN.includes(art);
   return (
     <div className="relative">
       {inline && <Art kind={art} className="mx-auto -mb-4 w-[210px] md:w-[270px] relative z-10 [&_svg]:w-full [&_svg]:h-auto" depth={10} />}
-      {art && !inline && (art === "silk"
-        ? <Art kind="silk" className="absolute inset-x-[-4%] -top-16 h-[300px] opacity-90 z-0 overflow-hidden" style={EDGES} />
-        : <Art kind={art} className="absolute left-1/2 -translate-x-1/2 -top-24 md:-top-28 w-[380px] md:w-[600px] opacity-90 z-0 [&_svg]:w-full [&_svg]:h-auto" style={FADE} />)}
       <Reveal className={`relative z-10 ${left ? "max-w-3xl" : "max-w-4xl mx-auto text-center"}`}>
       {tag && <span className="text-[15px] font-semibold text-[#7a4d1f]">{tag}</span>}
       <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.04]">{title}</h1>
