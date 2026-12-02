@@ -1,3 +1,4 @@
+import { STARTER_TEMPLATES } from "@/lib/starterTemplates";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
@@ -48,10 +49,17 @@ function Templates() {
   const refresh = useRefresh();
   const q = useRows("mk_templates", { order: ["created_at", false], size: 100 });
   const [f, setF] = useState(null);
+  const addStarters = async () => {
+    const have = new Set((q.data?.rows || []).map((r) => r.name));
+    const todo = STARTER_TEMPLATES.filter((x) => !have.has(x.name));
+    if (!todo.length) return alert("All 30 starter templates are already added.");
+    if (!confirm(`Add ${todo.length} starter templates?`)) return;
+    await a.run(async () => { for (const x of todo) await save("mk_templates", { name: x.name, subject: x.subject, preheader: x.preheader, mode: x.mode, blocks: x.blocks, html: "" }); refresh(); });
+  };
   const a = useAction();
   return (
     <Panel pad={false}>
-      <div className="flex justify-end px-6 pt-5"><Btn onClick={() => setF({ name: "", subject: "", mode: "blocks", blocks: [{ type: "heading", text: "Hello {{first_name|there}}", size: "l" }, { type: "text", text: "Write your message here." }], html: "", preheader: "" })}><Plus className="w-4 h-4" />New template</Btn></div>
+      <div className="flex justify-end gap-3 px-6 pt-5"><Btn variant="ghost" busy={a.busy} onClick={addStarters}>Add 30 starter templates</Btn><Btn onClick={() => setF({ name: "", subject: "", mode: "blocks", blocks: [{ type: "heading", text: "Hello {{first_name|there}}", size: "l" }, { type: "text", text: "Write your message here." }], html: "", preheader: "" })}><Plus className="w-4 h-4" />New template</Btn></div>
       <DataTable query={q} page={0} setPage={() => {}} size={100} empty="Templates let you reuse a layout across campaigns and automations."
         columns={[
           { key: "name", label: "Name", render: (r) => <button onClick={() => setF(r)} className="font-medium hover:underline">{r.name}</button> },
