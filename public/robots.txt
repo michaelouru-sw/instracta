@@ -1,3 +1,37 @@
-# https://www.robotstxt.org/robotstxt.html
+# Instracta welcomes search engines and AI assistants on all public pages.
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /portal
+Disallow: /login
+Disallow: /signup
+Disallow: /auth/
+Disallow: /set-password
+Disallow: /api/
+Disallow: /f/
+Disallow: /subscribe/
+Disallow: /preorder/
+Disallow: /research/*/print
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: cohere-ai
+Allow: /
+Disallow: /portal
+Disallow: /api/
+Disallow: /auth/
+
+Sitemap: https://www.instracta.com/sitemap.xml

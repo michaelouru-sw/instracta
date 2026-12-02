@@ -22,6 +22,7 @@ import Signup from '@/pages/Signup'
 import AuthCallback from '@/pages/AuthCallback'
 import SetPassword from '@/pages/SetPassword'
 import Portal from '@/portal/Portal'
+import SeoManager from '@/seo/SeoManager'
 import { FunnelPage, FormPage, OfferPage } from '@/pages/MarketingPublic'
 
 const queryClient = new QueryClient()
@@ -30,15 +31,15 @@ function MarketingPage({ children }) {
   return <Layout>{children}</Layout>
 }
 
-function App() {
+export function AppRoutes() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
+    <>
+      <SeoManager />
+      <Routes>
             <Route path="/" element={<MarketingPage><Home /></MarketingPage>} />
             <Route path="/pricing" element={<Navigate to="/author#pricing" replace />} />
-            <Route path="/stand" element={<MarketingPage><Stand /></MarketingPage>} />
+            <Route path="/about" element={<MarketingPage><Stand /></MarketingPage>} />
+            <Route path="/stand" element={<Navigate to="/about" replace />} />
             <Route path="/theme" element={<MarketingPage><Theme /></MarketingPage>} />
           <Route path="/commitments" element={<MarketingPage><Commitments /></MarketingPage>} />
             <Route path="/initiatives" element={<MarketingPage><Initiatives /></MarketingPage>} />
@@ -65,6 +66,18 @@ function App() {
             {['/dashboard', '/account', '/onboarding', '/new-course'].map((p) => <Route key={p} path={p} element={<Navigate to="/portal" replace />} />)}
             <Route path="/course/:id" element={<Navigate to="/portal" replace />} />
           </Routes>
+    </>
+  )
+}
+
+export const queryClient2 = queryClient
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

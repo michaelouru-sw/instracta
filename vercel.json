@@ -1,6 +1,13 @@
 {
   "functions": { "api/theme-dl.js": { "includeFiles": "api/_files/**" } },
-  "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
-  ]
+  "redirects": [
+    { "source": "/stand", "destination": "/about", "permanent": true },
+    { "source": "/pricing", "destination": "/author#pricing", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "instracta.vercel.app" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/(portal|login|signup|set-password|auth)(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/llms.txt", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }
+  ],
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }

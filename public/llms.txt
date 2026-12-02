@@ -1,0 +1,22 @@
+# Instracta
+
+> Instracta eLearning Solutions is a Nairobi-based company that designs, builds and evaluates learning that shows its results: eLearning courses, Moodle and LMS services, learning analytics, and its own tools. Founded 2024 by Michael Ouru. Clients and past work include Oxfam Novib, UNICEF Eswatini, CTBTO, KCA University, UNESCO, ILO and UNDP.
+
+## What we do
+- [Services](https://www.instracta.com/services): course design and development, Moodle and LMS set-up, training of trainers, learning analytics and retention, research and evaluation.
+- [Sample work](https://www.instracta.com/work): case studies with problem, process, solution and results.
+- [Research papers](https://www.instracta.com/research): open working papers on digital learning in Kenya and Sub-Saharan Africa (access, evidence, local capability), with DOIs.
+
+## Products
+- [Instracta Author](https://www.instracta.com/author): interactive eLearning authoring for Mac and Windows; publishes to SCORM, xAPI, cmi5 and HTML5. Free edition never expires; paid plans Pro $99, Team $399, Institution $1,999.
+- [Instracta Theme for Moodle](https://www.instracta.com/theme): free Moodle 5 theme, GPL licensed, in return for an email address.
+- [All products](https://www.instracta.com/products)
+
+## Mission and accountability
+- [About: what we stand for](https://www.instracta.com/about)
+- [Initiatives](https://www.instracta.com/initiatives): Instracta Reach, free AI and digital skills for young Kenyans (pilot April 2027).
+- [Commitments](https://www.instracta.com/commitments) and [For funders](https://www.instracta.com/funders)
+
+## Contact
+- [Contact](https://www.instracta.com/contact): hello@instracta.com, +254 715 440 817, Eagle House, Ndemi Road, Kilimani, Nairobi, Kenya.
+- LinkedIn: https://www.linkedin.com/company/instracta

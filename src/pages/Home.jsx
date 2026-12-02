@@ -25,7 +25,7 @@ export default function Home() {
             <p className="mt-6 text-xl md:text-3xl text-[#515154] leading-snug tracking-tight max-w-3xl mx-auto">We build learning programmes and tools that track what changes.</p>
             <div className="mt-9 flex flex-wrap gap-3 justify-center">
               <Btn to="/contact">Talk to us</Btn>
-              <Btn to="/stand" ghost>What we stand for</Btn>
+              <Btn to="/about" ghost>What we stand for</Btn>
             </div>
           </Reveal>
           <Reveal className="mt-14">
@@ -108,7 +108,7 @@ export default function Home() {
 
         <Reveal className="relative mt-20 text-center">
           <Art kind="community" className="mx-auto mb-2 w-[240px] md:w-[300px] [&_svg]:w-full [&_svg]:h-auto" depth={10} />
-          <Link to="/stand" className="inline-flex items-center text-[17px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
+          <Link to="/about" className="inline-flex items-center text-[17px] font-semibold text-[#1F5B6B] hover:underline">Access · Evidence · Local ownership <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
           <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-[-0.035em]">Let's talk.</h2>
           <div className="mt-7"><Btn to="/contact">Talk to us</Btn></div>
         </Reveal>

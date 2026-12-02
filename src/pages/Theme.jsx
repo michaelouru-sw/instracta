@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Page, PageHead, Tile } from "@/components/site/parts";
+import { THEME_FAQ as FAQ } from "@/content/themeFaq";
 import Reveal from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,12 +23,6 @@ const FEATURES = [
   ["Analytics", "Activity, enrolments, completion and a weekday heatmap, with CSV export, inside Moodle."],
   ["Learner dashboard", "Progress, streak and a resume strip so learners pick up where they left off."],
   ["Your brand", "Eight palettes or your own colours, bundled fonts with no outside requests, light and dark."],
-];
-const FAQ = [
-  ["Which Moodle version?", "Moodle 5.0 and later."],
-  ["Is it really free?", "Yes. You pay with your email address, and you can unsubscribe at any time."],
-  ["Can I change it?", "Yes. It is released under the GPL, so you can adapt it for your own sites."],
-  ["Do you offer setup help?", "Yes. Write to us about setup, branding and training."],
 ];
 
 function Frame({ src, alt }) {

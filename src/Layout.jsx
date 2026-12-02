@@ -12,7 +12,7 @@ const navLinks = [
   { label: "Products", href: "/products" },
   { label: "Author", href: "/author" },
   { label: "Evidence", href: "/research" },
-  { label: "About", href: "/stand" },
+  { label: "About", href: "/about" },
 ];
 
 // eslint-disable-next-line react/prop-types
@@ -102,7 +102,7 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Explore</h4>
               <ul className="space-y-2">
-                {[["Initiatives", "/initiatives"], ["Services", "/services"], ["Sample work", "/work"], ["Evidence", "/research"], ["About", "/stand"]].map(([l, h]) => (
+                {[["Initiatives", "/initiatives"], ["Services", "/services"], ["Sample work", "/work"], ["Evidence", "/research"], ["About", "/about"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
                 ))}
               </ul>
