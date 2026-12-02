@@ -32,17 +32,18 @@ function Glow({ id, dark }) {
 
 /** Glass card: gradient body, specular edge, soft glow. */
 function GlassDefs({ id, c, dark }) {
+  const deep = mix(c, NAVY, 0.38);
   return (
     <defs>
       <linearGradient id={`${id}f`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.34 : 0.55} />
-        <stop offset="0.55" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.16 : 0.34} />
-        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.06 : 0.2} />
+        <stop offset="0" stopColor={dark ? "#fff" : rgb(mix(c, [255, 255, 255], 0.25), 1)} stopOpacity={dark ? 0.34 : 0.9} />
+        <stop offset="0.55" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.16 : 0.62} />
+        <stop offset="1" stopColor={rgb(deep, 1)} stopOpacity={dark ? 0.06 : 0.5} />
       </linearGradient>
       <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={dark ? "#fff" : rgb(c, 1)} stopOpacity={dark ? 0.85 : 1} />
-        <stop offset="0.5" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.25 : 0.7} />
-        <stop offset="1" stopColor={rgb(c, 1)} stopOpacity={dark ? 0.5 : 0.9} />
+        <stop offset="0" stopColor={dark ? "#fff" : rgb(deep, 1)} stopOpacity={dark ? 0.85 : 1} />
+        <stop offset="0.5" stopColor={dark ? rgb(c, 1) : rgb(deep, 1)} stopOpacity={dark ? 0.25 : 0.85} />
+        <stop offset="1" stopColor={dark ? rgb(c, 1) : rgb(deep, 1)} stopOpacity={dark ? 0.5 : 1} />
       </linearGradient>
     </defs>
   );
