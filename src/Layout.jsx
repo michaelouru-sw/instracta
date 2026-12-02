@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -95,6 +96,7 @@ export default function Layout({ children }) {
                 <span className="text-base font-semibold text-[#1A2B4A] tracking-tight">Instracta</span>
               </div>
               <p className="max-w-xs leading-relaxed text-[14px]">Learning programmes and tools that track what changes. Nairobi, Kenya.</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block mt-3 text-[14px] font-medium text-[#1A2B4A] hover:underline">{CONTACT_EMAIL}</a>
             </div>
             <div>
               <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Explore</h4>

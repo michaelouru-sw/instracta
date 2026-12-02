@@ -1,6 +1,6 @@
-// One place for contact details. Change CONTACT_EMAIL here (e.g. to a domain address)
-// and the contact form, Contact page and Funders page all follow.
-export const CONTACT_EMAIL = "michaelouru2@gmail.com";
+// One place for contact details. CONTACT_EMAIL is the official address; the contact page,
+// footer, funders page and form all follow it. Mail to it lands in the portal Inbox.
+export const CONTACT_EMAIL = "hello@instracta.com";
 export const CONTACT_PHONE = "+254 715 440 817";
 export const PORTFOLIO_URL = "https://michaelouru-sw.github.io/portfolio/";
 export const PILOT = "April 2027";
