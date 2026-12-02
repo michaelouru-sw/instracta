@@ -22,7 +22,7 @@ export default function CaseStudy() {
       <Link to="/work" className="inline-flex items-center text-[15px] font-medium text-[#1F5B6B] hover:underline"><ArrowLeft className="mr-1.5 w-4 h-4" />All sample work</Link>
 
       <Reveal className="mt-8 text-center max-w-4xl mx-auto">
-        <span className="text-[15px] font-semibold text-[#8a5a2b]">{w.year} · {w.sector}</span>
+        <span className="text-[15px] font-semibold text-[#7a4d1f]">{w.year} · {w.sector}</span>
         <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.045em] text-[#1d1d1f] leading-[1.04]">{w.title}</h1>
         <p className="mt-5 text-xl md:text-2xl text-[#6e6e73] tracking-tight">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
         <div className="mt-7 flex flex-wrap gap-3 justify-center">

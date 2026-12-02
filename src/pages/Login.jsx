@@ -41,7 +41,7 @@ export default function Login() {
       {mode === "login" && (
         <>
           <GoogleButton label="Continue with Google" />
-          <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#a1a1a6]">or</span><div className="h-px flex-1 bg-black/10" /></div>
+          <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#6e6e73]">or</span><div className="h-px flex-1 bg-black/10" /></div>
         </>
       )}
       <form onSubmit={submit} className="space-y-5">

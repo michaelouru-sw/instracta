@@ -49,7 +49,7 @@ export default function Initiatives() {
       </div>
 
       <div className="mt-10 rounded-[28px] bg-[#F5F5F7] p-7 grid md:grid-cols-2 gap-6">
-        <div><span className="text-[15px] font-semibold text-[#8a5a2b]">For funders</span><h3 className="mt-2 text-lg font-semibold text-[#1A2B4A]">What you receive</h3></div>
+        <div><span className="text-[15px] font-semibold text-[#7a4d1f]">For funders</span><h3 className="mt-2 text-lg font-semibold text-[#1A2B4A]">What you receive</h3></div>
         <div className="text-sm text-[#515154] space-y-2">
           <ul className="list-disc pl-5 space-y-1"><li>Cohort reports on completion and skills gain</li><li>Independent evaluation, published</li><li>Safeguarding and data-protection policies before launch</li></ul>
           <p>Targets are plans, not results. We will report actuals. <Link to="/funders" className="font-semibold text-[#1A2B4A] underline">See governance and documents</Link></p>

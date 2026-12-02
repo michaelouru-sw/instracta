@@ -26,7 +26,7 @@ const COMPARE = [["Open and view courses", 1, 1], ["Edit text and correct spelli
 
 const SecH = ({ kick, title, lead, dark }) => (
   <Reveal className="max-w-3xl mx-auto text-center mb-12 md:mb-14">
-    <span className={`text-[15px] font-semibold ${dark ? "text-[#D4A574]" : "text-[#8a5a2b]"}`}>{kick}</span>
+    <span className={`text-[15px] font-semibold ${dark ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>{kick}</span>
     <h2 className="mt-2 text-4xl md:text-6xl font-bold tracking-[-0.04em] leading-[1.05]">{title}</h2>
     {lead && <p className={`mt-4 text-xl md:text-2xl leading-snug tracking-tight ${dark ? "text-[#a1a1a6]" : "text-[#6e6e73]"}`}>{lead}</p>}
   </Reveal>
@@ -51,7 +51,7 @@ export default function Author() {
         <Art kind="ring" className="absolute left-1/2 -translate-x-1/2 top-4 w-[620px] md:w-[860px] opacity-45 [&_svg]:w-full [&_svg]:h-auto" style={{ WebkitMaskImage: "radial-gradient(closest-side,#000 45%,transparent 100%)", maskImage: "radial-gradient(closest-side,#000 45%,transparent 100%)" }} />
         <div className="relative max-w-6xl mx-auto px-6">
           <Reveal>
-            <span className="text-[15px] font-semibold text-[#8a5a2b]">Rapid eLearning authoring for Mac and Windows</span>
+            <span className="text-[15px] font-semibold text-[#7a4d1f]">Rapid eLearning authoring for Mac and Windows</span>
             <h1 className="mt-2 text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] max-w-5xl mx-auto">Build interactive courses as easily as slides.</h1>
             <p className="mt-6 text-xl md:text-3xl text-[#6e6e73] leading-snug tracking-tight max-w-3xl mx-auto">A familiar ribbon, real interactivity and instructional-design tools built in. Publish to your LMS as SCORM, xAPI or cmi5, or as plain HTML5.</p>
             <div className="mt-9 flex flex-wrap gap-3 justify-center">
@@ -102,13 +102,13 @@ export default function Author() {
               <div className="flex gap-0.5 bg-[#f5f5f7] rounded-2xl p-1.5 text-[11px] font-semibold text-[#6e6e73] whitespace-nowrap overflow-hidden">
                 {["Home", "Insert", "Design", "Animations", "Interact", "Quiz", "Publish"].map((x) => <span key={x} className={`px-2.5 py-1.5 rounded-lg ${x === "Design" ? "bg-white text-[#1d1d1f] shadow" : ""}`}>{x}</span>)}
               </div>
-              <div className="mt-3 bg-white rounded-2xl shadow-lg px-4 py-3 text-sm text-[#6e6e73] flex justify-between"><span>Tell me what you want to do…</span><kbd className="bg-[#f0f0f3] rounded px-1.5 text-xs">⌘K</kbd></div>
+              <div className="mt-3 bg-white rounded-2xl shadow-lg px-4 py-3 text-sm text-[#6e6e73] flex justify-between"><span>Tell me what you want to do…</span><kbd className="text-[#424245] bg-[#f0f0f3] rounded px-1.5 text-xs">⌘K</kbd></div>
             </div>
           </Tile>
           <Tile tone="navy" className="min-h-[340px] flex flex-col">
             <T>Real interactivity.</T><P dark>Layers, states, triggers with conditions, variables, drag-and-drop and lightboxes.</P>
             <div className="mt-auto pt-7 flex items-center gap-1.5 text-xs font-semibold text-[#1d1d1f]">
-              {[["Click card", "bg-white"], ["If score > 50", "bg-[#1A2B4A] !text-white ring-1 ring-white/40"], ["Show layer", "bg-[#D4A574]"], ["Next slide", "bg-[#5AB3C6] !text-white"]].map(([x, c], i) => (
+              {[["Click card", "bg-white"], ["If score > 50", "bg-[#1A2B4A] !text-white ring-1 ring-white/40"], ["Show layer", "bg-[#D4A574]"], ["Next slide", "bg-[#5AB3C6] !text-[#0b2530]"]].map(([x, c], i) => (
                 <span key={x} className="contents"><span className={`rounded-xl px-3 py-2.5 whitespace-nowrap ${c}`}>{x}</span>{i < 3 && <span className="text-white/50">→</span>}</span>
               ))}
             </div>
@@ -178,7 +178,7 @@ export default function Author() {
             </Tile>
             <Tile tone="white" className="md:col-span-6 !shadow-none grid md:grid-cols-2 gap-8 items-center">
               <div><T>AI assistant, optional.</T><P>Bring your own Anthropic API key, stored encrypted on your computer. Draft a course from an outline, write a quiz from a slide, add alt text and narration scripts, translate.</P></div>
-              <div className="rounded-2xl bg-gradient-to-br from-[#f3efff] to-[#e8f6fb] p-5 text-[15px] text-[#424245]"><b className="text-[#7B61D9]">✦ Draft</b><br />“Create a 5-slide course on safe lifting with a scenario and a 3-question quiz.”</div>
+              <div className="rounded-2xl bg-gradient-to-br from-[#f3efff] to-[#e8f6fb] p-5 text-[15px] text-[#424245]"><b className="text-[#5a41b5]">✦ Draft</b><br />“Create a 5-slide course on safe lifting with a scenario and a 3-question quiz.”</div>
             </Tile>
           </div>
         </div>
@@ -187,7 +187,7 @@ export default function Author() {
       {/* Instructional design */}
       <section className="max-w-6xl mx-auto px-6 py-24 md:py-32 grid md:grid-cols-[1fr_1.1fr] gap-12 md:gap-16 items-center">
         <Reveal>
-          <span className="text-[15px] font-semibold text-[#8a5a2b]">Instructional design</span>
+          <span className="text-[15px] font-semibold text-[#7a4d1f]">Instructional design</span>
           <h2 className="mt-2 text-4xl md:text-6xl font-bold tracking-[-0.04em] leading-[1.05]">Plan it. Build it. Prove it works.</h2>
           <p className="mt-5 text-xl md:text-2xl text-[#6e6e73] leading-snug">Most authoring tools start at the slide. Instracta Author starts at the learning objective.</p>
           <ul className="mt-7 space-y-3.5 text-lg">
@@ -233,7 +233,7 @@ export default function Author() {
             <table className="w-full text-left">
               <thead className="bg-[#f5f5f7] text-sm text-[#6e6e73]"><tr><th className="px-6 py-4 font-semibold">What you can do</th><th className="px-6 py-4 font-semibold">Free</th><th className="px-6 py-4 font-semibold">Paid</th></tr></thead>
               <tbody>{COMPARE.map(([x, f, p]) => (
-                <tr key={x} className="border-t border-[#ececf0]"><td className="px-6 py-4">{x}</td><td className={`px-6 py-4 font-bold ${f ? "text-[#2FA36B]" : "text-[#aeaeb2]"}`}>{f ? "Yes" : "No"}</td><td className={`px-6 py-4 font-bold ${p ? "text-[#2FA36B]" : "text-[#aeaeb2]"}`}>{p ? "Yes" : "No"}</td></tr>
+                <tr key={x} className="border-t border-[#ececf0]"><td className="px-6 py-4">{x}</td><td className={`px-6 py-4 font-bold ${f ? "text-[#1c7a4e]" : "text-[#6e6e73]"}`}>{f ? "Yes" : "No"}</td><td className={`px-6 py-4 font-bold ${p ? "text-[#2FA36B]" : "text-[#aeaeb2]"}`}>{p ? "Yes" : "No"}</td></tr>
               ))}</tbody>
             </table>
           </div>

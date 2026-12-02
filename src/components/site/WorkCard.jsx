@@ -5,9 +5,9 @@ import Reveal from "@/components/site/Reveal";
 const ICONS = { "oxfam-novib": Globe, "eswatini-unicef": Landmark, ctbto: Server, "kca-university": GraduationCap, "custom-elearning": Layers, "kca-moodle-app": Smartphone, "course-audit-tool": ShieldCheck, "moodle-ml-backend": Brain, "nexera-learning": Sparkles, "afcfta-elearning": Globe };
 const TONES = [
   { bg: "from-[#E8F5F8] to-[#BFE3EB]", text: "text-[#1d1d1f]", sub: "text-[#3d5a63]", kick: "text-[#1F5B6B]" },
-  { bg: "from-[#FBF1E5] to-[#EFD2B1]", text: "text-[#1d1d1f]", sub: "text-[#6b5236]", kick: "text-[#8a5a2b]" },
+  { bg: "from-[#FBF1E5] to-[#EFD2B1]", text: "text-[#1d1d1f]", sub: "text-[#6b5236]", kick: "text-[#7a4d1f]" },
   { bg: "from-[#23385C] to-[#1A2B4A]", text: "text-white", sub: "text-white/70", kick: "text-[#D4A574]" },
-  { bg: "from-[#f5f5f7] to-[#e5e7ec]", text: "text-[#1d1d1f]", sub: "text-[#515154]", kick: "text-[#8a5a2b]" },
+  { bg: "from-[#f5f5f7] to-[#e5e7ec]", text: "text-[#1d1d1f]", sub: "text-[#515154]", kick: "text-[#7a4d1f]" },
 ];
 
 // Apple-style product tile: tinted gradient, headline, big result, screenshot bleeding off the bottom.

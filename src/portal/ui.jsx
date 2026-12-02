@@ -47,7 +47,7 @@ const BADGE = {
   draft: "bg-[#f0f0f3] text-[#6e6e73]", archived: "bg-[#f0f0f3] text-[#6e6e73]",
   past_due: "bg-[#fff3e0] text-[#b4660a]", suspended: "bg-[#fff3e0] text-[#b4660a]",
   void: "bg-[#fdeaea] text-[#b42318]", revoked: "bg-[#fdeaea] text-[#b42318]", cancelled: "bg-[#fdeaea] text-[#b42318]", expired: "bg-[#fdeaea] text-[#b42318]",
-  admin: "bg-[#1A2B4A] text-white", funder: "bg-[#e4f4f8] text-[#17657a]", subscriber: "bg-[#faf0e4] text-[#8a5a2b]",
+  admin: "bg-[#1A2B4A] text-white", funder: "bg-[#e4f4f8] text-[#17657a]", subscriber: "bg-[#faf0e4] text-[#7a4d1f]",
 };
 export const Badge = ({ children, tone }) => (
   <span className={cx("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium capitalize", BADGE[tone || String(children)] || "bg-[#f0f0f3] text-[#6e6e73]")}>

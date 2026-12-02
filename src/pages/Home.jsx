@@ -53,7 +53,7 @@ export default function Home() {
         <div className="grid md:grid-cols-3 gap-4">
           {DOORS.map(([tag, h, p, to, cta, tone]) => (
             <Tile key={to} tone={tone} className="min-h-[380px] flex flex-col">
-              <span className={`text-[15px] font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#8a5a2b]"}`}>{tag}</span>
+              <span className={`text-[15px] font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>{tag}</span>
               <h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h3>
               <p className={`mt-4 text-lg leading-snug ${tone === "navy" ? "text-white/70" : "text-[#515154]"}`}>{p}</p>
               <Link to={to} className={`group mt-auto pt-8 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>

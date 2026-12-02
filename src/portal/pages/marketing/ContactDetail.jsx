@@ -65,7 +65,7 @@ export default function ContactDetail() {
             <Select className="mt-3 !h-10" value="" onChange={addTag} options={tagOpts.filter(([k]) => !mine.has(k))} placeholder="Add tag…" />
           </Panel>
           <Panel title="Lists">
-            <div className="flex flex-wrap gap-2">{(listsQ.data?.rows || []).map((t) => <span key={t.list_id} className="inline-flex items-center gap-1.5 rounded-full bg-[#faf0e4] text-[#8a5a2b] px-3 py-1 text-xs font-medium">{t.list?.name}<button onClick={() => supabase.from("mk_list_members").delete().eq("contact_id", id).eq("list_id", t.list_id).then(refresh)}><X className="w-3 h-3" /></button></span>)}</div>
+            <div className="flex flex-wrap gap-2">{(listsQ.data?.rows || []).map((t) => <span key={t.list_id} className="inline-flex items-center gap-1.5 rounded-full bg-[#faf0e4] text-[#7a4d1f] px-3 py-1 text-xs font-medium">{t.list?.name}<button onClick={() => supabase.from("mk_list_members").delete().eq("contact_id", id).eq("list_id", t.list_id).then(refresh)}><X className="w-3 h-3" /></button></span>)}</div>
             <Select className="mt-3 !h-10" value="" onChange={addList} options={listOpts.filter(([k]) => !myLists.has(k))} placeholder="Add to list…" />
           </Panel>
           <Panel title="Recent emails" pad={false}>

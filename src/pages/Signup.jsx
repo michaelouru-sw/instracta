@@ -36,7 +36,7 @@ export default function Signup() {
     <AuthShell title="Create an account" sub="For Instracta Author subscribers. Your licence keys and invoices live here."
       foot={<>Already have an account? <Link to="/login" className="text-[#1A2B4A] font-medium hover:underline">Sign in</Link></>}>
       <GoogleButton label="Sign up with Google" />
-      <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#a1a1a6]">or</span><div className="h-px flex-1 bg-black/10" /></div>
+      <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-black/10" /><span className="text-xs uppercase tracking-wide text-[#6e6e73]">or</span><div className="h-px flex-1 bg-black/10" /></div>
       <form onSubmit={submit} className="space-y-5">
         <label className="block text-sm font-medium">Full name<input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className={authInput} /></label>
         <label className="block text-sm font-medium">Email<input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={authInput} /></label>

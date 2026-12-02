@@ -18,7 +18,7 @@ export function PageHead({ tag, title, lead, left, art }) {
         ? <Art kind="silk" className="absolute inset-x-[-4%] -top-16 h-[300px] opacity-90 z-0 overflow-hidden" style={EDGES} />
         : <Art kind={art} className="absolute left-1/2 -translate-x-1/2 -top-24 md:-top-28 w-[380px] md:w-[600px] opacity-90 z-0 [&_svg]:w-full [&_svg]:h-auto" style={FADE} />)}
       <Reveal className={`relative z-10 ${left ? "max-w-3xl" : "max-w-4xl mx-auto text-center"}`}>
-      {tag && <span className="text-[15px] font-semibold text-[#8a5a2b]">{tag}</span>}
+      {tag && <span className="text-[15px] font-semibold text-[#7a4d1f]">{tag}</span>}
       <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.04]">{title}</h1>
       {lead && <p className={`mt-6 text-xl md:text-2xl text-[#6e6e73] leading-snug tracking-tight ${left ? "" : "max-w-2xl mx-auto"}`}>{lead}</p>}
     </Reveal>

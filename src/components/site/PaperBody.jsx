@@ -86,7 +86,7 @@ export default function PaperBody({ p, print = false }) {
   return (
     <article className="paper">
       <header className="paper-head">
-        <div className="text-xs uppercase tracking-[0.2em] text-[#5AB3C6] font-semibold">
+        <div className="text-xs uppercase tracking-[0.2em] text-[#1F5B6B] font-semibold">
           {p.series} · Pillar: {p.pillar}
         </div>
         <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight text-[#1A2B4A] leading-tight">{p.title}</h1>

@@ -80,7 +80,7 @@ function Access1() {
             <T x={x + 85} y={103} anchor="middle" size={12}>{g[1]}</T>
             <T x={x + 85} y={120} anchor="middle" size={12}>{g[2]}</T>
             <line x1={x + 15} x2={x + 155} y1={140} y2={140} stroke={TEAL} strokeWidth="1" />
-            <Wrap x={x + 85} y={162} w={150} size={11} anchor="middle" fill="#8a5a2b" weight={600}>{g[3]}</Wrap>
+            <Wrap x={x + 85} y={162} w={150} size={11} anchor="middle" fill="#7a4d1f" weight={600}>{g[3]}</Wrap>
             {i < 3 && <Arrow x1={x + 172} y1={115} x2={x + 198} y2={115} color={NAVY} />}
             <Arrow x1={x + 85} y1={192} x2={x + 85} y2={232} color={SAND} />
             <T x={x + 85} y={250} anchor="middle" size={11} fill="#6b7280">learners lost here</T>
@@ -184,7 +184,7 @@ function Evidence1() {
             <rect x={x} y={y} width={185} height={290 - y + 20} fill={i % 2 ? LIGHT : "#fff"} stroke={NAVY} strokeWidth="1.5" />
             <rect x={x} y={y} width={185} height={28} fill={i === 3 ? TEAL : NAVY} />
             <T x={x + 92} y={y + 19} anchor="middle" fill={i === 3 ? NAVY : "#fff"} weight={600} size={13}>{s[0]}</T>
-            <T x={x + 92} y={y + 50} anchor="middle" size={11.5} fill="#8a5a2b" weight={600}>{s[1]}</T>
+            <T x={x + 92} y={y + 50} anchor="middle" size={11.5} fill="#7a4d1f" weight={600}>{s[1]}</T>
             <Wrap x={x + 92} y={y + 72} w={165} size={11.5} anchor="middle">{s[2]}</Wrap>
             <Wrap x={x + 92} y={y + 125} w={165} size={11.5} anchor="middle" weight={600}>{"Can claim: " + s[3]}</Wrap>
           </g>

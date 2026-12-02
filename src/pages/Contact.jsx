@@ -22,7 +22,7 @@ export default function Contact() {
           {info.map(([Icon, h, v, href, tone]) => (
             <Reveal key={h} className={`rounded-[28px] p-7 flex gap-5 items-start ${tones[tone]}`}>
               <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${tone === "navy" ? "bg-white/10" : "bg-white/70"}`}><Icon className={`w-6 h-6 ${tone === "navy" ? "text-[#D4A574]" : "text-[#1A2B4A]"}`} strokeWidth={1.7} /></div>
-              <div><div className={`text-sm font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#8a5a2b]"}`}>{h}</div>{href ? <a href={href} className="text-xl font-semibold tracking-tight hover:underline break-all">{v}</a> : <div className="text-xl font-semibold tracking-tight">{v}</div>}</div>
+              <div><div className={`text-sm font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>{h}</div>{href ? <a href={href} className="text-xl font-semibold tracking-tight hover:underline break-all">{v}</a> : <div className="text-xl font-semibold tracking-tight">{v}</div>}</div>
             </Reveal>
           ))}
           <Reveal><img src="/img/collaboration.jpg" alt="Three colleagues working through a task on a laptop" loading="lazy" className="w-full aspect-[4/3] object-cover rounded-[28px]" /></Reveal>

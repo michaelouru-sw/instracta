@@ -23,7 +23,7 @@ function Countdown({ to }) {
   const s = Math.max(0, Math.floor((new Date(to) - t) / 1000));
   if (!s) return null;
   const u = [["d", Math.floor(s / 86400)], ["h", Math.floor(s / 3600) % 24], ["m", Math.floor(s / 60) % 60], ["s", s % 60]];
-  return <div className="flex gap-3 my-5">{u.map(([k, v]) => <div key={k} className="flex-1 rounded-2xl bg-[#f5f5f7] py-3 text-center"><p className="text-2xl font-semibold tabular-nums">{String(v).padStart(2, "0")}</p><p className="text-xs text-[#86868b]">{k}</p></div>)}</div>;
+  return <div className="flex gap-3 my-5">{u.map(([k, v]) => <div key={k} className="flex-1 rounded-2xl bg-[#f5f5f7] py-3 text-center"><p className="text-2xl font-semibold tabular-nums">{String(v).padStart(2, "0")}</p><p className="text-xs text-[#6e6e73]">{k}</p></div>)}</div>;
 }
 
 function Content({ c }) {
@@ -48,7 +48,7 @@ export function FormPage() {
   useEffect(() => { post({ action: "form_get", slug }).then((r) => setForm(r.form)).catch((e) => setErr(e.message)); }, [slug]);
   const submit = async (e) => { e.preventDefault(); setBusy(true); setErr(""); try { const r = await post({ action: "subscribe", form: slug, ...v }); if (r.redirect) { window.top.location.href = r.redirect; return; } setDone(r.message); } catch (x) { setErr(x.message); } setBusy(false); };
   if (err && !form) return <Shell embed={embed}><p>{err}</p></Shell>;
-  if (!form) return <Shell embed={embed}><p className="text-[#86868b]">Loading…</p></Shell>;
+  if (!form) return <Shell embed={embed}><p className="text-[#6e6e73]">Loading…</p></Shell>;
   if (done) return <Shell embed={embed}><h1 className="text-2xl font-semibold">Thank you</h1><p className="mt-3 text-[#6e6e73]">{done}</p></Shell>;
   return (
     <Shell embed={embed}>
@@ -74,7 +74,7 @@ function OrderForm({ offer, state, funnel, step, variant, visitor, coupon0, onDo
   const submit = async (e) => { e.preventDefault(); setBusy(true); setErr(""); try { const r = await post({ action: "order", offer_id: offer.id, ...v, funnel_id: funnel?.id, step_id: step?.id, visitor, variant }); onDone(r); } catch (x) { setErr(x.message); } setBusy(false); };
   return (
     <form onSubmit={submit} className="mt-6 space-y-3">
-      <div className="rounded-2xl bg-[#f5f5f7] p-4 flex justify-between items-center"><div><p className="font-medium">{offer.name}</p>{state?.tier && <p className="text-xs text-[#86868b]">{state.tier}{state.left_in_tier != null ? ` · ${state.left_in_tier} left at this price` : ""}</p>}</div><p className="text-xl font-semibold">{money(unit, offer.currency)}</p></div>
+      <div className="rounded-2xl bg-[#f5f5f7] p-4 flex justify-between items-center"><div><p className="font-medium">{offer.name}</p>{state?.tier && <p className="text-xs text-[#6e6e73]">{state.tier}{state.left_in_tier != null ? ` · ${state.left_in_tier} left at this price` : ""}</p>}</div><p className="text-xl font-semibold">{money(unit, offer.currency)}</p></div>
       {state && state.open === false ? <p className="text-[#b42318]">This offer is closed or sold out.</p> : <>
         <input required placeholder="Full name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inp} />
         <input required type="email" placeholder="Email address" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} className={inp} />
@@ -92,7 +92,7 @@ export function OfferPage() {
   const [d, setD] = useState(null), [err, setErr] = useState(""), [res, setRes] = useState(null);
   useEffect(() => { post({ action: "offer_get", slug }).then(setD).catch((e) => setErr(e.message)); }, [slug]);
   if (err) return <Shell><p>{err}</p></Shell>;
-  if (!d) return <Shell><p className="text-[#86868b]">Loading…</p></Shell>;
+  if (!d) return <Shell><p className="text-[#6e6e73]">Loading…</p></Shell>;
   const { offer, state } = d;
   if (res) return <Shell><h1 className="text-2xl font-semibold">You are on the list</h1><p className="mt-3 text-[#6e6e73]">Reservation {res.number}. We emailed the details.</p>{res.payment_url && <a href={res.payment_url} className={`${btn} mt-6 flex items-center justify-center`}>Complete payment</a>}</Shell>;
   return <Shell><Content c={{ headline: offer.headline || offer.name, sub: offer.description, countdown_to: offer.release_at && new Date(offer.release_at) > new Date() ? offer.release_at : null }} /><OrderForm offer={offer} state={state} visitor={visitorId()} onDone={setRes} /></Shell>;
@@ -110,7 +110,7 @@ export function FunnelPage() {
     post({ action: "funnel_get", slug, step: stepSlug, visitor, preview, utm: Object.keys(utm).length ? utm : undefined }).then(setD).catch((e) => setErr(e.message));
   }, [slug, stepSlug]);
   if (err) return <Shell><p>{err}</p></Shell>;
-  if (!d) return <Shell><p className="text-[#86868b]">Loading…</p></Shell>;
+  if (!d) return <Shell><p className="text-[#6e6e73]">Loading…</p></Shell>;
   const { funnel, step, variant, offer, state } = d; const c = step.content || {};
   const go = (s) => nav(`/f/${slug}/${s}${preview ? "?preview=1" : ""}`);
   const event = async (event, extra = {}) => { if (preview) return null; return post({ action: "funnel_event", funnel_id: funnel.id, step_id: step.id, visitor, variant, event, ...extra }); };
@@ -133,7 +133,7 @@ export function FunnelPage() {
       {(step.kind === "upsell" || step.kind === "downsell") && offer && (
         <div className="mt-6 space-y-3">
           <div className="rounded-2xl bg-[#f5f5f7] p-4 flex justify-between"><p className="font-medium">{offer.name}</p><p className="text-xl font-semibold">{money(state?.price_cents ?? offer.price_cents, offer.currency)}</p></div>
-          <p className="text-xs text-[#86868b]">Reserved with the details from your previous step.</p>
+          <p className="text-xs text-[#6e6e73]">Reserved with the details from your previous step.</p>
           <button disabled={busy} onClick={() => next("accept")} className={btn}>{c.cta || "Yes, add it"}</button>
           <button disabled={busy} onClick={() => next("decline")} className="w-full text-sm text-[#6e6e73] underline">{c.decline_label || "No thanks"}</button>
         </div>

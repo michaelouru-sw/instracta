@@ -27,7 +27,7 @@ export default function Research() {
               {/* Cover */}
               <Link to={`/research/${p.slug}`} className={`relative min-h-[260px] md:min-h-[360px] bg-gradient-to-br ${TONES[i % 3]} p-8 flex flex-col justify-between overflow-hidden group`}>
                 <div className="absolute -right-10 -bottom-16 text-[260px] font-bold leading-none tracking-tighter opacity-[.12] select-none">{p.number}</div>
-                <div className={`text-[13px] font-semibold tracking-wide uppercase ${dark ? "text-[#D4A574]" : "text-[#8a5a2b]"}`}>Instracta · Working paper {p.number}</div>
+                <div className={`text-[13px] font-semibold tracking-wide uppercase ${dark ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>Instracta · Working paper {p.number}</div>
                 <div className="relative text-5xl font-bold tracking-[-0.04em]">{p.pillar}</div>
               </Link>
               <div className="p-8 md:p-12 flex flex-col">
