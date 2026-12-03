@@ -17,12 +17,12 @@ const POINTS = [
 
 // Drop real screenshots into public/img/theme/ and list them here: [file, caption].
 const SHOTS = [
-  ["front-page.jpg", "A home page you build yourself, shown here on the Instracta theme."],
-  ["course-page.jpg", "A course page with progress, section tabs and clear activities."],
-  ["learner-dashboard.jpg", "The learner dashboard: where to resume, progress, streak and the week at a glance."],
-  ["home-page-builder.jpg", "The home page builder, with sections, live preview and settings."],
-  ["analytics.jpg", "Built-in analytics for activity, enrolments and completions."],
-  ["dark-mode.jpg", "The same dashboard in dark mode."],
+  ["front-page.jpg", "Home page", "A home page you build yourself, shown here on the Instracta theme."],
+  ["course-page.jpg", "Course page", "A course page with progress, section tabs and clear activities."],
+  ["learner-dashboard.jpg", "Learner dashboard", "Where to resume, progress, streak and the week at a glance."],
+  ["home-page-builder.jpg", "Page builder", "The home page builder, with sections, live preview and settings."],
+  ["analytics.jpg", "Analytics", "Built-in analytics for activity, enrolments and completions."],
+  ["dark-mode.jpg", "Dark mode", "The same dashboard in dark mode."],
 ];
 const FEATURES = [
   ["Reading first", "17 px text, 1.7 line height, 68-character lines, a dyslexia-friendly font option and a reading tools button for every learner."],
@@ -38,6 +38,23 @@ function Frame({ src, alt }) {
     <div className="rounded-[20px] bg-white shadow-2xl ring-1 ring-black/10 overflow-hidden">
       <div className="flex gap-1.5 px-4 py-3 bg-[#f5f5f7]"><i className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" /><i className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" /><i className="w-2.5 h-2.5 rounded-full bg-[#28c840]" /></div>
       <img src={src} alt={alt} loading="lazy" className="w-full block" />
+    </div>
+  );
+}
+
+function Gallery() {
+  const [i, setI] = useState(0);
+  const [file, label, cap] = SHOTS[i];
+  return (
+    <div className="mt-12">
+      <div role="tablist" aria-label="Theme screenshots" className="flex flex-wrap justify-center gap-2">
+        {SHOTS.map(([, l], k) => (
+          <button key={l} role="tab" aria-selected={k === i} onClick={() => setI(k)}
+            className={`px-4 py-2 rounded-full text-[15px] font-medium transition ${k === i ? "bg-[#1A2B4A] text-white" : "bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8e8ed]"}`}>{l}</button>
+        ))}
+      </div>
+      <div className="mt-6"><Frame src={`/img/theme/${file}`} alt={`${label}: ${cap}`} /></div>
+      <p className="mt-4 text-center text-[17px] text-[#515154]">{cap}</p>
     </div>
   );
 }
@@ -65,55 +82,16 @@ export default function Theme() {
   const input = "h-12 rounded-2xl border-transparent bg-white";
   return (
     <Page>
-      <PageHead art="screen" tag="Free download" title="Instracta Theme for Moodle." lead="A clean, accessible theme for Moodle 5. Free, in return for your email." />
-      <div className="mt-14 grid md:grid-cols-[1fr_1fr] gap-8 items-start">
-        <div className="space-y-4">
-          {POINTS.map(([h, p]) => (
-            <Tile key={h}><h3 className="text-2xl font-bold tracking-[-0.025em]">{h}</h3><p className="mt-2 text-[17px] leading-snug text-[#515154]">{p}</p></Tile>
-          ))}
-        </div>
-        {status === "sent" ? (
-          <div className="p-8 rounded-[32px] bg-[#f5f5f7] text-center" role="status">
-            <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />
-            <h3 className="mt-3 text-xl font-semibold text-[#1A2B4A]">Check your inbox</h3>
-            <p className="mt-1 text-sm text-gray-500">We have emailed your download link. It works for 7 days. If it does not arrive, check spam or write to {CONTACT_EMAIL}.</p>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="p-6 md:p-8 rounded-[32px] bg-[#f5f5f7] space-y-5">
-            <div><label className={label} htmlFor="th-name">Name</label>
-              <Input id="th-name" required autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={input} /></div>
-            <div><label className={label} htmlFor="th-email">Email</label>
-              <Input id="th-email" type="email" required autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={input} /></div>
-            <div><label className={label} htmlFor="th-org">Organisation</label>
-              <Input id="th-org" autoComplete="organization" value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} className={input} /></div>
-            <div><label className={label} htmlFor="th-use">I will use it for</label>
-              <select id="th-use" value={f.use} onChange={(e) => setF({ ...f, use: e.target.value })} className="w-full h-12 rounded-2xl border border-transparent bg-white px-3 text-sm">
-                {USES.map((u) => <option key={u}>{u}</option>)}
-              </select></div>
-            <label className="flex gap-3 items-start text-sm text-gray-600">
-              <input type="checkbox" required checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} className="mt-1" />
-              <span>I agree to receive emails from Instracta about this theme and related tools. I can unsubscribe at any time.</span>
-            </label>
-            {status === "error" && <p className="text-sm text-red-600" role="alert">{err || `Something went wrong. Please try again or email ${CONTACT_EMAIL}.`}</p>}
-            <Button type="submit" disabled={status === "sending"} className="w-full h-12 rounded-full bg-[#1A2B4A] hover:bg-[#23385C] text-white text-[15px]">
-              {status === "sending" ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</>) : "Email me the theme"}
-            </Button>
-          </form>
-        )}
+      <PageHead tag="Free download" title="Instracta Theme for Moodle." lead="See it first, then decide. A clean, accessible theme for Moodle 5, free in return for your email." />
+      <div className="mt-8 flex justify-center">
+        <a href="#download" className="inline-flex items-center justify-center px-7 py-3.5 rounded-full text-[16px] font-medium bg-[#1A2B4A] hover:bg-[#23385C] text-white transition">Get the theme, free</a>
       </div>
-      {SHOTS.length > 0 && (
-        <div className="mt-20">
-          <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">See it in use.</Reveal>
-          <div className="mt-10"><Frame src={`/img/theme/${SHOTS[0][0]}`} alt={SHOTS[0][1]} /></div>
-          {SHOTS.length > 1 && (
-            <div className="mt-6 grid md:grid-cols-2 gap-6">
-              {SHOTS.slice(1).map(([f, c]) => (
-                <figure key={f}><Frame src={`/img/theme/${f}`} alt={c} /><figcaption className="mt-3 text-center text-[15px] text-[#515154]">{c}</figcaption></figure>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <Gallery />
+      <div className="mt-16 grid md:grid-cols-3 gap-4">
+        {POINTS.map(([h, p]) => (
+          <Tile key={h}><h3 className="text-xl font-bold tracking-[-0.02em]">{h}</h3><p className="mt-2 text-[16px] leading-snug text-[#515154]">{p}</p></Tile>
+        ))}
+      </div>
       <div className="mt-24">
         <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">Everything a learning site needs.</Reveal>
         <div className="mt-10 grid md:grid-cols-3 gap-4">
