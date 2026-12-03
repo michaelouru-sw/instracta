@@ -16,7 +16,14 @@ const POINTS = [
 ];
 
 // Drop real screenshots into public/img/theme/ and list them here: [file, caption].
-const SHOTS = [];
+const SHOTS = [
+  ["front-page.jpg", "A home page you build yourself, shown here on the Instracta theme."],
+  ["course-page.jpg", "A course page with progress, section tabs and clear activities."],
+  ["learner-dashboard.jpg", "The learner dashboard: where to resume, progress, streak and the week at a glance."],
+  ["home-page-builder.jpg", "The home page builder, with sections, live preview and settings."],
+  ["analytics.jpg", "Built-in analytics for activity, enrolments and completions."],
+  ["dark-mode.jpg", "The same dashboard in dark mode."],
+];
 const FEATURES = [
   ["Reading first", "17 px text, 1.7 line height, 68-character lines, a dyslexia-friendly font option and a reading tools button for every learner."],
   ["Six course layouts", "Classic, Reading, Timeline, Cards, Compact and one section at a time, with four header styles."],
