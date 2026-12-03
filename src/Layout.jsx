@@ -127,7 +127,7 @@ export default function Layout({ children }) {
           <div className="py-8 border-b border-black/10"><FooterSignup /></div>
           <div className="pt-6 flex flex-col md:flex-row md:justify-between gap-2 leading-relaxed">
             <span>© 2026 Instracta eLearning Solutions · Eagle House, Ndemi Road, Kilimani, Nairobi</span>
-            <span>All rights reserved.</span>
+            <span className="flex gap-4"><Link to="/privacy" className="hover:underline">Privacy</Link><Link to="/terms" className="hover:underline">Terms</Link><Link to="/refunds" className="hover:underline">Refunds</Link></span>
           </div>
         </div>
       </footer>

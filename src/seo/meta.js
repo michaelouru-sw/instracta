@@ -58,9 +58,12 @@ const STATIC = [
   ["/research", "Instracta Research Papers | Access, Evidence and Local", "Open working papers on digital learning in Kenya and Sub-Saharan Africa: conditions of access, evidence of learning and local capability.", "CollectionPage", []],
   ["/theme", "Free Instracta Theme for Moodle 5 | Download", "A clean, accessible Moodle 5 theme with readable layouts, six course layouts, a home page builder and analytics. Free, in return for your email.", "WebPage", [THEME_APP, FAQ_LD(THEME_FAQ)]],
   ["/commitments", "Our Commitments | Instracta", "What Instracta promises on social impact, accessibility and inclusion, learning and growth, and accountability, and how you can check.", "WebPage", []],
+  ["/privacy", "Privacy Policy | Instracta", "How Instracta collects, uses and protects personal data, and the choices you have.", "WebPage", []],
+  ["/terms", "Terms of Use | Instracta", "Terms for using instracta.com, Instracta Author licences and the free Instracta theme.", "WebPage", []],
+  ["/refunds", "Refund Policy | Instracta", "14-day refunds on Instracta Author licences, how renewals and refunds work.", "WebPage", []],
   ["/contact", "Contact Instracta | Nairobi, Kenya", `Talk to Instracta about eLearning, Moodle, funding or partnerships. Email ${CONTACT_EMAIL} or use the form. Eagle House, Ndemi Road, Kilimani, Nairobi.`, "ContactPage", []],
 ];
-const NAMES = { "/about": "About", "/initiatives": "Initiatives", "/products": "Products", "/author": "Instracta Author", "/services": "Services", "/work": "Sample work", "/funders": "For funders", "/research": "Research", "/theme": "Free Moodle theme", "/commitments": "Commitments", "/contact": "Contact" };
+const NAMES = { "/about": "About", "/initiatives": "Initiatives", "/products": "Products", "/author": "Instracta Author", "/services": "Services", "/work": "Sample work", "/funders": "For funders", "/research": "Research", "/theme": "Free Moodle theme", "/commitments": "Commitments", "/contact": "Contact", "/privacy": "Privacy", "/terms": "Terms", "/refunds": "Refunds" };
 
 const paperMeta = (p) => {
   const path = `/research/${p.slug}`;

@@ -6,6 +6,7 @@ import Home from '@/pages/Home'
 import Stand from '@/pages/Stand'
 import Theme from "./pages/Theme";
 import Commitments from '@/pages/Commitments'
+import { Privacy, Terms, Refunds } from '@/pages/Legal'
 import Initiatives from '@/pages/Initiatives'
 import Products from '@/pages/Products'
 import Services from '@/pages/Services'
@@ -41,6 +42,9 @@ export function AppRoutes() {
             <Route path="/about" element={<MarketingPage><Stand /></MarketingPage>} />
             <Route path="/stand" element={<Navigate to="/about" replace />} />
             <Route path="/theme" element={<MarketingPage><Theme /></MarketingPage>} />
+          <Route path="/privacy" element={<MarketingPage><Privacy /></MarketingPage>} />
+          <Route path="/terms" element={<MarketingPage><Terms /></MarketingPage>} />
+          <Route path="/refunds" element={<MarketingPage><Refunds /></MarketingPage>} />
           <Route path="/commitments" element={<MarketingPage><Commitments /></MarketingPage>} />
             <Route path="/initiatives" element={<MarketingPage><Initiatives /></MarketingPage>} />
             <Route path="/products" element={<MarketingPage><Products /></MarketingPage>} />
