@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { attribution } from "@/lib/attribution";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 
 const post = async (body) => {
-  const r = await fetch("/api/mk-public", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch("/api/mk-public", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, attrib: attribution() }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
   return j;

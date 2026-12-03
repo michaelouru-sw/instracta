@@ -32,7 +32,7 @@ export default function ContactDetail() {
   return (
     <>
       <Link to="/portal/marketing/contacts" className="inline-flex items-center gap-1.5 text-sm text-[#6e6e73] mb-4"><ArrowLeft className="w-4 h-4" />Contacts</Link>
-      <PageTitle title={[c.first_name, c.last_name].filter(Boolean).join(" ") || c.email} sub={`${c.email} · added ${day(c.created_at)} from ${c.source}`} action={<Badge tone={{ subscribed: "active", pending: "past_due" }[c.status] || "cancelled"}>{c.status}</Badge>} />
+      <PageTitle title={[c.first_name, c.last_name].filter(Boolean).join(" ") || c.email} sub={`${c.email} · added ${day(c.created_at)} from ${c.source}${c.fields?.attribution ? ` · first seen via ${[c.fields.attribution.source, c.fields.attribution.medium, c.fields.attribution.campaign].filter(Boolean).join(' / ') || c.fields.attribution.referrer || 'direct'}${c.fields.attribution.landing ? ` on ${c.fields.attribution.landing}` : ''}` : ''}`} action={<Badge tone={{ subscribed: "active", pending: "past_due" }[c.status] || "cancelled"}>{c.status}</Badge>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           <Panel title="Details">

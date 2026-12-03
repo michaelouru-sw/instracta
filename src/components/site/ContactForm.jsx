@@ -1,3 +1,4 @@
+import { attribution } from "@/lib/attribution";
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export default function ContactForm({ defaultTopic = TOPICS[0] }) {
       const res = await fetch("/api/mk-public", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "contact", name: form.name, email: form.email, org: form.org, topic: form.topic, message: form.message, hp: "" }),
+        body: JSON.stringify({ action: "contact", name: form.name, email: form.email, org: form.org, topic: form.topic, message: form.message, hp: "", attrib: attribution() }),
       });
       const data = await res.json().catch(() => ({}));
       setStatus(res.ok && data.ok ? "sent" : "error");

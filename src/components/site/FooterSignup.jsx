@@ -1,3 +1,4 @@
+import { attribution } from "@/lib/attribution";
 import { useState } from "react";
 
 // One-field newsletter signup. Posts to the "evidence-updates" form in the portal (double opt-in).
@@ -9,7 +10,7 @@ export default function FooterSignup() {
   const submit = async (e) => {
     e.preventDefault(); setSt("sending");
     try {
-      const r = await fetch("/api/mk-public", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "subscribe", form: "evidence-updates", email, consent, fields: {}, hp: "" }) });
+      const r = await fetch("/api/mk-public", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "subscribe", form: "evidence-updates", email, consent, fields: {}, hp: "", attrib: attribution() }) });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.ok) { setSt("done"); setMsg(d.message || "Thanks. Please check your inbox to confirm."); } else { setSt("error"); setMsg(d.error || "Something went wrong. Please try again."); }
     } catch { setSt("error"); setMsg("Something went wrong. Please try again."); }

@@ -1,3 +1,4 @@
+import { attribution } from "@/lib/attribution";
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Page, PageHead, Tile } from "@/components/site/parts";
@@ -45,7 +46,7 @@ export default function Theme() {
     try {
       const res = await fetch("/api/mk-public", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "theme", name: f.name, email: f.email, org: f.org, use: f.use, consent: f.consent, hp: "" }),
+        body: JSON.stringify({ action: "theme", name: f.name, email: f.email, org: f.org, use: f.use, consent: f.consent, hp: "", attrib: attribution() }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) setStatus("sent");

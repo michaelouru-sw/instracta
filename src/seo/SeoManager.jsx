@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { metaFor, OG_IMAGE } from "@/seo/meta";
+import { captureAttribution } from "@/lib/attribution";
 
 function set(selector, attr, key, value) {
   let el = document.head.querySelector(selector);
@@ -12,6 +13,7 @@ function set(selector, attr, key, value) {
 // (Crawlers read the same values from the pre-built HTML.)
 export default function SeoManager() {
   const { pathname } = useLocation();
+  useEffect(() => { captureAttribution(); }, []);
   useEffect(() => {
     if (pathname.startsWith("/research/") && pathname.endsWith("/print")) return;
     const m = metaFor(pathname);

@@ -8,6 +8,7 @@ import { themeLink } from './theme-dl.js';
 // Public endpoints for the website: subscribe forms, funnel pages, coupon check, pre-orders.
 // No login. Every input is validated, rate-limited per IP, and written through the service key.
 const clean = (s, n = 200) => String(s ?? '').trim().slice(0, n);
+const cleanAttrib = (a) => { if (!a || typeof a !== 'object') return null; const o = {}; for (const k of ['source','medium','campaign','content','term','referrer','landing','at']) if (a[k]) o[k] = clean(a[k], 120); return Object.keys(o).length ? o : null; };
 const norm = (e) => clean(e, 254).toLowerCase();
 const variantFor = (visitor, split) => (split > 0 && parseInt(crypto.createHash('md5').update(visitor).digest('hex').slice(0, 6), 16) % 100 < split ? 'b' : 'a');
 
@@ -17,12 +18,12 @@ async function limit(db, req, key, max, secs) {
 }
 
 async function upsertSubscriber(db, req, { email, first_name, last_name, source, double, list_id, tag_id, consent_text, fields, form_id }) {
-  const { data: ex } = await db.from('mk_contacts').select('id, status, unsub_token, first_name').eq('email', email).maybeSingle();
+  const { data: ex } = await db.from('mk_contacts').select('id, status, unsub_token, first_name, fields').eq('email', email).maybeSingle();
   let c = ex;
   if (!c) {
     const { data, error } = await db.from('mk_contacts').insert({
       email, first_name: first_name || null, last_name: last_name || null, source,
-      status: double ? 'pending' : 'subscribed', consent_ip: ipOf(req), consent_text, fields: fields || {},
+      status: double ? 'pending' : 'subscribed', consent_ip: ipOf(req), consent_text, fields: { ...(fields || {}), ...(req._attrib ? { attribution: req._attrib } : {}) },
     }).select('id, status, unsub_token').single();
     if (error) throw new HttpError(500, 'Could not save your details');
     c = data;
@@ -30,12 +31,13 @@ async function upsertSubscriber(db, req, { email, first_name, last_name, source,
     const patch = {};
     if (first_name && !c.first_name) patch.first_name = first_name;
     if (last_name) patch.last_name = last_name;
-    if (fields && Object.keys(fields).length) patch.fields = fields;
+    const keep = c.fields || {};
+    if ((fields && Object.keys(fields).length) || (req._attrib && !keep.attribution)) patch.fields = { ...keep, ...(fields || {}), ...(!keep.attribution && req._attrib ? { attribution: req._attrib } : {}) };
     if (Object.keys(patch).length) await db.from('mk_contacts').update(patch).eq('id', c.id);
   }
   if (list_id) await db.from('mk_list_members').upsert({ contact_id: c.id, list_id }, { ignoreDuplicates: true });
   if (tag_id) await db.from('mk_contact_tags').upsert({ contact_id: c.id, tag_id }, { ignoreDuplicates: true });
-  await db.rpc('mk_emit', { p_contact: c.id, p_type: 'form_submitted', p_meta: { form_id: form_id || null, source } });
+  await db.rpc('mk_emit', { p_contact: c.id, p_type: 'form_submitted', p_meta: { form_id: form_id || null, source, ...(req._attrib ? { attribution: req._attrib } : {}) } });
   // Needs confirmation (new, or still pending): send the double opt-in email. Unsubscribed people stay unsubscribed.
   const needsConfirm = double && (c.status === 'pending');
   if (needsConfirm) {
@@ -64,6 +66,7 @@ export default async function handler(req, res) {
     const b = typeof req.body === 'object' && req.body ? req.body : JSON.parse(req.body || '{}');
     const db = admin();
     need(b, 'action');
+    req._attrib = cleanAttrib(b.attrib);
 
     // ---------- forms
     if (b.action === 'form_get') {
