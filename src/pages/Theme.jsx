@@ -100,6 +100,40 @@ export default function Theme() {
           ))}
         </div>
       </div>
+      <div id="download" className="mt-24 scroll-mt-24 max-w-xl mx-auto">
+        <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">Like what you see?</Reveal>
+        <p className="mt-4 text-center text-[19px] text-[#515154]">Enter your email and the download link arrives in your inbox.</p>
+        <div className="mt-8">
+        {status === "sent" ? (
+          <div className="p-8 rounded-[32px] bg-[#f5f5f7] text-center" role="status">
+            <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto" />
+            <h3 className="mt-3 text-xl font-semibold text-[#1A2B4A]">Check your inbox</h3>
+            <p className="mt-1 text-sm text-gray-500">We have emailed your download link. It works for 7 days. If it does not arrive, check spam or write to {CONTACT_EMAIL}.</p>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="p-6 md:p-8 rounded-[32px] bg-[#f5f5f7] space-y-5">
+            <div><label className={label} htmlFor="th-name">Name</label>
+              <Input id="th-name" required autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={input} /></div>
+            <div><label className={label} htmlFor="th-email">Email</label>
+              <Input id="th-email" type="email" required autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={input} /></div>
+            <div><label className={label} htmlFor="th-org">Organisation</label>
+              <Input id="th-org" autoComplete="organization" value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} className={input} /></div>
+            <div><label className={label} htmlFor="th-use">I will use it for</label>
+              <select id="th-use" value={f.use} onChange={(e) => setF({ ...f, use: e.target.value })} className="w-full h-12 rounded-2xl border border-transparent bg-white px-3 text-sm">
+                {USES.map((u) => <option key={u}>{u}</option>)}
+              </select></div>
+            <label className="flex gap-3 items-start text-sm text-gray-600">
+              <input type="checkbox" required checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} className="mt-1" />
+              <span>I agree to receive emails from Instracta about this theme and related tools. I can unsubscribe at any time.</span>
+            </label>
+            {status === "error" && <p className="text-sm text-red-600" role="alert">{err || `Something went wrong. Please try again or email ${CONTACT_EMAIL}.`}</p>}
+            <Button type="submit" disabled={status === "sending"} className="w-full h-12 rounded-full bg-[#1A2B4A] hover:bg-[#23385C] text-white text-[15px]">
+              {status === "sending" ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</>) : "Email me the theme"}
+            </Button>
+          </form>
+        )}
+        </div>
+      </div>
       <div className="mt-24 max-w-3xl mx-auto">
         <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">Questions.</Reveal>
         <div className="mt-8 divide-y divide-black/10">
