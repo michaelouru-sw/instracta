@@ -62,7 +62,7 @@ export default function Portal() {
             <Route path="*" element={<Navigate to="/portal" replace />} />
           </Routes>
         </Suspense>
-        <div className="lg:hidden mt-10 flex gap-3">
+        <div className={cx("lg:hidden mt-10 flex gap-3", best?.label === "Inbox" && "hidden")}>
           <button onClick={signOut} className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-white text-sm font-medium"><LogOut className="w-4 h-4" />Sign out</button>
         </div>
       </main>

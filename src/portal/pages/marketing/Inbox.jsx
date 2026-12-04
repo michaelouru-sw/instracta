@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Archive, ArchiveRestore, Star, Reply, ReplyAll, Forward, PenSquare, Mail, MailOpen, Inbox as InboxI, Send, FileText, ShieldAlert, Trash2, Search, Settings, Paperclip, ChevronLeft, Download, RefreshCw, X, Undo2, Ban, Users } from "lucide-react";
+import { Archive, ArchiveRestore, Star, Reply, ReplyAll, Forward, PenSquare, Mail, MailOpen, Inbox as InboxI, Send, FileText, ShieldAlert, Trash2, Search, Settings, Paperclip, ChevronLeft, Download, RefreshCw, X, Undo2, Ban, Users, ChevronDown, Check } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useRows, useRefresh, save, remove, adminApi } from "../../data";
 import { Modal, Btn, Field, ErrorLine, cx } from "../../ui";
@@ -46,12 +46,20 @@ function Body({ m }) {
   const [img, setImg] = useState(false);
   const ref = useRef(null);
   const has = /<img\s/i.test(m.body_html || "");
-  const doc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${img ? "https: http:" : ""}; style-src 'unsafe-inline'"><base target="_blank"><style>body{font:15px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;margin:0;word-wrap:break-word}img{max-width:100%;height:auto}a{color:#1A2B4A}blockquote{border-left:2px solid #ccc;margin:0;padding-left:12px;color:#6e6e73}pre{white-space:pre-wrap}</style>${m.body_html || `<pre style="font:inherit">${esc(m.body_text || "(no content)")}</pre>`}`;
-  const fit = () => { try { const b = ref.current.contentDocument.documentElement; ref.current.style.height = b.scrollHeight + 8 + "px"; } catch {} };
+  const fs = typeof window !== "undefined" && window.innerWidth < 1024 ? 16 : 15;
+  const doc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${img ? "https: http:" : ""}; style-src 'unsafe-inline'"><base target="_blank"><style>*{box-sizing:border-box}body{font:${fs}px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;margin:0;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}img{max-width:100%!important;height:auto}table{max-width:100%}a{color:#1A2B4A}blockquote{border-left:2px solid #ccc;margin:8px 0;padding-left:12px;color:#6e6e73}pre{white-space:pre-wrap}</style>${m.body_html || `<pre style="font:inherit">${esc(m.body_text || "(no content)")}</pre>`}`;
+  // wide newsletters are scaled down to fit the screen, then the frame grows to the content's height
+  const fit = () => {
+    try {
+      const f = ref.current, d = f.contentDocument, w = f.clientWidth, sw = d.documentElement.scrollWidth;
+      if (sw > w + 2) d.body.style.zoom = String(w / sw);
+      f.style.height = d.documentElement.scrollHeight + 8 + "px";
+    } catch {}
+  };
   return (
     <div>
       {has && !img && <button onClick={() => setImg(true)} className="mb-2 text-[13px] px-3 h-8 rounded-full bg-black/[.05] hover:bg-black/[.09]">Images are hidden. Show images</button>}
-      <iframe ref={ref} title="message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} onLoad={fit} className="w-full min-h-[80px] bg-white" />
+      <iframe ref={ref} title="message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} onLoad={fit} className="w-full min-h-[80px] bg-white block" />
     </div>
   );
 }
@@ -87,7 +95,7 @@ function SignatureModal({ settings, onClose }) {
 
 export default function Inbox() {
   const nav = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const refresh = useRefresh();
   const [folder, setFolder] = useState("inbox");
   const [q, setQ] = useState(""), [qq, setQq] = useState("");
@@ -100,6 +108,7 @@ export default function Inbox() {
   const [mb, setMb] = useState("all");
   const [manage, setManage] = useState(false);
   const [onlyUnread, setOnlyUnread] = useState(false);
+  const [sheet, setSheet] = useState(false), [searchOpen, setSearchOpen] = useState(false);
   const [off, setOff] = useState({ list: [], bodies: [] });
   const [swipe, setSwipe] = useState(null);
   const [pull, setPull] = useState(0);
@@ -178,7 +187,7 @@ export default function Inbox() {
     if (kind === "forever") { if (!confirm("Delete permanently? This cannot be undone.")) return; for (const id of ids) await remove("mk_mail", id); await refresh(); }
     else if (kind === "unread" && last) await patch([last.id], v);
     else await patch(ids, v);
-    if (["archive", "trash", "spam", "forever", "unarchive", "restore", "notspam"].includes(kind)) { say({ archive: "Archived", trash: "Moved to Trash", spam: "Marked as spam", forever: "Deleted", unarchive: "Moved to Inbox", restore: "Restored", notspam: "Moved to Inbox" }[kind]); setSel(null); }
+    if (["archive", "trash", "spam", "forever", "unarchive", "restore", "notspam"].includes(kind)) { say({ archive: "Archived", trash: "Moved to Trash", spam: "Marked as spam", forever: "Deleted", unarchive: "Moved to Inbox", restore: "Restored", notspam: "Moved to Inbox" }[kind]); closeThread(); }
     setChecked(new Set());
   };
   const blockSender = async () => {
@@ -187,8 +196,12 @@ export default function Inbox() {
     if (error) return setToast({ text: error.message, err: true });
     await act("spam"); say(`Blocked ${last.from_email}`);
   };
+  // on a phone the open message is a full screen: the system Back gesture closes it instead of leaving the app
+  const closeThread = () => { if (window.history.state?.mailThread) window.history.back(); else setSel(null); };
+  useEffect(() => { const h = () => setSel(null); window.addEventListener("popstate", h); return () => window.removeEventListener("popstate", h); }, []);
   const openThread = async (g) => {
     if (draftOpen) return openDraft(g.rep.id);
+    if (window.innerWidth < 1024 && !sel) window.history.pushState({ mailThread: 1 }, "");
     setSel(g.key); setOpen(new Set()); setChecked(new Set());
     if (g.unread) { await patch(g.ids, { is_read: true }); }
   };
@@ -290,7 +303,7 @@ export default function Inbox() {
       else if (e.key === "/") { e.preventDefault(); searchRef.current?.focus(); }
       else if (e.key === "j") go(i + 1);
       else if (e.key === "k") go(Math.max(0, i - 1));
-      else if (e.key === "Escape") setSel(null);
+      else if (e.key === "Escape") closeThread();
       else if (sel && last && canWrite) {
         if (e.key === "r") start("reply", last); else if (e.key === "a") start("all", last); else if (e.key === "f") start("fwd", last);
         else if (e.key === "e") act(folder === "archive" ? "unarchive" : "archive"); else if (e.key === "#") act("trash"); else if (e.key === "!") act("spam");
@@ -314,12 +327,85 @@ export default function Inbox() {
     </div>
   );
 
+  const curBox = mb === "all" ? null : boxOf(mb);
+  const sheetRow = "w-full h-12 px-4 flex items-center gap-3 text-[15px] text-left active:bg-black/[.05]";
+  const renderSheet = () => (
+    <div className="lg:hidden fixed inset-0 z-[55] bg-black/40" onClick={() => setSheet(false)}>
+      <div onClick={(e) => e.stopPropagation()} style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }} className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-auto rounded-t-[28px] bg-white pt-2">
+        <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-black/15" />
+        {Object.entries(FOLDERS).map(([k, F]) => (
+          <button key={k} onClick={() => { setFolder(k); setSel(null); setChecked(new Set()); setSheet(false); }} className={cx(sheetRow, folder === k && "font-semibold text-[#1A2B4A]")}>
+            <F.icon className="w-5 h-5" />{F.label}
+            {k === "inbox" && unread > 0 && <span className="ml-auto text-xs rounded-full px-2 py-0.5 bg-[#1A2B4A] text-white">{unread}</span>}
+            {k === "drafts" && draftsN > 0 && <span className="ml-auto text-xs text-[#6e6e73]">{draftsN}</span>}
+            {folder === k && k !== "inbox" && k !== "drafts" && <Check className="w-4 h-4 ml-auto" />}
+          </button>
+        ))}
+        {(isAdmin || boxes.length > 1) && <>
+          <p className="px-4 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#a1a1a6]">Mailboxes</p>
+          {[{ id: "all", name: "All mail", address: "" }, ...boxes].map((x) => (
+            <button key={x.id} onClick={() => { setMb(x.id); setSel(null); setChecked(new Set()); setSheet(false); }} className={cx(sheetRow, "h-11 text-[14px]", mb === x.id && "font-semibold text-[#1A2B4A]")}>
+              <span className="truncate">{x.name || x.address}</span>
+              {(x.id === "all" ? unreadRows.length : unreadBy(x.id)) > 0 && <span className="ml-auto text-[11px] rounded-full px-1.5 bg-[#1A2B4A] text-white">{x.id === "all" ? unreadRows.length : unreadBy(x.id)}</span>}
+            </button>
+          ))}
+        </>}
+        <div className="mt-2 border-t border-black/[.06] px-4 pt-3 pb-1"><PwaBar boxes={boxes.filter((x) => x.active)} /></div>
+        {isAdmin && <button onClick={() => { setSheet(false); setManage(true); }} className={sheetRow}><Users className="w-5 h-5" />Mailboxes and access</button>}
+        {isAdmin && <button onClick={() => { setSheet(false); setSigOpen(true); }} className={sheetRow}><Settings className="w-5 h-5" />Signature</button>}
+        <button onClick={signOut} className={cx(sheetRow, "text-[#b42318]")}><X className="w-5 h-5" />Sign out</button>
+      </div>
+    </div>
+  );
+
+  const renderRow = (g) => { const r = g.rep; return (
+    <li key={g.key} className="relative overflow-hidden" {...rowTouch(g)}>
+      {swipe?.key === g.key && <div className={cx("absolute inset-0 flex items-center px-5 text-white text-[13px] font-semibold", swipe.dx > 0 ? "bg-[#2f7d4f] justify-start" : "bg-[#b42318] justify-end")}>{swipe.dx > 0 ? (inArchNow ? "Inbox" : "Archive") : "Delete"}</div>}
+      <div style={{ transform: swipe?.key === g.key ? `translateX(${swipe.dx}px)` : undefined, transition: swipe?.key === g.key ? "none" : "transform .2s" }} className={cx("group relative flex items-start gap-3 px-4 lg:px-3 py-3 cursor-pointer lg:hover:bg-black/[.03] active:bg-black/[.04]", sel === g.key ? "lg:bg-[#eef1f6] bg-white" : "bg-white")} onClick={() => openThread(g)}>
+        <input type="checkbox" checked={checked.has(g.key)} onClick={(e) => e.stopPropagation()} onChange={(e) => { const n = new Set(checked); e.target.checked ? n.add(g.key) : n.delete(g.key); setChecked(n); }} className="hidden lg:block w-4 h-4 mt-1 accent-[#1A2B4A]" />
+        <span className="lg:hidden shrink-0"><Avatar s={nameOf(r)} /></span>
+        <button onClick={(e) => { e.stopPropagation(); patch(g.ids, { starred: !g.star }); }} className="hidden lg:block mt-0.5"><Star className={cx("w-4 h-4", g.star ? "fill-[#f5a623] text-[#f5a623]" : "text-[#c7c7cc]")} /></button>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className={cx("truncate text-[15px] lg:text-[14px] flex-1", g.unread ? "font-semibold text-[#1d1d1f]" : "text-[#3a3a3c]")}>{nameOf(r)}{g.n > 1 && <span className="ml-1.5 text-xs font-normal text-[#6e6e73]">{g.n}</span>}</span>
+            {g.star && <Star className="lg:hidden w-3.5 h-3.5 fill-[#f5a623] text-[#f5a623]" />}
+            {!!r.attachments?.length && <Paperclip className="w-3.5 h-3.5 text-[#6e6e73]" />}
+            <span className={cx("text-xs shrink-0", g.unread ? "text-[#1A2B4A] font-semibold" : "text-[#6e6e73]")}>{when(r.created_at)}</span>
+          </div>
+          <p className={cx("truncate text-[14px]", g.unread ? "font-semibold" : "")}>{r.subject || "(no subject)"}</p>
+          <p className="truncate text-[13px] text-[#6e6e73]">{r.snippet}</p>
+        </div>
+        {g.unread && <span className="w-2 h-2 rounded-full bg-[#1A2B4A] mt-2 shrink-0" />}
+      </div>
+    </li>
+  ); };
+
   return (
-    <div className="-mx-2 sm:mx-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div className="mail-shell">
+      {/* phone: one compact bar. Folder switcher, search, refresh. Everything else lives in the sheet. */}
+      <div className="lg:hidden shrink-0 border-b border-black/[.06] bg-white">
+        <div className="h-12 px-2 flex items-center gap-1">
+          <button onClick={() => setSheet(true)} className="h-10 px-3 rounded-xl flex items-center gap-1.5 text-[18px] font-semibold tracking-tight active:bg-black/[.05]">
+            {FOLDERS[folder].label}{curBox && <span className="text-[13px] font-normal text-[#6e6e73] max-w-[90px] truncate">· {curBox.name || curBox.address}</span>}
+            {folder === "inbox" && unread > 0 && <span className="text-xs rounded-full px-2 py-0.5 bg-[#1A2B4A] text-white font-medium">{unread}</span>}
+            <ChevronDown className="w-4 h-4 text-[#6e6e73]" />
+          </button>
+          <span className="flex-1" />
+          <button aria-label="Search" onClick={() => { setSearchOpen((v) => !v); if (searchOpen) setQ(""); }} className={cx("w-10 h-10 rounded-full flex items-center justify-center active:bg-black/[.08]", searchOpen && "bg-black/[.06]")}><Search className="w-5 h-5" /></button>
+          <button aria-label="Refresh" onClick={() => refresh()} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-black/[.08]"><RefreshCw className="w-[18px] h-[18px]" /></button>
+        </div>
+        {searchOpen && <div className="px-3 pb-2 relative"><Search className="w-4 h-4 absolute left-6 top-1/2 -translate-y-[calc(50%+4px)] text-[#6e6e73]" /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail" className="w-full h-10 rounded-full bg-black/[.05] pl-10 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-[#1A2B4A]" /></div>}
+        <div className="px-3 pb-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          <button onClick={() => setOnlyUnread(false)} className={cx("h-8 px-3.5 rounded-full text-[13px] font-medium shrink-0", !onlyUnread ? "bg-[#1A2B4A] text-white" : "bg-black/[.05] text-[#3a3a3c]")}>All</button>
+          <button onClick={() => setOnlyUnread(true)} className={cx("h-8 px-3.5 rounded-full text-[13px] font-medium shrink-0", onlyUnread ? "bg-[#1A2B4A] text-white" : "bg-black/[.05] text-[#3a3a3c]")}>Unread</button>
+        </div>
+      </div>
+
+      {/* desktop header */}
+      <div className="hidden lg:flex flex-wrap items-center justify-between gap-3 mb-5">
         <h1 className="text-[32px] leading-tight font-semibold tracking-tight">Inbox</h1>
-        <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
-          <div className="relative flex-1 sm:w-80"><Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e6e73]" /><input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail ( / )" className="w-full h-10 rounded-full bg-black/[.05] pl-10 pr-9 text-[14px] outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B4A]" />{q && <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-[#6e6e73]" /></button>}</div>
+        <div className="flex items-center gap-2">
+          <div className="relative w-80"><Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e6e73]" /><input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search mail ( / )" className="w-full h-10 rounded-full bg-black/[.05] pl-10 pr-9 text-[14px] outline-none focus:bg-white focus:ring-2 focus:ring-[#1A2B4A]" />{q && <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-[#6e6e73]" /></button>}</div>
           <button title="Refresh" onClick={() => refresh()} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><RefreshCw className="w-4 h-4" /></button>
           {isAdmin && <button title="Mailboxes and access" onClick={() => setManage(true)} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><Users className="w-4 h-4" /></button>}
           {isAdmin && <button title="Signature" onClick={() => setSigOpen(true)} className="w-10 h-10 rounded-full bg-black/[.05] hover:bg-black/[.09] flex items-center justify-center"><Settings className="w-4 h-4" /></button>}
@@ -327,10 +413,11 @@ export default function Inbox() {
         </div>
       </div>
 
-      <PwaBanners outbox={outbox} />
-      <div className="mb-4"><PwaBar boxes={boxes.filter((x) => x.active)} /></div>
-      <div className="grid lg:grid-cols-[190px_minmax(300px,380px)_1fr] gap-4 items-start">
-        <nav className="flex lg:flex-col gap-1 overflow-x-auto">
+      <div className="px-3 pt-2 lg:p-0"><PwaBanners outbox={outbox} /></div>
+      <div className="mb-4 hidden lg:block"><PwaBar boxes={boxes.filter((x) => x.active)} /></div>
+
+      <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[190px_minmax(300px,380px)_1fr] gap-4 items-start">
+        <nav className="hidden lg:flex lg:flex-col gap-1">
           {Object.entries(FOLDERS).map(([k, F]) => (
             <button key={k} onClick={() => { setFolder(k); setSel(null); setChecked(new Set()); }} className={cx("h-10 px-3.5 rounded-xl flex items-center gap-3 text-[14px] font-medium whitespace-nowrap", folder === k ? "bg-[#1A2B4A] text-white" : "text-[#3a3a3c] hover:bg-black/[.05]")}>
               <F.icon className="w-[18px] h-[18px]" />{F.label}
@@ -339,8 +426,8 @@ export default function Inbox() {
             </button>
           ))}
           {(isAdmin || boxes.length > 1) && (
-            <div className="flex lg:flex-col gap-1 lg:mt-4 lg:pt-4 lg:border-t border-black/[.06]">
-              <p className="hidden lg:block px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#a1a1a6]">Mailboxes</p>
+            <div className="flex flex-col gap-1 mt-4 pt-4 border-t border-black/[.06]">
+              <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#a1a1a6]">Mailboxes</p>
               {[{ id: "all", name: "All mail", address: "" }, ...boxes].map((x) => (
                 <button key={x.id} title={x.address} onClick={() => { setMb(x.id); setSel(null); setChecked(new Set()); }} className={cx("h-9 px-3.5 rounded-xl flex items-center gap-2 text-[13px] whitespace-nowrap", mb === x.id ? "bg-[#eef1f6] text-[#1A2B4A] font-semibold" : "text-[#3a3a3c] hover:bg-black/[.05]", !x.active && x.id !== "all" && "opacity-50")}>
                   <span className="truncate max-w-[110px]">{x.name || x.address}</span>
@@ -351,77 +438,67 @@ export default function Inbox() {
           )}
         </nav>
 
-        <section className={cx("rounded-3xl bg-white ring-1 ring-black/[.06] overflow-hidden", sel && "hidden lg:block")}>
-          <div className="h-12 px-3 flex items-center gap-2 border-b border-black/[.06]">
+        {/* message list: edge to edge on a phone, a card on desktop */}
+        <section className="flex-1 min-h-0 w-full flex flex-col bg-white lg:flex-none lg:block lg:rounded-3xl lg:ring-1 lg:ring-black/[.06] lg:overflow-hidden">
+          <div className="hidden lg:flex h-12 px-3 items-center gap-2 border-b border-black/[.06]">
             <input type="checkbox" aria-label="Select all" checked={groups.length > 0 && checked.size === groups.length} onChange={(e) => setChecked(e.target.checked ? new Set(groups.map((g) => g.key)) : new Set())} className="w-4 h-4 accent-[#1A2B4A]" />
             {checked.size ? <><span className="text-[13px] text-[#6e6e73]">{checked.size} selected</span>{listWritable && <Actions />}</> : <span className="text-[13px] text-[#6e6e73]">{qq ? `Results for “${qq}”` : FOLDERS[folder].label}</span>}
             <button onClick={() => setOnlyUnread((v) => !v)} className={cx("ml-auto h-7 px-3 rounded-full text-[12px] font-medium", onlyUnread ? "bg-[#1A2B4A] text-white" : "bg-black/[.05] text-[#3a3a3c]")}>Unread</button>
           </div>
-          {!groups.length && <p className="py-16 text-center text-[15px] text-[#6e6e73]">{list.isLoading ? "Loading…" : qq ? "Nothing matches your search." : "Nothing here."}</p>}
+          {!groups.length && <p className="py-16 text-center text-[15px] text-[#6e6e73]">{list.isLoading ? "Loading…" : qq ? "Nothing matches your search." : onlyUnread ? "No unread mail." : "Nothing here."}</p>}
           {pull > 0 && <div style={{ height: pull }} className="flex items-center justify-center text-[12px] text-[#6e6e73] overflow-hidden">{pull > 40 ? "Release to refresh" : "Pull to refresh"}</div>}
-          <ul {...pullTouch} className="divide-y divide-black/[.05] max-h-[68vh] overflow-auto overscroll-contain">
-            {groups.map((g) => { const r = g.rep; return (
-              <li key={g.key} className="relative overflow-hidden" {...rowTouch(g)}>
-                {swipe?.key === g.key && <div className={cx("absolute inset-0 flex items-center px-5 text-white text-[13px] font-semibold", swipe.dx > 0 ? "bg-[#2f7d4f] justify-start" : "bg-[#b42318] justify-end")}>{swipe.dx > 0 ? (inArchNow ? "Inbox" : "Archive") : "Delete"}</div>}
-                <div style={{ transform: swipe?.key === g.key ? `translateX(${swipe.dx}px)` : undefined, transition: swipe?.key === g.key ? "none" : "transform .2s" }} className={cx("group relative flex items-start gap-2.5 px-3 py-3 cursor-pointer hover:bg-black/[.03]", sel === g.key ? "bg-[#eef1f6]" : "bg-white")} onClick={() => openThread(g)}>
-                <input type="checkbox" checked={checked.has(g.key)} onClick={(e) => e.stopPropagation()} onChange={(e) => { const n = new Set(checked); e.target.checked ? n.add(g.key) : n.delete(g.key); setChecked(n); }} className="w-4 h-4 mt-1 accent-[#1A2B4A]" />
-                <button onClick={(e) => { e.stopPropagation(); patch(g.ids, { starred: !g.star }); }} className="mt-0.5"><Star className={cx("w-4 h-4", g.star ? "fill-[#f5a623] text-[#f5a623]" : "text-[#c7c7cc]")} /></button>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className={cx("truncate text-[14px] flex-1", g.unread ? "font-semibold text-[#1d1d1f]" : "text-[#3a3a3c]")}>{nameOf(r)}{g.n > 1 && <span className="ml-1.5 text-xs font-normal text-[#6e6e73]">{g.n}</span>}</span>
-                    {!!r.attachments?.length && <Paperclip className="w-3.5 h-3.5 text-[#6e6e73]" />}
-                    <span className="text-xs text-[#6e6e73] shrink-0">{when(r.created_at)}</span>
-                  </div>
-                  <p className={cx("truncate text-[14px]", g.unread ? "font-semibold" : "")}>{r.subject || "(no subject)"}</p>
-                  <p className="truncate text-[13px] text-[#6e6e73]">{r.snippet}</p>
-                </div>
-                {g.unread && <span className="w-2 h-2 rounded-full bg-[#1A2B4A] mt-2 shrink-0" />}
-                </div>
-              </li>
-            ); })}
+          <ul {...pullTouch} className="flex-1 min-h-0 overflow-auto overscroll-contain pb-24 lg:pb-0 lg:flex-none lg:max-h-[68vh] divide-y divide-black/[.05]">
+            {groups.map(renderRow)}
           </ul>
         </section>
 
-        <section className={cx("rounded-3xl bg-white ring-1 ring-black/[.06] min-h-[420px]", !sel && "hidden lg:block")}>
+        {/* message: a full screen on a phone, the right-hand pane on desktop */}
+        <section className={cx("bg-white lg:rounded-3xl lg:ring-1 lg:ring-black/[.06] lg:min-h-[420px]", sel ? "fixed inset-0 z-[45] flex flex-col lg:static lg:block" : "hidden lg:block")}>
           {!sel || !last ? (
             <div className="py-28 text-center text-[#6e6e73]"><Mail className="w-9 h-9 mx-auto mb-3 opacity-40" /><p className="text-[15px]">Select a conversation</p><p className="text-xs mt-3 opacity-70">c compose · r reply · a reply all · f forward · e archive · # delete · j/k next/previous</p></div>
           ) : (
-            <div>
-              <div className="h-12 px-3 flex items-center justify-between border-b border-black/[.06]">
-                <div className="flex items-center"><button className="lg:hidden w-9 h-9 flex items-center justify-center" onClick={() => setSel(null)}><ChevronLeft className="w-5 h-5" /></button>{canWrite ? <Actions /> : <span className="text-[13px] text-[#6e6e73] px-2">Read-only</span>}{isAdmin && last.direction === "in" && <Ic icon={Ban} label="Block sender" on={blockSender} />}</div>
+            <div className="flex flex-col flex-1 min-h-0 lg:block">
+              <div className="shrink-0 min-h-12 px-1.5 lg:px-3 pt-[env(safe-area-inset-top)] lg:pt-0 flex items-center justify-between border-b border-black/[.06]">
+                <div className="flex items-center"><button aria-label="Back" className="lg:hidden w-10 h-10 flex items-center justify-center active:bg-black/[.06] rounded-full" onClick={closeThread}><ChevronLeft className="w-6 h-6" /></button>{canWrite ? <Actions /> : <span className="text-[13px] text-[#6e6e73] px-2">Read-only</span>}{isAdmin && last.direction === "in" && <Ic icon={Ban} label="Block sender" on={blockSender} />}</div>
                 {canWrite && <Ic icon={Star} label="Star (s)" active={last.starred} on={() => patch([last.id], { starred: !last.starred })} />}
               </div>
-              <div className="px-6 pt-5 pb-8">
-                <h2 className="text-[22px] font-semibold tracking-tight mb-5">{last.subject || "(no subject)"}</h2>
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain lg:overflow-visible px-4 lg:px-6 pt-4 lg:pt-5 pb-6 lg:pb-8">
+                <h2 className="text-[20px] lg:text-[22px] leading-snug font-semibold tracking-tight mb-2 lg:mb-5">{last.subject || "(no subject)"}</h2>
                 {msgs.map((m, i) => {
                   const isLast = i === msgs.length - 1, isOpen = isLast || open.has(m.id);
                   return (
-                    <article key={m.id} className={cx("py-4", i > 0 && "border-t border-black/[.06]")}>
+                    <article key={m.id} className={cx("py-3 lg:py-4", i > 0 && "border-t border-black/[.06]")}>
                       <header className="flex items-start gap-3 cursor-pointer" onClick={() => !isLast && setOpen((s) => { const n = new Set(s); n.has(m.id) ? n.delete(m.id) : n.add(m.id); return n; })}>
                         <Avatar s={m.direction === "in" ? m.from_name || m.from_email : "Me"} />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline gap-2 flex-wrap"><span className="font-semibold text-[14px]">{m.direction === "in" ? m.from_name || m.from_email : "You"}</span>{m.direction === "in" && m.from_name && <span className="text-[13px] text-[#6e6e73]">&lt;{m.from_email}&gt;</span>}</div>
+                          <div className="flex items-baseline gap-2 flex-wrap"><span className="font-semibold text-[15px] lg:text-[14px]">{m.direction === "in" ? m.from_name || m.from_email : "You"}</span>{m.direction === "in" && m.from_name && <span className="hidden sm:inline text-[13px] text-[#6e6e73]">&lt;{m.from_email}&gt;</span>}</div>
                           <p className="text-[13px] text-[#6e6e73] truncate">{isOpen ? <>to {m.to_email}{m.cc ? ` · cc ${m.cc}` : ""}{m.bcc ? ` · bcc ${m.bcc}` : ""}</> : m.snippet}</p>
                         </div>
-                        <span className="text-xs text-[#6e6e73] shrink-0 pt-1">{when(m.created_at, isOpen)}</span>
+                        <span className="text-xs text-[#6e6e73] shrink-0 pt-1">{when(m.created_at, isOpen && window.innerWidth >= 1024)}</span>
                       </header>
-                      {isOpen && <div className="mt-3 pl-12"><Body m={m} /><Attachments m={m} /></div>}
+                      {isOpen && <div className="mt-3 lg:pl-12"><Body m={m} /><Attachments m={m} /></div>}
                     </article>
                   );
                 })}
                 {isAdmin && last.contact_id && <button onClick={() => nav(`/portal/marketing/contacts/${last.contact_id}`)} className="mt-2 text-[13px] text-[#1A2B4A] underline">View contact record</button>}
-                {canWrite && <div className="mt-6 flex flex-wrap gap-2">
+                {canWrite && <div className="hidden lg:flex mt-6 flex-wrap gap-2">
                   <Btn variant="ghost" onClick={() => start("reply", last)}><Reply className="w-4 h-4" />Reply</Btn>
                   <Btn variant="ghost" onClick={() => start("all", last)}><ReplyAll className="w-4 h-4" />Reply all</Btn>
                   <Btn variant="ghost" onClick={() => start("fwd", last)}><Forward className="w-4 h-4" />Forward</Btn>
                 </div>}
               </div>
+              {canWrite && <div style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom))" }} className="lg:hidden shrink-0 flex gap-2 px-3 pt-2 border-t border-black/[.06] bg-white">
+                <button onClick={() => start("reply", last)} className="flex-1 h-12 rounded-full bg-[#1A2B4A] text-white font-medium text-[15px] flex items-center justify-center gap-2 active:opacity-90"><Reply className="w-5 h-5" />Reply</button>
+                <button aria-label="Reply all" onClick={() => start("all", last)} className="w-12 h-12 rounded-full bg-black/[.06] flex items-center justify-center active:bg-black/[.1]"><ReplyAll className="w-5 h-5" /></button>
+                <button aria-label="Forward" onClick={() => start("fwd", last)} className="w-12 h-12 rounded-full bg-black/[.06] flex items-center justify-center active:bg-black/[.1]"><Forward className="w-5 h-5" /></button>
+              </div>}
             </div>
           )}
         </section>
       </div>
 
-      {!!froms.length && !compose && <button onClick={fresh} aria-label="Compose" style={{ bottom: "calc(5.5rem + env(safe-area-inset-bottom))" }} className="lg:hidden fixed right-5 z-40 w-14 h-14 rounded-full bg-[#1A2B4A] text-white shadow-xl flex items-center justify-center active:scale-95"><PenSquare className="w-6 h-6" /></button>}
+      {sheet && renderSheet()}
+      {!!froms.length && !compose && !sel && <button onClick={fresh} aria-label="Compose" style={{ bottom: "calc(5.5rem + env(safe-area-inset-bottom))" }} className="lg:hidden fixed right-5 z-40 w-14 h-14 rounded-full bg-[#1A2B4A] text-white shadow-xl flex items-center justify-center active:scale-95"><PenSquare className="w-6 h-6" /></button>}
       {compose && <Compose key={compose.key} init={compose} froms={froms} signature={settings?.mail_signature || ""} onClose={(gone) => { setCompose(null); refresh(); }} onSend={onSend} />}
       {manage && <Mailboxes onClose={() => setManage(false)} />}
       {sigOpen && <SignatureModal settings={settings} onClose={() => setSigOpen(false)} />}

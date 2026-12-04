@@ -120,3 +120,9 @@ p { text-wrap: pretty; }
 img { image-rendering: auto; }
 main img[src^="/img/"] { filter: contrast(1.05) saturate(1.06); }
 a, button { -webkit-tap-highlight-color: transparent; }
+
+/* Instracta Mail: on a phone the inbox is an app screen that fills the space between the top edge and the bottom tab bar.
+   (No position:fixed here, so full-screen children such as the open message, sheets and the composer can stack above the tab bar.) */
+.mail-shell { margin: -2rem -1.25rem -7rem; height: calc(100dvh - 4rem - 1px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); display: flex; flex-direction: column; background: #fff; }
+@media (min-width: 640px) { .mail-shell { margin-left: -2.5rem; margin-right: -2.5rem; } }
+@media (min-width: 1024px) { .mail-shell { margin: 0; height: auto; display: block; background: transparent; } }
