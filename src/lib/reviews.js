@@ -16,5 +16,6 @@ export const REVIEWS = {
     { name: "Faraz L.", title: "Very helpful", text: "I found it very helpful especially about how to craft stories which are impactful." },
     { name: "Gerard N.", title: "My review: Fundamentals of Digital Influencing", text: "This training is very important as it guides in setting up the right digital strategy from planning to implementation up to monitoring and evaluation to gain a deep understanding of the yielded impact." },
     { name: "Angela I.", title: "A simple and better way to learn Social Media Management", text: "This is one of the simplest yet very detailed courses on Social Media Management that I have ever taken." },
-  ],
-};
+    { name: "Benice M.", title: "Very simplified", text: "Very simplified and straight to the point. A great learning tool." },
+    { name: "Noris M.", title: "Fundamentals of Digital Influencing", text: "It was an amazing course, very simple and detailed and easy to grasp and implement." },
+  ],};
