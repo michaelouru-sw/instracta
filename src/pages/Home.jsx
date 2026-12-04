@@ -4,14 +4,15 @@ import { Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
 import { ScrollScale, ScrollFade, ScrubText, CountUp, Parallax } from "@/components/site/motion";
 import Showcase from "@/components/site/Showcase";
-import { Art, Vignette } from "@/components/site/Artefacts";
+import { Art } from "@/components/site/Artefacts";
+import { MiniSteps, MiniChecklist, MiniChips, MiniSwatches, MiniAtRisk, MiniBubbles, MiniToolbar } from "@/components/site/Mini";
 import { CLIENTS } from "@/lib/site";
 
 // One door per audience: funders, institutions, and people who need tools.
 const DOORS = [
-  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy", "cap"],
-  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal", "steps"],
-  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan", "screen"],
+  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy", <MiniSteps key="a" dark steps={["Fund", "Teach", "Report"]} active={1} />],
+  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal", <MiniChecklist key="b" items={["Course design", "Moodle set-up", "Training"]} done={2} />],
+  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan", <MiniChips key="c" items={["Author", "Theme", "Audit", "Retain", "Nudge"]} />],
 ];
 
 export default function Home() {
@@ -34,6 +35,16 @@ export default function Home() {
           </ScrollFade>
           <ScrollScale from={0.9} className="mt-14">
             <figure className="relative m-0 mx-auto max-w-5xl">
+              <Reveal className="hidden md:block absolute z-10 -left-10 bottom-[26%] w-[250px]" delay={300}>
+                <div className="art-float-b rounded-[24px] bg-white/90 backdrop-blur-xl soft-shadow ring-1 ring-black/[.05] p-5 text-left [&>div:last-child]:pt-4 [&>div:last-child]:mt-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-[.12em] text-[#86868b]">Every cohort</div><MiniSteps steps={["Teach", "Measure", "Report"]} active={1} />
+                </div>
+              </Reveal>
+              <Reveal className="hidden md:block absolute z-10 -right-10 top-[14%] w-[250px]" delay={500}>
+                <div className="art-float rounded-[24px] bg-white/90 backdrop-blur-xl soft-shadow ring-1 ring-black/[.05] p-5 text-left [&>div:last-child]:pt-4 [&>div:last-child]:mt-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-[.12em] text-[#86868b]">What funders get</div><MiniChecklist items={["Completion", "Skills gain"]} done={2} />
+                </div>
+              </Reveal>
               <img src="/img/hero-team.jpg" alt="Three people looking together at a laptop and smiling" width="1600" height="1067" className="w-full aspect-[16/9] object-cover rounded-[36px] shadow-[0_40px_100px_-30px_rgba(0,0,0,.35)]" />
               <div className="mt-3 md:mt-4 grid grid-cols-3 gap-2 md:gap-4">
                 {[["600,000+", "learners trained"], ["10", "happy clients"], ["5", "solutions deployed"]].map(([n, l]) => (
@@ -59,13 +70,13 @@ export default function Home() {
           <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.035em] leading-[1.05]">Three ways to work with us.</h2>
         </Reveal>
         <div className="grid md:grid-cols-3 gap-4">
-          {DOORS.map(([tag, h, p, to, cta, tone, kind]) => (
-            <Tile key={to} tone={tone} className="min-h-[500px] flex flex-col">
+          {DOORS.map(([tag, h, p, to, cta, tone, vis]) => (
+            <Tile key={to} tone={tone} className="min-h-[480px] flex flex-col">
               <span className={`text-[15px] font-semibold ${tone === "navy" ? "text-[#D4A574]" : "text-[#7a4d1f]"}`}>{tag}</span>
               <h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h3>
               <p className={`mt-4 text-lg leading-snug ${tone === "navy" ? "text-white/80" : "text-[#515154]"}`}>{p}</p>
-              <Vignette kind={kind} dark={tone === "navy"} size={230} className="mt-auto pt-4" />
-              <Link to={to} className={`group pt-4 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>
+              {vis}
+              <Link to={to} className={`group pt-6 inline-flex items-center text-[17px] font-medium ${tone === "navy" ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{cta} <ArrowRight className="ml-1.5 w-5 h-5 group-hover:translate-x-1 transition-transform" /></Link>
             </Tile>
           ))}
         </div>
@@ -91,6 +102,23 @@ export default function Home() {
             <img src="/img/author/editor.jpg" alt="Instracta Author editor with a course open" width="1600" height="960" className="w-full max-w-5xl mx-auto rounded-[28px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10" />
           </ScrollScale>
         </div>
+      </section>
+
+      {/* Tools bento */}
+      <section className="max-w-6xl mx-auto px-6 py-20 md:py-28">
+        <Reveal className="text-center max-w-3xl mx-auto mb-12">
+          <span className="text-[15px] font-semibold text-[#7a4d1f]">Instracta tools</span>
+          <h2 className="mt-2 text-4xl md:text-6xl font-bold tracking-[-0.035em] leading-[1.05]">Tools that do the work.</h2>
+          <p className="mt-4 text-xl text-[#515154] leading-snug">Made for Moodle. Built to help every learner finish.</p>
+        </Reveal>
+        <div className="grid md:grid-cols-6 gap-4">
+          <Tile tone="tan" className="md:col-span-3 min-h-[420px] flex flex-col"><span className="text-[15px] font-semibold text-[#7a4d1f]">Instracta Retain</span><h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">See who needs help, early.</h3><p className="mt-3 text-lg leading-snug text-[#515154]">Flags students at risk of dropping out, inside Moodle.</p><MiniAtRisk /></Tile>
+          <Tile tone="white" className="md:col-span-3 min-h-[420px] flex flex-col"><span className="text-[15px] font-semibold text-[#1F5B6B]">Instracta Nudge</span><h3 className="mt-2 text-3xl md:text-4xl font-bold tracking-[-0.03em] leading-[1.08]">A friendly reminder, on time.</h3><p className="mt-3 text-lg leading-snug text-[#515154]">Reaches learners who are falling behind, based on their activity.</p><MiniBubbles /></Tile>
+          <Tile tone="teal" className="md:col-span-2 min-h-[380px] flex flex-col"><h3 className="text-2xl md:text-3xl font-bold tracking-[-0.03em]">Instracta Theme</h3><p className="mt-2 text-[17px] leading-snug text-[#515154]">A clean, accessible Moodle theme. Free.</p><MiniSwatches /></Tile>
+          <Tile tone="light" className="md:col-span-2 min-h-[380px] flex flex-col"><h3 className="text-2xl md:text-3xl font-bold tracking-[-0.03em]">Instracta Audit</h3><p className="mt-2 text-[17px] leading-snug text-[#515154]">Checks courses against a quality checklist.</p><MiniChecklist items={["Outcomes stated", "Assessment matches", "Alt text on images"]} done={2} /></Tile>
+          <Tile tone="navy" className="md:col-span-2 min-h-[380px] flex flex-col"><h3 className="text-2xl md:text-3xl font-bold tracking-[-0.03em]">Instracta Access</h3><p className="mt-2 text-[17px] leading-snug text-white/80">Accessibility for every learner. Planned.</p><MiniToolbar /></Tile>
+        </div>
+        <Reveal className="mt-8 text-center"><Link to="/products" className="inline-flex items-center text-[17px] font-medium text-[#1A2B4A] hover:underline">See all products <ArrowRight className="ml-1.5 w-5 h-5" /></Link></Reveal>
       </section>
 
       <Showcase />

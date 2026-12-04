@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Reveal from "@/components/site/Reveal";
 import { ScrollFade } from "@/components/site/motion";
 import { Art } from "@/components/site/Artefacts";
+import { MiniSteps, MiniChecklist, MiniChips, MiniSwatches, MiniAtRisk, MiniSpark, MiniStages } from "@/components/site/Mini";
 
 export const NAVY = "#1A2B4A";
 
@@ -12,18 +13,40 @@ export function Page({ children }) {
 const EDGES = { WebkitMaskImage: "linear-gradient(to right, #000 0%, transparent 32%, transparent 68%, #000 100%)", maskImage: "linear-gradient(to right, #000 0%, transparent 32%, transparent 68%, #000 100%)" };
 const FADE = { WebkitMaskImage: "radial-gradient(closest-side, #000 68%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 68%, transparent 100%)" };
 
-const LEARN = ["cap", "screen", "community", "book", "steps", "rings"];
+// Each page head carries three small live interfaces instead of an icon: they say what the page is about, and move.
+const HEAD = {
+  cap: [["How Reach works", <MiniSteps steps={["Fund", "Teach", "Report"]} active={1} />], ["What sponsors get", <MiniChecklist items={["Cohort reports", "Published evaluation"]} done={2} />], ["Open to", <MiniChips items={["Universities", "Colleges", "Sponsors"]} />]],
+  screen: [["Instracta Theme", <MiniSwatches />], ["Instracta Audit", <MiniChecklist items={["Outcomes stated", "Alt text on images"]} done={1} />], ["Instracta Retain", <MiniAtRisk />]],
+  community: [["A project", <MiniSteps steps={["Brief", "Design", "Build", "Handover"]} active={2} />], ["Moodle", <MiniChecklist items={["Set up and themed", "Staff trained"]} done={1} />], ["Training", <MiniChips items={["Facilitation", "Using AI well"]} />]],
+  book: [["Sample work", <MiniChips items={["Courses", "Moodle", "Evaluation"]} />], ["Each engagement", <MiniSteps steps={["Brief", "Build", "Deliver"]} active={2} />], ["Outcome", <MiniChecklist items={["Delivered", "Handed over"]} done={2} />]],
+  steps: [["Access", <MiniChecklist items={["Free skills", "Open tools"]} done={2} />], ["Evidence", <MiniSpark label="Skills gain, measured" />], ["Local ownership", <MiniChips items={["Local teams", "Local institutions"]} />]],
+  rings: [["Documents", <MiniChecklist items={["Governance", "Policies"]} done={1} />], ["People", <MiniChips items={["Board", "Team"]} />], ["Results", <MiniStages stages={["Pilot", "Cohort report"]} active={0} />]],
+};
+
+function HeadCards({ kind }) {
+  const cards = HEAD[kind];
+  if (!cards) return null;
+  return (
+    <Reveal className="mt-14 md:mt-16 flex flex-wrap justify-center gap-4">
+      {cards.map(([t, v], i) => (
+        <div key={t} className={`${i === 2 ? "hidden md:block" : ""} w-full sm:w-[270px] ${i === 1 ? "art-float" : "art-float-b"} text-left rounded-[24px] bg-white soft-shadow ring-1 ring-black/[.05] p-5 [&>div:last-child]:pt-4 [&>div:last-child]:mt-0`} style={{ animationDelay: `${i * -2}s` }}>
+          <div className="text-[11px] font-semibold uppercase tracking-[.12em] text-[#86868b]">{t}</div>
+          {v}
+        </div>
+      ))}
+    </Reveal>
+  );
+}
 
 export function PageHead({ tag, title, lead, left, art }) {
-  const inline = LEARN.includes(art);
   return (
     <ScrollFade className="relative" distance={50}>
-      {inline && <Art kind={art} className="mx-auto mb-1 w-[210px] md:w-[270px] relative z-10 [&_svg]:w-full [&_svg]:h-auto" depth={10} />}
       <Reveal className={`relative z-10 ${left ? "max-w-3xl" : "max-w-4xl mx-auto text-center"}`}>
-      {tag && <span className="text-[15px] font-semibold text-[#7a4d1f]">{tag}</span>}
-      <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.04]">{title}</h1>
-      {lead && <p className={`mt-6 text-xl md:text-2xl text-[#515154] leading-snug tracking-tight ${left ? "" : "max-w-2xl mx-auto"}`}>{lead}</p>}
-    </Reveal>
+        {tag && <span className="text-[15px] font-semibold text-[#7a4d1f]">{tag}</span>}
+        <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.04]">{title}</h1>
+        {lead && <p className={`mt-6 text-xl md:text-2xl text-[#515154] leading-snug tracking-tight ${left ? "" : "max-w-2xl mx-auto"}`}>{lead}</p>}
+      </Reveal>
+      {!left && <HeadCards kind={art} />}
     </ScrollFade>
   );
 }

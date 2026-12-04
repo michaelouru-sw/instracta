@@ -72,7 +72,7 @@ export function MiniAtRisk({ dark }) {
 export function MiniBubbles({ dark }) {
   return (
     <Wrap className="space-y-2">
-      <div className={cx("mini-pop max-w-[85%] rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[13px] leading-snug", dark ? "bg-white/12" : "bg-white")} style={{ "--i": 0 }}>Hi Amina, you are 2 lessons behind. Ready to pick up where you left off?</div>
+      <div className={cx("mini-pop max-w-[85%] rounded-2xl rounded-bl-md px-3.5 py-2.5 text-[13px] leading-snug", dark ? "bg-white/12" : "bg-black/[.06]")} style={{ "--i": 0 }}>Hi Amina, you are 2 lessons behind. Ready to pick up where you left off?</div>
       <div className="mini-pop ml-auto w-fit rounded-2xl rounded-br-md px-3.5 py-2 text-[13px] font-semibold bg-[#1A2B4A] text-white" style={{ "--i": 2 }}>Continue</div>
     </Wrap>
   );
@@ -82,7 +82,7 @@ export function MiniToolbar() {
   return (
     <Wrap>
       <div className="flex gap-2 flex-wrap">
-        {["A−", "A+", "Contrast", "Spacing", "Dyslexia font"].map((t, i) => <span key={t} className={cx("mini-pop px-3.5 py-2 rounded-full text-xs font-semibold", i === 2 ? "bg-[#1A2B4A] text-white" : "bg-white ring-1 ring-black/10")} style={{ "--i": i }}>{t}</span>)}
+        {["A−", "A+", "Contrast", "Spacing", "Dyslexia font"].map((t, i) => <span key={t} className={cx("mini-pop px-3.5 py-2 rounded-full text-xs font-semibold", i === 2 ? "bg-[#D4A574] text-black" : "bg-white text-[#1d1d1f] ring-1 ring-black/10")} style={{ "--i": i }}>{t}</span>)}
       </div>
     </Wrap>
   );
