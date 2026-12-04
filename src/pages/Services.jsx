@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { Palette, Server, Users, LineChart, FlaskConical, ArrowRight } from "lucide-react";
 import { Page, PageHead, Btn, Three, Tile } from "@/components/site/parts";
@@ -49,6 +50,7 @@ export default function Services() {
         ["Delivery", "Regular reviews, then a handover your team can run."],
       ]} />
 
+      <Showcase contained title="Delivery you can follow." lead="Clear phases, owners and checkpoints on every project." items={[{ screen: "project", caption: "A rollout, week by week." }, { screen: "learner", caption: "What your learners see." }]} />
       <Reveal className="mt-20 rounded-[36px] bg-black text-white px-8 py-14 md:py-20 text-center relative overflow-hidden">
         <div className="glow-teal absolute -right-20 -top-32 w-[460px] h-[460px] pointer-events-none" />
         <div className="relative">

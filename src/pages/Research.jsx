@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { ArrowRight, Download } from "lucide-react";
 import { Page, PageHead, Chip } from "@/components/site/parts";
@@ -46,6 +47,7 @@ export default function Research() {
           );
         })}
       </div>
+      <Showcase contained title="Evidence, not claims." lead="We measure skills before and after, and publish what we find." items={[{ screen: "evidence", caption: "How we report skills gain (example)." }]} />
       <p className="mt-12 text-sm text-[#515154] max-w-2xl leading-relaxed">
         These are working papers. They are narrative reviews of published sources, not original studies. We are an interested party, which each paper states. If you find an error or know of evidence we have missed, please tell us through the <Link to="/contact" className="underline">Contact</Link> page.
       </p>

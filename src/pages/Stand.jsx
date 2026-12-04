@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { Unlock, LineChart, MapPin, ArrowRight } from "lucide-react";
 import { Page, PageHead, Tile } from "@/components/site/parts";
@@ -28,6 +29,7 @@ export default function Stand() {
           );
         })}
       </div>
+      <Showcase contained title="Access. Evidence. Local ownership." lead="Three commitments, in everything we build." items={[{ screen: "values", caption: "What we stand for." }]} className="mt-4" />
       <Reveal className="mt-4"><img src="/img/facilitator.jpg" alt="A facilitator speaking with learners at a shared desk" loading="lazy" className="w-full aspect-[21/9] object-cover rounded-[36px]" style={{ objectPosition: "20% 35%" }} /></Reveal>
     </Page>
   );

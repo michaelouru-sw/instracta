@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { Page, PageHead, Chip, Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
@@ -67,6 +68,7 @@ export default function Products() {
         </Card>
       </div>
 
+      <Showcase contained title="Tools that show their work." lead="Build the course. Track what it changes." items={[{ screen: "author", caption: "Instracta Author, ready to publish." }, { screen: "cohort", caption: "Results, as they happen." }]} />
       <H>Pricing</H>
       <Reveal className="rounded-[32px] bg-[#f5f5f7] p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
         <p className="text-lg text-[#515154] max-w-xl">Author starts at $99 a year. Open source tools are free.</p>

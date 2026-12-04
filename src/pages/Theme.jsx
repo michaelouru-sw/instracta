@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { attribution } from "@/lib/attribution";
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
@@ -134,6 +135,7 @@ export default function Theme() {
         )}
         </div>
       </div>
+      <Showcase contained title="Your brand, built in." lead="Change one colour and the whole course follows." items={[{ screen: "theme", caption: "The free Instracta Moodle theme." }]} />
       <div className="mt-24 max-w-3xl mx-auto">
         <Reveal as="h2" className="text-4xl md:text-5xl font-bold tracking-[-0.035em] text-center">Questions.</Reveal>
         <div className="mt-8 divide-y divide-black/10">

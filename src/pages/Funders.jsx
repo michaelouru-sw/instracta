@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Fragment } from "react";
 import { Page, PageHead, Btn } from "@/components/site/parts";
 import { CONTACT_EMAIL, CONTACT_PHONE, PILOT } from "@/lib/site";
@@ -85,6 +86,7 @@ export default function Funders() {
           </tbody>
         </table>
       </div>
+      <Showcase contained title="What you will see." lead="Cohort reports with the numbers behind them. Screens show examples, not results." items={[{ screen: "report", caption: "Funder summary (example)." }, { screen: "seats", caption: "Seats and completion (example)." }]} />
       <H>Results to date</H>
       <p className="mt-3 text-[#515154] max-w-xl">Reach has not started. The first cohort report will be published here after the pilot begins in {PILOT}.</p>
       <H>Funding</H>

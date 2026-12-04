@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Page, PageHead, Btn, Chip } from "@/components/site/parts";
@@ -36,6 +37,7 @@ export default function Work() {
         {rest.map((w, i) => <WorkCard key={w.slug} w={w} i={i} />)}
       </div>
 
+      <Showcase contained title="Work, in motion." lead="Courses people finish, and reports funders can read." items={[{ screen: "learner", caption: "A learner’s view." }, { screen: "report", caption: "A funder’s report." }]} />
       <Reveal className="mt-20 rounded-[36px] bg-[#f5f5f7] px-8 py-12 md:py-16 text-center">
         <h2 className="text-3xl md:text-5xl font-bold tracking-[-0.035em]">Need something like this?</h2>
         <div className="mt-7 flex gap-3 justify-center flex-wrap"><Btn to="/contact?topic=services">Request a proposal</Btn><Btn to="/services" ghost>Our services</Btn></div>

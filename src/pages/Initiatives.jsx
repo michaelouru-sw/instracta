@@ -1,3 +1,4 @@
+import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { Page, PageHead, Btn, Chip, Tile } from "@/components/site/parts";
 import { FlaskConical, GraduationCap, HeartHandshake } from "lucide-react";
@@ -46,6 +47,7 @@ export default function Initiatives() {
         ))}
       </div>
 
+      <Showcase contained title="Every seat, accounted for." lead="Sponsors see seats funded and what each cohort achieves." items={[{ screen: "seats", caption: "Sponsor view (example)." }, { screen: "evidence", caption: "Skills gain, before and after." }]} />
       <div className="mt-10 rounded-[28px] bg-[#F5F5F7] p-7 grid md:grid-cols-2 gap-6">
         <div><span className="text-[15px] font-semibold text-[#7a4d1f]">For funders</span><h3 className="mt-2 text-lg font-semibold text-[#1A2B4A]">What you receive</h3></div>
         <div className="text-sm text-[#515154] space-y-2">
