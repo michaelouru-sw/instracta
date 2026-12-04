@@ -27,20 +27,20 @@ export default function Portal() {
   const activeNav = (r) => r === best;
 
   return (
-    <div style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }} className="min-h-screen bg-[#f5f5f7] lg:flex">
-      <aside className="lg:w-[260px] lg:h-screen lg:sticky lg:top-0 shrink-0 bg-white lg:border-r border-black/[.06] flex lg:flex-col">
+    <div style={{ paddingTop: "env(safe-area-inset-top)" }} className="min-h-screen bg-[#f5f5f7] lg:flex">
+      <aside style={{ paddingBottom: "env(safe-area-inset-bottom)" }} className="fixed bottom-0 inset-x-0 z-40 border-t border-black/[.08] lg:border-t-0 lg:static lg:pb-0 lg:w-[260px] lg:h-screen lg:sticky lg:top-0 shrink-0 bg-white/95 backdrop-blur lg:bg-white lg:border-r flex lg:flex-col">
         <div className="hidden lg:flex items-center gap-2.5 px-6 h-[72px]">
           <Link to="/" className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
         </div>
         <div className="hidden lg:block px-6 pb-4"><Badge tone={role}>{cfg.label}</Badge></div>
-        <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto px-3 py-2 lg:py-0 lg:flex-1">
+        <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto px-2 lg:px-3 py-1 lg:py-0 lg:flex-1 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {nav.map((r, i) => (
             <Fragment key={r.path}>
             {r.group && nav[i - 1]?.group !== r.group && <p className="hidden lg:block px-3.5 pt-5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#a1a1a6]">{r.group}</p>}
             <NavLink to={`/portal/${r.path}`.replace(/\/$/, "")} end
-              className={cx("flex items-center gap-3 whitespace-nowrap rounded-xl px-3.5 h-11 text-[14px] font-medium transition-colors",
-                activeNav(r) ? "bg-[#1A2B4A] text-white" : "text-[#424245] hover:bg-black/[.05]")}>
-              <r.icon className="w-[18px] h-[18px]" />{r.label}
+              className={cx("flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 whitespace-nowrap rounded-xl px-3 lg:px-3.5 min-w-[76px] lg:min-w-0 h-14 lg:h-11 text-[11px] lg:text-[14px] font-medium transition-colors shrink-0",
+                activeNav(r) ? "text-[#1A2B4A] font-semibold lg:bg-[#1A2B4A] lg:text-white" : "text-[#6e6e73] lg:text-[#424245] lg:hover:bg-black/[.05]")}>
+              <r.icon className="w-[22px] h-[22px] lg:w-[18px] lg:h-[18px]" />{r.label}
             </NavLink>
             </Fragment>
           ))}
@@ -54,7 +54,7 @@ export default function Portal() {
           </div>
         </div>
       </aside>
-      <main className="flex-1 min-w-0 px-5 sm:px-10 py-8 lg:py-12 max-w-[1200px]">
+      <main className="flex-1 min-w-0 px-5 sm:px-10 pt-8 pb-28 lg:py-12 max-w-[1200px]">
         <Suspense fallback={<Spinner />}>
           <Routes>
             {cfg.routes.map((r) => <Route key={r.path} path={r.path} element={<r.component {...(r.props || {})} />} />)}

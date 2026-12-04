@@ -421,12 +421,12 @@ export default function Inbox() {
         </section>
       </div>
 
-      {!!froms.length && !compose && <button onClick={fresh} aria-label="Compose" style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }} className="lg:hidden fixed right-5 z-40 w-14 h-14 rounded-full bg-[#1A2B4A] text-white shadow-xl flex items-center justify-center active:scale-95"><PenSquare className="w-6 h-6" /></button>}
+      {!!froms.length && !compose && <button onClick={fresh} aria-label="Compose" style={{ bottom: "calc(5.5rem + env(safe-area-inset-bottom))" }} className="lg:hidden fixed right-5 z-40 w-14 h-14 rounded-full bg-[#1A2B4A] text-white shadow-xl flex items-center justify-center active:scale-95"><PenSquare className="w-6 h-6" /></button>}
       {compose && <Compose key={compose.key} init={compose} froms={froms} signature={settings?.mail_signature || ""} onClose={(gone) => { setCompose(null); refresh(); }} onSend={onSend} />}
       {manage && <Mailboxes onClose={() => setManage(false)} />}
       {sigOpen && <SignatureModal settings={settings} onClose={() => setSigOpen(false)} />}
       {toast && (
-        <div className={cx("fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] flex items-center gap-4 rounded-full px-5 h-12 text-[14px] shadow-2xl", toast.err ? "bg-[#b42318] text-white" : "bg-[#1d1d1f] text-white")}>
+        <div className={cx("fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-6 z-[60] flex items-center gap-4 rounded-full px-5 h-12 text-[14px] shadow-2xl", toast.err ? "bg-[#b42318] text-white" : "bg-[#1d1d1f] text-white")}>
           {toast.text}
           {toast.undo && <button className="font-semibold underline" onClick={() => pending.current?.()}>Undo</button>}
           {!toast.hold && <button onClick={() => setToast(null)}><X className="w-4 h-4" /></button>}
