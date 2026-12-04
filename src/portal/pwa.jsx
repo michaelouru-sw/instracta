@@ -27,7 +27,7 @@ export const useOnline = () => {
   return on;
 };
 
-const BUILD = "2026-12-04.4";
+const BUILD = "2026-12-04.5";
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
@@ -194,8 +194,9 @@ export function PwaBar({ boxes }) {
     try {
       at("permission");
       const needAsk = Notification.permission === "default";
-      const perm = needAsk ? await T(Notification.requestPermission(), 60000) : Notification.permission;
-      if (perm !== "granted") return setMsg("Notifications are blocked. Allow them for Instracta in your phone or browser settings, then try again.");
+      // Some Android browsers never settle this promise: wait briefly, then let subscribe() ask instead.
+      const perm = needAsk ? await Promise.race([Notification.requestPermission(), new Promise((r) => setTimeout(() => r("pending"), 6000))]) : Notification.permission;
+      if (perm === "denied") return setMsg("Notifications are blocked. Allow them for Instracta in your phone or browser settings, then try again.");
       at("service worker");
       let reg = await T(navigator.serviceWorker.getRegistration("/"));
       if (!reg) reg = await T(navigator.serviceWorker.register("/sw.js"));
@@ -207,7 +208,7 @@ export function PwaBar({ boxes }) {
       const { key } = await T(adminApi("push", { action: "key" }));
       if (!key) return setMsg("Notifications are not switched on on the server yet.");
       at("registering this device with Apple/Google");
-      const sub = await T(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), 20000);
+      const sub = await T(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), 60000).catch((e) => { throw new Error(/permission|denied|not allowed/i.test(e.message) ? "Notifications are blocked. Open Android Settings > Apps > Instracta (or Chrome) > Notifications and switch them on." : e.message); });
       at("saving");
       await T(adminApi("push", { action: "subscribe", sub: sub.toJSON() }));
       setOn(true); setMsg("");
