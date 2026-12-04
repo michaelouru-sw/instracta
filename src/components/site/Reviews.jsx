@@ -15,8 +15,8 @@ export default function Reviews() {
   return (
     <section className="max-w-5xl mx-auto px-6 py-20 md:py-28">
       <Reveal className="text-center">
-        <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.035em]">Learners say.</h2>
-        {course && <p className="mt-3 text-lg text-[#515154]">{course}</p>}
+        <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.035em]">Learners rate what we build.</h2>
+        {course && <p className="mt-3 text-lg text-[#515154]">Course: {course}, designed and built by Instracta.</p>}
       </Reveal>
       <Reveal className="mt-12 grid md:grid-cols-[260px_1fr] gap-10 items-center rounded-[32px] bg-white soft-shadow ring-1 ring-black/[.05] p-8 md:p-10">
         <div className="text-center">
