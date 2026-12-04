@@ -27,6 +27,7 @@ export const useOnline = () => {
   return on;
 };
 
+const BUILD = "2026-12-04.3";
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
@@ -175,8 +176,19 @@ export function PwaBar({ boxes }) {
     return () => window.removeEventListener("beforeinstallprompt", h);
   }, [canPush]);
 
+  const [diag, setDiag] = useState("");
+  const probe = useCallback(async () => {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("/").catch(() => null) : null;
+    const sub = reg ? await reg.pushManager?.getSubscription().catch(() => null) : null;
+    setDiag(`build ${BUILD} · permission ${typeof Notification === "undefined" ? "n/a" : Notification.permission} · worker ${reg ? (reg.active ? "active" : "starting") : "none"} · device ${sub ? "subscribed" : "not subscribed"} · ${standalone() ? "installed" : "browser"}`);
+  }, []);
+  useEffect(() => { probe(); }, [probe]);
+  const resetApp = async () => {
+    try { (await navigator.serviceWorker.getRegistrations()).forEach((r) => r.unregister()); (await caches.keys()).forEach((k) => caches.delete(k)); } catch {}
+    location.reload();
+  };
   const toggle = async () => {
-    setMsg("");
+    setMsg("Working…");
     let step = "permission";
     try {
       // Ask first, straight from the tap: iPhone only shows the prompt when nothing else has run before it.
@@ -196,9 +208,10 @@ export function PwaBar({ boxes }) {
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
       step = "saving";
       await adminApi("push", { action: "subscribe", sub: sub.toJSON() });
-      setOn(true);
+      setOn(true); setMsg("");
       adminApi("push", { action: "test" }).catch(() => {});
     } catch (e) { setMsg(`Could not turn on notifications (${step}): ${e.message || e}`); }
+    finally { probe(); }
   };
 
   const iosNeedsInstall = isIos() && !standalone();
@@ -210,6 +223,7 @@ export function PwaBar({ boxes }) {
       {canPush && !iosNeedsInstall && on && <button onClick={() => setOpen(true)} className={chip} title="Notification settings"><SlidersHorizontal className="w-4 h-4" />Settings</button>}
       {iosNeedsInstall && <span className="text-[13px] text-[#6e6e73]">On iPhone: tap Share, then Add to Home Screen, to install and get notifications.</span>}
       {msg && <span className="text-[13px] text-[#b42318]">{msg}</span>}
+      {diag && <p className="basis-full text-[11px] text-[#86868b]">{diag} · <button type="button" onClick={resetApp} className="underline">Reload app</button></p>}
       {open && <NotifySettings boxes={boxes} on={on} setOn={setOn} toggle={async () => { await toggle(); }} onClose={() => setOpen(false)} />}
     </div>
   );
