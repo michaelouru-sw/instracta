@@ -83,8 +83,12 @@
 .paper-print li { font-size: 10pt; }
 
 /* Apple-style marketing system, Instracta colours */
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity .45s cubic-bezier(.2,.7,.2,1), transform .45s cubic-bezier(.2,.7,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
+/* Apple's easing: quick start, very long settle */
+:root { --ease-apple: cubic-bezier(.28,.11,.32,1); }
+.reveal { opacity: 0; transform: translate3d(0,44px,0) scale(.985); transition: opacity 1.05s var(--ease-apple), transform 1.15s var(--ease-apple); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+.reveal-fade { transform: none; }
+.reveal-scale { transform: scale(.93); }
+.reveal.in { opacity: 1; transform: none; will-change: auto; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 .glow-teal { background: radial-gradient(closest-side, rgba(90,179,198,.30), transparent); }
 .glow-tan { background: radial-gradient(closest-side, rgba(212,165,116,.30), transparent); }
@@ -129,3 +133,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { .mail-shell { margin: 0; height: auto; display: block; background: transparent; } }
 /* 16px form text on touch screens stops iOS from zooming the page when a field is focused */
 @media (max-width: 1023px) { .portal-app input:not([type=checkbox]):not([type=radio]):not([type=color]), .portal-app textarea, .portal-app select { font-size: 16px; } }
+
+/* Apple-style details: tiles lift softly, buttons press, links slide their arrow, nav hairline appears on scroll */
+.reveal.tile-lift.in { transition: opacity 1.05s var(--ease-apple), transform .7s var(--ease-apple), box-shadow .7s var(--ease-apple); }
+.reveal.tile-lift.in:hover { transition-delay: 0ms; }
+.tile-lift:hover { transform: scale(1.012); box-shadow: 0 30px 70px -28px rgba(0,0,0,.28); }
+.nav-bar { transition: background-color .5s var(--ease-apple), border-color .5s var(--ease-apple), box-shadow .5s var(--ease-apple); }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in .7s var(--ease-apple) both; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } .tile-lift:hover { transform: none; } html { scroll-behavior: auto !important; } }

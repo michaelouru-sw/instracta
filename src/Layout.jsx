@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import FooterSignup from "@/components/site/FooterSignup";
+import { useScrolled } from "@/components/site/motion";
 
 const navLinks = [
   { label: "Initiatives", href: "/initiatives" },
@@ -21,6 +22,7 @@ export default function Layout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const scrolled = useScrolled();
   const active = (href) => location.pathname === href || location.pathname.startsWith(href + "/");
 
   const go = (href) => { setMobileOpen(false); navigate(href); window.scrollTo(0, 0); };
@@ -31,7 +33,7 @@ export default function Layout({ children }) {
         html { scroll-behavior: smooth; }
       `}</style>
 
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#fbfbfd]/75 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[.1] shadow-[0_1px_0_rgba(255,255,255,.6)]">
+      <nav className={`nav-bar fixed top-0 left-0 right-0 z-50 backdrop-blur-xl backdrop-saturate-[1.8] border-b ${scrolled || mobileOpen ? "bg-[#fbfbfd]/80 border-black/[.1]" : "bg-[#fbfbfd]/0 border-transparent"}`}>
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-14">
           <Link to="/" className="flex items-center gap-2.5" onClick={() => window.scrollTo(0, 0)}>
             <img src="/instracta-logo.png" alt="" className="h-7 w-auto" />
@@ -86,7 +88,7 @@ export default function Layout({ children }) {
         </AnimatePresence>
       </nav>
 
-      <main>{children}</main>
+      <main key={location.pathname} className="page-in">{children}</main>
 
       <footer className="bg-[#f5f5f7] text-[#515154] text-[13px] border-t border-black/[.06]">
         <div className="max-w-6xl mx-auto px-6 py-12">

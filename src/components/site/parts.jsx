@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Reveal from "@/components/site/Reveal";
+import { ScrollFade } from "@/components/site/motion";
 import { Art } from "@/components/site/Artefacts";
 
 export const NAVY = "#1A2B4A";
@@ -16,14 +17,14 @@ const LEARN = ["cap", "screen", "community", "book", "steps", "rings"];
 export function PageHead({ tag, title, lead, left, art }) {
   const inline = LEARN.includes(art);
   return (
-    <div className="relative">
+    <ScrollFade className="relative" distance={50}>
       {inline && <Art kind={art} className="mx-auto mb-1 w-[210px] md:w-[270px] relative z-10 [&_svg]:w-full [&_svg]:h-auto" depth={10} />}
       <Reveal className={`relative z-10 ${left ? "max-w-3xl" : "max-w-4xl mx-auto text-center"}`}>
       {tag && <span className="text-[15px] font-semibold text-[#7a4d1f]">{tag}</span>}
       <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-[#1d1d1f] leading-[1.04]">{title}</h1>
       {lead && <p className={`mt-6 text-xl md:text-2xl text-[#515154] leading-snug tracking-tight ${left ? "" : "max-w-2xl mx-auto"}`}>{lead}</p>}
     </Reveal>
-    </div>
+    </ScrollFade>
   );
 }
 
@@ -85,5 +86,5 @@ export function Tile({ className = "", tone = "light", children }) {
     tan: "bg-gradient-to-br from-[#FBF1E5] to-[#F1D9BD] text-[#1d1d1f] ring-1 ring-inset ring-white/60",
     black: "bg-[#1c1c1e] text-[#f5f5f7]",
   };
-  return <Reveal className={`rounded-[32px] p-8 md:p-10 overflow-hidden relative ${tones[tone]} ${className}`}>{children}</Reveal>;
+  return <Reveal className={`tile-lift rounded-[32px] p-8 md:p-10 overflow-hidden relative ${tones[tone]} ${className}`}>{children}</Reveal>;
 }

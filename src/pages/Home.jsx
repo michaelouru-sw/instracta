@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
+import { ScrollScale, ScrollFade, ScrubText, CountUp, Parallax } from "@/components/site/motion";
 import { Art, Vignette } from "@/components/site/Artefacts";
 import { CLIENTS } from "@/lib/site";
 
@@ -20,6 +21,7 @@ export default function Home() {
         <div className="glow-teal absolute left-1/2 -translate-x-1/2 -top-56 w-[900px] h-[620px] pointer-events-none" />
         <div className="glow-tan absolute left-[62%] -top-32 w-[700px] h-[520px] pointer-events-none" />
         <div className="relative max-w-6xl mx-auto px-6">
+          <ScrollFade>
           <Reveal>
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
             <p className="mt-6 text-xl md:text-3xl text-[#515154] leading-snug tracking-tight max-w-3xl mx-auto">We build learning programmes and tools that track what changes.</p>
@@ -28,20 +30,26 @@ export default function Home() {
               <Btn to="/about" ghost>What we stand for</Btn>
             </div>
           </Reveal>
-          <Reveal className="mt-14">
+          </ScrollFade>
+          <ScrollScale from={0.9} className="mt-14">
             <figure className="relative m-0 mx-auto max-w-5xl">
               <img src="/img/hero-team.jpg" alt="Three people looking together at a laptop and smiling" width="1600" height="1067" className="w-full aspect-[16/9] object-cover rounded-[36px] shadow-[0_40px_100px_-30px_rgba(0,0,0,.35)]" />
               <div className="mt-3 md:mt-4 grid grid-cols-3 gap-2 md:gap-4">
                 {[["600,000+", "learners trained"], ["10", "happy clients"], ["5", "solutions deployed"]].map(([n, l]) => (
                   <div key={l} className="bg-[#f5f5f7] rounded-2xl px-3 py-3 md:px-6 md:py-5 text-left">
-                    <div className="text-xl md:text-4xl font-bold tracking-tight text-[#1A2B4A] leading-none">{n}</div>
+                    <div className="text-xl md:text-4xl font-bold tracking-tight text-[#1A2B4A] leading-none"><CountUp value={n} /></div>
                     <div className="mt-1 text-[11px] md:text-base text-[#515154] leading-tight">{l}</div>
                   </div>
                 ))}
               </div>
             </figure>
-          </Reveal>
+          </ScrollScale>
         </div>
+      </section>
+
+      {/* One statement, read as you scroll */}
+      <section className="max-w-4xl mx-auto px-6 py-24 md:py-40">
+        <ScrubText as="h2" className="text-3xl md:text-6xl font-bold tracking-[-0.035em] leading-[1.1] text-[#1d1d1f]" text="We open learning to young Kenyans, measure what changes, and leave the skills with local teams." />
       </section>
 
       {/* Three doors */}
@@ -77,10 +85,10 @@ export default function Home() {
               <Link to="/author#try" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">Try the sample course</Link>
             </div>
           </Reveal>
-          <Reveal className="art-host relative mt-14">
-            <Art kind="ring" dark className="hidden md:block absolute -right-24 -top-10 w-[440px] opacity-95 [&_svg]:w-full [&_svg]:h-auto" />
+          <ScrollScale from={0.82} lift={70} className="art-host relative mt-14">
+            <Parallax speed={0.22} className="hidden md:block absolute -right-24 -top-10 w-[440px] opacity-95 pointer-events-none"><Art kind="ring" dark className="[&_svg]:w-full [&_svg]:h-auto" /></Parallax>
             <img src="/img/author/editor.jpg" alt="Instracta Author editor with a course open" width="1600" height="960" className="w-full max-w-5xl mx-auto rounded-[28px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] ring-1 ring-white/10" />
-          </Reveal>
+          </ScrollScale>
         </div>
       </section>
 
