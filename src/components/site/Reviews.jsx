@@ -37,8 +37,8 @@ export default function Reviews() {
       <div className="mt-6 grid md:grid-cols-2 gap-4">
         {items.map((r, i) => (
           <Reveal key={i} className="rounded-[28px] bg-[#F5F5F7] p-7">
-            <Stars n={r.stars} />
-            <h3 className="mt-3 text-xl font-semibold tracking-tight">{r.title}</h3>
+            {r.stars ? <Stars n={r.stars} /> : null}
+            <h3 className="text-xl font-semibold tracking-tight">{r.title}</h3>
             <p className="mt-2 text-[17px] leading-snug text-[#515154]">{r.text}</p>
             <p className="mt-4 text-sm font-semibold text-[#1A2B4A]">{r.name}</p>
           </Reveal>
