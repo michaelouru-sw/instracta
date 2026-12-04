@@ -47,19 +47,27 @@ function Body({ m }) {
   const ref = useRef(null);
   const has = /<img\s/i.test(m.body_html || "");
   const fs = typeof window !== "undefined" && window.innerWidth < 1024 ? 16 : 15;
-  const doc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${img ? "https: http:" : ""}; style-src 'unsafe-inline'"><base target="_blank"><style>*{box-sizing:border-box}body{font:${fs}px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;margin:0;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}img{max-width:100%!important;height:auto}table{max-width:100%}a{color:#1A2B4A}blockquote{border-left:2px solid #ccc;margin:8px 0;padding-left:12px;color:#6e6e73}pre{white-space:pre-wrap}</style>${m.body_html || `<pre style="font:inherit">${esc(m.body_text || "(no content)")}</pre>`}`;
+  const doc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${img ? "https: http:" : ""}; style-src 'unsafe-inline'"><base target="_blank"><style>*{box-sizing:border-box}html{overflow-x:hidden}body{font:${fs}px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#1d1d1f;margin:0;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}img{max-width:100%!important;height:auto}table{max-width:100%}a{color:#1A2B4A}blockquote{border-left:2px solid #ccc;margin:8px 0;padding-left:12px;color:#6e6e73}pre{white-space:pre-wrap}</style>${m.body_html || `<pre style="font:inherit">${esc(m.body_text || "(no content)")}</pre>`}`;
   // wide newsletters are scaled down to fit the screen, then the frame grows to the content's height
   const fit = () => {
     try {
-      const f = ref.current, d = f.contentDocument, w = f.clientWidth, sw = d.documentElement.scrollWidth;
+      const f = ref.current, d = f.contentDocument, w = f.clientWidth;
+      d.body.style.zoom = "1";
+      const sw = Math.max(d.documentElement.scrollWidth, d.body.scrollWidth);
       if (sw > w + 2) d.body.style.zoom = String(w / sw);
       f.style.height = d.documentElement.scrollHeight + 8 + "px";
     } catch {}
   };
+  // images arrive after the first fit and can widen the layout, so fit again as each one loads, and on rotate or resize
+  const onLoad = () => {
+    fit();
+    try { ref.current.contentDocument.querySelectorAll("img").forEach((i) => { if (!i.complete) i.addEventListener("load", fit); }); } catch {}
+  };
+  useEffect(() => { const r = () => fit(); window.addEventListener("resize", r); return () => window.removeEventListener("resize", r); }, []);
   return (
-    <div>
+    <div className="min-w-0 max-w-full overflow-x-hidden">
       {has && !img && <button onClick={() => setImg(true)} className="mb-2 text-[13px] px-3 h-8 rounded-full bg-black/[.05] hover:bg-black/[.09]">Images are hidden. Show images</button>}
-      <iframe ref={ref} title="message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} onLoad={fit} className="w-full min-h-[80px] bg-white block" />
+      <iframe ref={ref} title="message" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcDoc={doc} onLoad={onLoad} className="w-full max-w-full min-h-[80px] bg-white block" />
     </div>
   );
 }
