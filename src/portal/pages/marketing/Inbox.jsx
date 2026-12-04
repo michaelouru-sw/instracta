@@ -424,7 +424,7 @@ export default function Inbox() {
       <div className="px-3 pt-2 lg:p-0"><PwaBanners outbox={outbox} /></div>
       <div className="mb-4 hidden lg:block"><PwaBar boxes={boxes.filter((x) => x.active)} /></div>
 
-      <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[190px_minmax(300px,380px)_1fr] gap-4 items-start">
+      <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[190px_minmax(300px,380px)_minmax(0,1fr)] gap-4 items-start">
         <nav className="hidden lg:flex lg:flex-col gap-1">
           {Object.entries(FOLDERS).map(([k, F]) => (
             <button key={k} onClick={() => { setFolder(k); setSel(null); setChecked(new Set()); }} className={cx("h-10 px-3.5 rounded-xl flex items-center gap-3 text-[14px] font-medium whitespace-nowrap", folder === k ? "bg-[#1A2B4A] text-white" : "text-[#3a3a3c] hover:bg-black/[.05]")}>
@@ -461,7 +461,7 @@ export default function Inbox() {
         </section>
 
         {/* message: a full screen on a phone, the right-hand pane on desktop */}
-        <section className={cx("bg-white lg:rounded-3xl lg:ring-1 lg:ring-black/[.06] lg:min-h-[420px]", sel ? "fixed inset-0 z-[45] flex flex-col lg:static lg:block" : "hidden lg:block")}>
+        <section className={cx("bg-white min-w-0 lg:rounded-3xl lg:ring-1 lg:ring-black/[.06] lg:min-h-[420px] lg:overflow-hidden", sel ? "fixed inset-0 z-[45] flex flex-col lg:static lg:block" : "hidden lg:block")}>
           {!sel || !last ? (
             <div className="py-28 text-center text-[#6e6e73]"><Mail className="w-9 h-9 mx-auto mb-3 opacity-40" /><p className="text-[15px]">Select a conversation</p><p className="text-xs mt-3 opacity-70">c compose · r reply · a reply all · f forward · e archive · # delete · j/k next/previous</p></div>
           ) : (
@@ -471,7 +471,7 @@ export default function Inbox() {
                 {canWrite && <Ic icon={Star} label="Star (s)" active={last.starred} on={() => patch([last.id], { starred: !last.starred })} />}
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain lg:overflow-visible px-4 lg:px-6 pt-4 lg:pt-5 pb-6 lg:pb-8">
-                <h2 className="text-[20px] lg:text-[22px] leading-snug font-semibold tracking-tight mb-2 lg:mb-5">{last.subject || "(no subject)"}</h2>
+                <h2 className="text-[20px] lg:text-[22px] leading-snug font-semibold tracking-tight mb-2 lg:mb-5 break-words">{last.subject || "(no subject)"}</h2>
                 {msgs.map((m, i) => {
                   const isLast = i === msgs.length - 1, isOpen = isLast || open.has(m.id);
                   return (
