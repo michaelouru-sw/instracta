@@ -27,7 +27,7 @@ export const useOnline = () => {
   return on;
 };
 
-const BUILD = "2026-12-04.3";
+const BUILD = "2026-12-04.4";
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
@@ -188,26 +188,28 @@ export function PwaBar({ boxes }) {
     location.reload();
   };
   const toggle = async () => {
-    setMsg("Working…");
     let step = "permission";
+    const T = (p, ms = 12000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("no response after " + ms / 1000 + "s")), ms))]);
+    const at = (x) => { step = x; setMsg("Working… " + x); };
     try {
-      // Ask first, straight from the tap: iPhone only shows the prompt when nothing else has run before it.
+      at("permission");
       const needAsk = Notification.permission === "default";
-      const perm = needAsk ? await Notification.requestPermission() : Notification.permission;
+      const perm = needAsk ? await T(Notification.requestPermission(), 60000) : Notification.permission;
       if (perm !== "granted") return setMsg("Notifications are blocked. Allow them for Instracta in your phone or browser settings, then try again.");
-      step = "service worker";
-      let reg = await navigator.serviceWorker.getRegistration("/");
-      if (!reg) reg = await navigator.serviceWorker.register("/sw.js");
-      reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("The app is still starting. Close and reopen it, then try again.")), 8000))]);
-      const cur = await reg.pushManager.getSubscription();
-      if (cur) { step = "turning off"; await adminApi("push", { action: "unsubscribe", endpoint: cur.endpoint }); await cur.unsubscribe(); setOn(false); return; }
-      step = "server key";
-      const { key } = await adminApi("push", { action: "key" });
+      at("service worker");
+      let reg = await T(navigator.serviceWorker.getRegistration("/"));
+      if (!reg) reg = await T(navigator.serviceWorker.register("/sw.js"));
+      reg = await T(navigator.serviceWorker.ready, 8000).catch(() => { throw new Error("the app worker is not running. Tap Reload app and try again."); });
+      at("checking this device");
+      const cur = await T(reg.pushManager.getSubscription());
+      if (cur) { at("turning off"); await T(adminApi("push", { action: "unsubscribe", endpoint: cur.endpoint })); await cur.unsubscribe(); setOn(false); setMsg(""); return; }
+      at("server key");
+      const { key } = await T(adminApi("push", { action: "key" }));
       if (!key) return setMsg("Notifications are not switched on on the server yet.");
-      step = "device registration";
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
-      step = "saving";
-      await adminApi("push", { action: "subscribe", sub: sub.toJSON() });
+      at("registering this device with Apple/Google");
+      const sub = await T(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), 20000);
+      at("saving");
+      await T(adminApi("push", { action: "subscribe", sub: sub.toJSON() }));
       setOn(true); setMsg("");
       adminApi("push", { action: "test" }).catch(() => {});
     } catch (e) { setMsg(`Could not turn on notifications (${step}): ${e.message || e}`); }
