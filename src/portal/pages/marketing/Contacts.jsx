@@ -47,7 +47,7 @@ export default function Contacts() {
           toolbar={<div className="flex flex-wrap gap-2 items-center">
             <Select value={tag} onChange={(v) => { setTag(v); l.setPage(0); }} options={tags} placeholder="Any tag" className="!w-40 !h-9" />
             <Select value={list} onChange={(v) => { setList(v); l.setPage(0); }} options={lists} placeholder="Any list" className="!w-40 !h-9" />
-            <div className="flex gap-1 p-1 rounded-full bg-black/[.05]">{STATUS.map((s) => <button key={s} onClick={() => { setSt(s); l.setPage(0); }} className={cx("h-8 px-3 rounded-full text-[12px] font-medium capitalize", st === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div></div>}
+            <div className="flex gap-1 p-1 rounded-full bg-black/[.05] max-w-full overflow-x-auto">{STATUS.map((s) => <button key={s} onClick={() => { setSt(s); l.setPage(0); }} className={cx("h-8 px-3 rounded-full text-[12px] font-medium capitalize", st === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div></div>}
           columns={[
             { key: "email", label: "Email", render: (r) => <span className="font-medium">{r.email}</span> },
             { key: "name", label: "Name", render: (r) => [r.first_name, r.last_name].filter(Boolean).join(" ") || "—" },
@@ -78,9 +78,9 @@ function NewContact({ onClose, onDone, lists, tags }) {
     <Modal title="Add contact" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email"><input required type="email" value={f.email} onChange={set("email")} className={inputCls} /></Field>
-        <div className="grid grid-cols-2 gap-4"><Field label="First name"><input value={f.first_name} onChange={set("first_name")} className={inputCls} /></Field><Field label="Last name"><input value={f.last_name} onChange={set("last_name")} className={inputCls} /></Field></div>
-        <div className="grid grid-cols-2 gap-4"><Field label="Company"><input value={f.company} onChange={set("company")} className={inputCls} /></Field><Field label="Country"><input value={f.country} onChange={set("country")} className={inputCls} /></Field></div>
-        <div className="grid grid-cols-2 gap-4"><Field label="Add to list"><Select value={f.list} onChange={(v) => setF({ ...f, list: v })} options={lists} placeholder="None" /></Field><Field label="Tag"><Select value={f.tag} onChange={(v) => setF({ ...f, tag: v })} options={tags} placeholder="None" /></Field></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="First name"><input value={f.first_name} onChange={set("first_name")} className={inputCls} /></Field><Field label="Last name"><input value={f.last_name} onChange={set("last_name")} className={inputCls} /></Field></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="Company"><input value={f.company} onChange={set("company")} className={inputCls} /></Field><Field label="Country"><input value={f.country} onChange={set("country")} className={inputCls} /></Field></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="Add to list"><Select value={f.list} onChange={(v) => setF({ ...f, list: v })} options={lists} placeholder="None" /></Field><Field label="Tag"><Select value={f.tag} onChange={(v) => setF({ ...f, tag: v })} options={tags} placeholder="None" /></Field></div>
         <label className="flex items-start gap-3 text-sm text-[#424245]"><input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} className="mt-1" />This person has agreed to receive emails from Instracta.</label>
         <ErrorLine error={a.err} /><Btn type="submit" busy={a.busy}>Add contact</Btn>
       </form>
@@ -104,7 +104,7 @@ function ImportModal({ onClose, onDone, lists, tags }) {
         <div className="space-y-4">
           <Field label="CSV file" hint="First row = headers. Needs an email column; first_name, last_name, phone, company, country are optional."><input type="file" accept=".csv,text/csv" onChange={onFile} className="text-sm" /></Field>
           {rows.length > 0 && <p className="text-sm text-[#424245]">{num(rows.length)} rows read, {num(valid)} with a valid-looking email. Preview: {rows.slice(0, 3).map((r) => r.email).join(", ")}…</p>}
-          <div className="grid grid-cols-2 gap-4"><Field label="Add to list"><Select value={f.list} onChange={(v) => setF({ ...f, list: v })} options={lists} placeholder="None" /></Field><Field label="Tag"><Select value={f.tag} onChange={(v) => setF({ ...f, tag: v })} options={tags} placeholder="None" /></Field></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="Add to list"><Select value={f.list} onChange={(v) => setF({ ...f, list: v })} options={lists} placeholder="None" /></Field><Field label="Tag"><Select value={f.tag} onChange={(v) => setF({ ...f, tag: v })} options={tags} placeholder="None" /></Field></div>
           <Field label="Where did this list come from?" hint="Kept as your consent record, e.g. 'Webinar sign-ups, March 2026'."><input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} className={inputCls} /></Field>
           <label className="flex items-start gap-3 text-sm text-[#424245]"><input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} className="mt-1" />Everyone in this file has agreed to receive emails from Instracta. I will not import purchased or scraped lists.</label>
           <ErrorLine error={a.err} /><Btn onClick={submit} busy={a.busy} disabled={!valid || !f.consent}>Import {valid ? num(valid) : ""} contacts</Btn>

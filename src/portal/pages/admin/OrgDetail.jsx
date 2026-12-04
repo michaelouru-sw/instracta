@@ -128,7 +128,7 @@ function ReportModal({ org, onClose, onDone }) {
   return (
     <Modal title="New report" onClose={onClose}><form onSubmit={submit} className="space-y-4">
       <Field label="Title"><input required value={f.title} onChange={set("title")} className={inputCls} /></Field>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field label="Type"><select value={f.kind} onChange={set("kind")} className={inputCls}>{["quarterly", "annual", "impact", "financial", "other"].map((k) => <option key={k}>{k}</option>)}</select></Field>
         <Field label="Period"><input placeholder="Q1 2027" value={f.period_label} onChange={set("period_label")} className={inputCls} /></Field>
       </div>

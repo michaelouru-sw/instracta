@@ -27,7 +27,7 @@ export default function Portal() {
   const activeNav = (r) => r === best;
 
   return (
-    <div style={{ paddingTop: "env(safe-area-inset-top)" }} className="min-h-screen bg-[#f5f5f7] lg:flex">
+    <div style={{ paddingTop: "env(safe-area-inset-top)" }} className="portal-app min-h-screen bg-[#f5f5f7] lg:flex">
       <aside style={{ paddingBottom: "env(safe-area-inset-bottom)" }} className="fixed bottom-0 inset-x-0 z-40 border-t border-black/[.08] lg:border-t-0 lg:static lg:pb-0 lg:w-[260px] lg:h-screen lg:sticky lg:top-0 shrink-0 bg-white/95 backdrop-blur lg:bg-white lg:border-r flex lg:flex-col">
         <div className="hidden lg:flex items-center gap-2.5 px-6 h-[72px]">
           <Link to="/" className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
@@ -54,7 +54,7 @@ export default function Portal() {
           </div>
         </div>
       </aside>
-      <main className="flex-1 min-w-0 px-5 sm:px-10 pt-8 pb-28 lg:py-12 max-w-[1200px]">
+      <main className="flex-1 min-w-0 px-3 sm:px-10 pt-4 sm:pt-8 pb-24 sm:pb-28 lg:py-12 max-w-[1200px]">
         <Suspense fallback={<Spinner />}>
           <Routes>
             {cfg.routes.map((r) => <Route key={r.path} path={r.path} element={<r.component {...(r.props || {})} />} />)}

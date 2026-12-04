@@ -38,7 +38,7 @@ export default function Orgs({ type }) {
       <Panel pad={false}>
         <DataTable query={query} columns={cols} page={l.page} setPage={l.setPage} size={l.size} search={l.search} setSearch={l.setSearch}
           onRow={(r) => nav(`/portal/${type}s/${r.id}`)} empty={`No ${type}s found.`}
-          toolbar={<div className="flex gap-1 p-1 rounded-full bg-black/[.05]">{["active", "archived"].map((s) => <button key={s} onClick={() => { setStatus(s); l.setPage(0); }} className={cx("h-8 px-4 rounded-full text-[13px] font-medium capitalize", status === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div>} />
+          toolbar={<div className="flex gap-1 p-1 rounded-full bg-black/[.05] max-w-full overflow-x-auto">{["active", "archived"].map((s) => <button key={s} onClick={() => { setStatus(s); l.setPage(0); }} className={cx("h-8 px-4 rounded-full text-[13px] font-medium capitalize", status === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div>} />
       </Panel>
       {add && <InviteModal role={type} onClose={() => setAdd(false)} onDone={refresh} />}
     </>

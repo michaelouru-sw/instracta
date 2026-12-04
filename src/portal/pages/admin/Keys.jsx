@@ -18,7 +18,7 @@ export default function Keys() {
       <PageTitle title="Activation keys" sub="Real Instracta Author licences. Revoking a key here switches it off in the licence server." action={<Btn onClick={() => setOpen(true)}><Plus className="w-4 h-4" />Generate key</Btn>} />
       <Panel pad={false}>
         <DataTable query={query} page={l.page} setPage={l.setPage} size={l.size} search={l.search} setSearch={l.setSearch} empty="No keys yet."
-          toolbar={<div className="flex gap-1 p-1 rounded-full bg-black/[.05]">{["all", "active", "revoked"].map((s) => <button key={s} onClick={() => { setSt(s); l.setPage(0); }} className={cx("h-8 px-3.5 rounded-full text-[13px] font-medium capitalize", st === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div>}
+          toolbar={<div className="flex gap-1 p-1 rounded-full bg-black/[.05] max-w-full overflow-x-auto">{["all", "active", "revoked"].map((s) => <button key={s} onClick={() => { setSt(s); l.setPage(0); }} className={cx("h-8 px-3.5 rounded-full text-[13px] font-medium capitalize", st === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div>}
           columns={[
             { key: "key", label: "Key", render: (r) => <KeyCell k={r.key} /> },
             { key: "org", label: "Organisation", render: (r) => <div><p className="font-medium">{r.org?.name}</p><p className="text-[13px] text-[#86868b]">{r.issued_to_email}</p></div> },

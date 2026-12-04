@@ -122,7 +122,10 @@ main img[src^="/img/"] { filter: contrast(1.05) saturate(1.06); }
 a, button { -webkit-tap-highlight-color: transparent; }
 
 /* Instracta Mail: on a phone the inbox is an app screen that fills the space between the top edge and the bottom tab bar.
-   (No position:fixed here, so full-screen children such as the open message, sheets and the composer can stack above the tab bar.) */
-.mail-shell { margin: -2rem -1.25rem -7rem; height: calc(100dvh - 4rem - 1px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); display: flex; flex-direction: column; background: #fff; }
-@media (min-width: 640px) { .mail-shell { margin-left: -2.5rem; margin-right: -2.5rem; } }
+   (No position:fixed here, so full-screen children such as the open message, sheets and the composer can stack above the tab bar.)
+   The negative margins cancel the portal's page padding (px-3 pt-4 pb-24; sm: px-10 pt-8 pb-28). */
+.mail-shell { margin: -1rem -0.75rem -6rem; height: calc(100dvh - 4rem - 1px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); display: flex; flex-direction: column; background: #fff; }
+@media (min-width: 640px) { .mail-shell { margin: -2rem -2.5rem -7rem; } }
 @media (min-width: 1024px) { .mail-shell { margin: 0; height: auto; display: block; background: transparent; } }
+/* 16px form text on touch screens stops iOS from zooming the page when a field is focused */
+@media (max-width: 1023px) { .portal-app input:not([type=checkbox]):not([type=radio]):not([type=color]), .portal-app textarea, .portal-app select { font-size: 16px; } }

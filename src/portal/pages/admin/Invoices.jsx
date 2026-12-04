@@ -18,7 +18,7 @@ export default function Invoices() {
       <PageTitle title="Invoices" sub="Create, send and track invoices. Subscribers see theirs the moment you mark them sent." action={<Btn onClick={() => setOpen(true)}><Plus className="w-4 h-4" />New invoice</Btn>} />
       <Panel pad={false}>
         <DataTable query={query} page={l.page} setPage={l.setPage} size={l.size} search={l.search} setSearch={l.setSearch} empty="No invoices found." onRow={(r) => nav(`/portal/invoices/${r.id}`)}
-          toolbar={<div className="flex gap-1 p-1 rounded-full bg-black/[.05]">{FILTERS.map((s) => <button key={s} onClick={() => { setSt(s); l.setPage(0); }} className={cx("h-8 px-3.5 rounded-full text-[13px] font-medium capitalize", st === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div>}
+          toolbar={<div className="flex gap-1 p-1 rounded-full bg-black/[.05] max-w-full overflow-x-auto">{FILTERS.map((s) => <button key={s} onClick={() => { setSt(s); l.setPage(0); }} className={cx("h-8 px-3.5 rounded-full text-[13px] font-medium capitalize", st === s ? "bg-white shadow-sm" : "text-[#6e6e73]")}>{s}</button>)}</div>}
           columns={[
             { key: "number", label: "Invoice", render: (r) => <span className="font-medium">{r.number}</span> },
             { key: "org", label: "Billed to", render: (r) => r.org?.name },

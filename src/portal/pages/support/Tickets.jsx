@@ -27,7 +27,7 @@ function NewTicket({ onClose, onDone }) {
     <Modal title="Raise a ticket" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="What is the problem?"><input required minLength={3} maxLength={200} value={f.subject} onChange={set("subject")} placeholder="Short summary" className={inputCls} /></Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Topic"><select value={f.category} onChange={set("category")} className={inputCls}>{Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
           <Field label="How urgent?"><select value={f.priority} onChange={set("priority")} className={inputCls}><option value="low">Low</option><option value="normal">Normal</option><option value="high">Blocking my work</option></select></Field>
         </div>

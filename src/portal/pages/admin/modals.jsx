@@ -72,11 +72,11 @@ export function IssueKeyModal({ org: fixedOrg, onClose, onDone }) {
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <Field label="Organisation"><OrgPicker value={org} onChange={(o) => { setOrg(o); if (o) setF((x) => ({ ...x, email: o.contact_email || x.email })); }} /></Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Plan"><select value={f.plan_id} onChange={(e) => setF({ ...f, plan_id: e.target.value })} className={inputCls}>{(plans.data?.rows || []).map((p) => <option key={p.id} value={p.id}>{p.name} ({p.seats} devices)</option>)}</select></Field>
             <Field label="Devices" hint="Blank = plan default"><input type="number" min="1" value={f.seats} onChange={(e) => setF({ ...f, seats: e.target.value })} className={inputCls} /></Field>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Valid for (days)"><input type="number" min="1" value={f.days} onChange={(e) => setF({ ...f, days: e.target.value })} className={inputCls} /></Field>
             <Field label="Send to"><input required type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={inputCls} /></Field>
           </div>
@@ -127,7 +127,7 @@ export function NewInvoiceModal({ org: fixedOrg, onClose, onDone }) {
             <span className="flex gap-1.5">{(plans.data?.rows || []).map((p) => <button type="button" key={p.id} onClick={() => setLines([...lines.filter((l) => l.description || l.price), { description: `Instracta Author ${p.name}, 1 year`, qty: 1, price: p.price_cents / 100 }])} className="text-xs px-3 h-7 rounded-full bg-black/[.05] hover:bg-black/[.09]">+ {p.name}</button>)}</span></div>
           <div className="space-y-2">
             {lines.map((l, i) => (
-              <div key={i} className="grid grid-cols-[1fr_64px_96px_32px] gap-2">
+              <div key={i} className="grid grid-cols-[1fr_52px_84px_32px] sm:grid-cols-[1fr_64px_96px_32px] gap-2">
                 <input placeholder="Description" value={l.description} onChange={(e) => upd(i, "description", e.target.value)} className={inputCls} />
                 <input type="number" min="0.01" step="any" value={l.qty} onChange={(e) => upd(i, "qty", e.target.value)} className={cx(inputCls, "px-2.5")} />
                 <input type="number" min="0" step="0.01" placeholder="Price" value={l.price} onChange={(e) => upd(i, "price", e.target.value)} className={inputCls} />

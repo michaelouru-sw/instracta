@@ -104,7 +104,7 @@ function GenCodes({ coupon, onClose, onDone }) {
       ) : (
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); act.run(async () => { const r = await adminApi("mk-admin", { action: "gen_codes", coupon_id: coupon.id, ...f }); setCodes(r.codes); onDone(); }); }}>
           <p className="text-sm text-[#6e6e73]">Single-use codes that all give this discount. Good for giving each person their own code.</p>
-          <div className="grid grid-cols-2 gap-4"><Field label="How many (max 1000)"><input type="number" min="1" max="1000" value={f.count} onChange={(e) => setF({ ...f, count: Number(e.target.value) })} className={inputCls} /></Field><Field label="Prefix (optional)"><input value={f.prefix} onChange={(e) => setF({ ...f, prefix: e.target.value })} className={`${inputCls} font-mono uppercase`} placeholder="WEBINAR" /></Field></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="How many (max 1000)"><input type="number" min="1" max="1000" value={f.count} onChange={(e) => setF({ ...f, count: Number(e.target.value) })} className={inputCls} /></Field><Field label="Prefix (optional)"><input value={f.prefix} onChange={(e) => setF({ ...f, prefix: e.target.value })} className={`${inputCls} font-mono uppercase`} placeholder="WEBINAR" /></Field></div>
           <ErrorLine error={act.err} /><Btn type="submit" busy={act.busy}>Generate</Btn>
         </form>
       )}
