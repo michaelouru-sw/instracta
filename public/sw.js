@@ -2,7 +2,7 @@
 // - keeps the app shell available offline (mail data, sign-in and /api are never cached)
 // - shows push notifications with Archive / Mark read actions, a badge count and quiet-hours support
 // - tells open windows to refresh the moment new mail arrives
-const CACHE = 'instracta-mail-v2';
+const CACHE = 'instracta-mail-v3';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.add('/index.html')).catch(() => {})); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('message', (e) => { if (e.data === 'skip') self.skipWaiting(); });
