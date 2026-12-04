@@ -177,18 +177,28 @@ export function PwaBar({ boxes }) {
 
   const toggle = async () => {
     setMsg("");
+    let step = "permission";
     try {
-      const reg = await navigator.serviceWorker.ready;
+      // Ask first, straight from the tap: iPhone only shows the prompt when nothing else has run before it.
+      const needAsk = Notification.permission === "default";
+      const perm = needAsk ? await Notification.requestPermission() : Notification.permission;
+      if (perm !== "granted") return setMsg("Notifications are blocked. Allow them for Instracta in your phone or browser settings, then try again.");
+      step = "service worker";
+      let reg = await navigator.serviceWorker.getRegistration("/");
+      if (!reg) reg = await navigator.serviceWorker.register("/sw.js");
+      reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("The app is still starting. Close and reopen it, then try again.")), 8000))]);
       const cur = await reg.pushManager.getSubscription();
-      if (cur) { await adminApi("push", { action: "unsubscribe", endpoint: cur.endpoint }); await cur.unsubscribe(); setOn(false); return; }
-      if ((await Notification.requestPermission()) !== "granted") return setMsg("Notifications are blocked in your browser settings.");
+      if (cur) { step = "turning off"; await adminApi("push", { action: "unsubscribe", endpoint: cur.endpoint }); await cur.unsubscribe(); setOn(false); return; }
+      step = "server key";
       const { key } = await adminApi("push", { action: "key" });
-      if (!key) return setMsg("Notifications are not switched on yet.");
+      if (!key) return setMsg("Notifications are not switched on on the server yet.");
+      step = "device registration";
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+      step = "saving";
       await adminApi("push", { action: "subscribe", sub: sub.toJSON() });
       setOn(true);
       adminApi("push", { action: "test" }).catch(() => {});
-    } catch (e) { setMsg(e.message || "Could not turn on notifications."); }
+    } catch (e) { setMsg(`Could not turn on notifications (${step}): ${e.message || e}`); }
   };
 
   const iosNeedsInstall = isIos() && !standalone();
