@@ -109,5 +109,7 @@ export function Tile({ className = "", tone = "light", children }) {
     tan: "bg-gradient-to-br from-[#FBF1E5] to-[#F1D9BD] text-[#1d1d1f] ring-1 ring-inset ring-white/60",
     black: "bg-[#1c1c1e] text-[#f5f5f7]",
   };
-  return <Reveal className={`tile-lift rounded-[32px] p-8 md:p-10 overflow-hidden relative ${tones[tone]} ${className}`}>{children}</Reveal>;
+  const move = (e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); };
+  const dark = tone === "navy" || tone === "black";
+  return <Reveal onMouseMove={move} className={`tile-lift tile-spot ${dark ? "tile-spot-dark grain" : ""} rounded-[32px] p-8 md:p-10 overflow-hidden relative ${tones[tone]} ${className}`}>{children}</Reveal>;
 }

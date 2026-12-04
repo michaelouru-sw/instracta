@@ -1,4 +1,5 @@
 import Showcase from "@/components/site/Showcase";
+import PinnedStory from "@/components/site/PinnedStory";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Btn, Chip, Tile } from "@/components/site/parts";
@@ -209,7 +210,7 @@ export default function Author() {
       </section>
 
       {/* Pricing */}
-      <Showcase title="Author it. Track it." lead="Build in Author, publish anywhere, and see how learners do." items={[{ screen: "author", caption: "Instracta Author, ready to publish." }, { screen: "cohort", caption: "Results, as they happen." }]} />
+      <PinnedStory heading="Author it. Track it." steps={[{ label: "Build", title: "Design it like slides.", text: "Place text, video and quizzes on a canvas with a timeline.", screen: "author" }, { label: "Publish", title: "Send it anywhere.", text: "Export to SCORM, xAPI, cmi5 or HTML5 for your LMS.", screen: "learner" }, { label: "Track", title: "See how learners do.", text: "Follow completion and scores once the course is live.", screen: "cohort" }]} />
 
       <section id="pricing" className="max-w-6xl mx-auto px-6 py-24 md:py-32 scroll-mt-14">
         <SecH kick="Pricing" title="Simple yearly pricing. No per-learner fees." lead="All paid plans include every feature. Plans differ only by how many devices can be activated. Prices in US dollars; tax is added at checkout where it applies." />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
 import FooterSignup from "@/components/site/FooterSignup";
 import { useScrolled } from "@/components/site/motion";
+import Lenis from "lenis";
 
 const navLinks = [
   { label: "Initiatives", href: "/initiatives" },
@@ -23,6 +24,14 @@ export default function Layout({ children }) {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const scrolled = useScrolled();
+  // Smooth, inertial scrolling (off for visitors who prefer reduced motion)
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 3), smoothWheel: true });
+    let raf; const loop = (t) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); lenis.destroy(); };
+  }, []);
   const active = (href) => location.pathname === href || location.pathname.startsWith(href + "/");
 
   const go = (href) => { setMobileOpen(false); navigate(href); window.scrollTo(0, 0); };

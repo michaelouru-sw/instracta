@@ -4,6 +4,7 @@ import { Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
 import { ScrollScale, ScrollFade, ScrubText, CountUp, Parallax } from "@/components/site/motion";
 import Showcase from "@/components/site/Showcase";
+import Reviews from "@/components/site/Reviews";
 import { Art } from "@/components/site/Artefacts";
 import { MiniSteps, MiniChecklist, MiniChips, MiniSwatches, MiniAtRisk, MiniBubbles, MiniToolbar } from "@/components/site/Mini";
 import { CLIENTS } from "@/lib/site";
@@ -122,6 +123,8 @@ export default function Home() {
       </section>
 
       <Showcase />
+
+      <Reviews />
 
       {/* Proof */}
       <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">

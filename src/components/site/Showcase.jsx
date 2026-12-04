@@ -5,7 +5,7 @@ import { CountUp, EASE, Parallax } from "@/components/site/motion";
 // Two original, animated product screens on black: what a funder sees (cohort results) and what a learner sees (course progress).
 // Everything draws itself the first time the section is seen: rings fill, the line traces, dots pop in, the glow breathes.
 
-function Bezel({ children, className = "", tilt = 0 }) {
+export function Bezel({ children, className = "", tilt = 0 }) {
   return (
     <div className={`relative mx-auto w-[250px] md:w-[300px] ${className}`} style={{ transform: `rotate(${tilt}deg)` }}>
       <div className="rounded-[46px] p-[9px] bg-gradient-to-b from-[#3a3a3e] via-[#1c1c1f] to-[#2a2a2d] shadow-[0_50px_100px_-30px_rgba(0,0,0,.9),inset_0_0_0_1px_rgba(255,255,255,.12)]">
@@ -241,7 +241,7 @@ export default function Showcase({ title = "Results you can see.", lead = "Funde
   const Wrap = contained ? "div" : "section";
   const one = items.length === 1;
   return (
-    <Wrap ref={ref} className={`relative bg-black text-[#f5f5f7] overflow-hidden ${contained ? "rounded-[36px] py-16 md:py-24 my-16" : "py-24 md:py-36"} ${className}`}>
+    <Wrap ref={ref} className={`grain relative bg-black text-[#f5f5f7] overflow-hidden ${contained ? "rounded-[36px] py-16 md:py-24 my-16" : "py-24 md:py-36"} ${className}`}>
       <div className="absolute left-1/2 -translate-x-1/2 top-24 w-[900px] max-w-full h-[500px] pointer-events-none" style={{ background: "radial-gradient(closest-side, rgba(90,179,198,.16), transparent)" }} />
       <div className="relative max-w-6xl mx-auto px-6 text-center">
         <motion.h2 initial={calm ? false : { opacity: 0, y: 30 }} animate={{ opacity: seen || calm ? 1 : 0, y: seen || calm ? 0 : 30 }} transition={{ duration: 1.1, ease: EASE }} className="text-4xl md:text-7xl font-bold tracking-[-0.04em] leading-[1.04]">{title}</motion.h2>
