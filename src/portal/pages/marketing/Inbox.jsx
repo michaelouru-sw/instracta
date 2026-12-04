@@ -6,6 +6,7 @@ import { useRows, useRefresh, save, remove, adminApi } from "../../data";
 import { Modal, Btn, Field, ErrorLine, cx } from "../../ui";
 import Compose from "./inbox/Compose";
 import Mailboxes from "./inbox/Mailboxes";
+import { PwaBar } from "../../pwa";
 import { useAuth } from "@/lib/AuthContext";
 
 const COLS = "id, direction, from_email, from_name, to_email, cc, subject, snippet, is_read, starred, archived, spam, trashed, created_at, thread_key, attachments";
@@ -252,6 +253,7 @@ export default function Inbox() {
         </div>
       </div>
 
+      <div className="mb-4"><PwaBar /></div>
       <div className="grid lg:grid-cols-[190px_minmax(300px,380px)_1fr] gap-4 items-start">
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {Object.entries(FOLDERS).map(([k, F]) => (

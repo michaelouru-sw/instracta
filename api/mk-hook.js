@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { admin } from './_lib.js';
+import { notifyUsers } from './push.js';
 
 // Resend webhook: bounces and spam complaints suppress the contact automatically.
 // Set RESEND_WEBHOOK_SECRET (whsec_...) and point Resend at /api/mk-hook.
@@ -48,6 +49,13 @@ async function storeInbound(db, d) {
       contact_id: c?.id || null,
     });
   }
+  try {
+    const ids = boxes.map((x) => x.id);
+    const { data: mem } = await db.from('mk_mailbox_members').select('user_id').in('mailbox_id', ids);
+    const { data: adm } = await db.from('profiles').select('id').eq('role', 'admin').eq('status', 'active');
+    const users = [...new Set([...(mem || []).map((x) => x.user_id), ...(adm || []).map((x) => x.id)])];
+    await notifyUsers(db, users, { title: sender.name || sender.email, body: subject || '(no subject)', url: '/portal', tag: 'mail-' + id });
+  } catch {}
   if (c?.id) await db.rpc('mk_emit', { p_contact: c.id, p_type: 'replied', p_meta: { subject } });
 }
 

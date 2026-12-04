@@ -1,0 +1,17 @@
+{
+  "name": "Instracta Mail",
+  "short_name": "Mail",
+  "description": "The Instracta company inbox.",
+  "id": "/portal",
+  "start_url": "/portal",
+  "scope": "/portal",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1A2B4A",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/logo192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/logo512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/logo512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

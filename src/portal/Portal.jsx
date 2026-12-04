@@ -4,12 +4,14 @@ import { Loader2, LogOut, Home } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "./registry";
 import { Badge, cx } from "./ui";
+import { usePwa } from "./pwa";
 
 const Spinner = () => <div className="py-24 flex justify-center text-[#a1a1a6]"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
 export default function Portal() {
   const { user, profile, role, org, loading, signOut, supabaseConfigured } = useAuth();
   const loc = useLocation();
+  usePwa();
 
   if (!supabaseConfigured) return <Notice title="Accounts are not switched on yet" body="This site needs its Supabase keys (see the README) before sign-in works." />;
   if (loading) return <div className="min-h-screen"><Spinner /></div>;
