@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { admin } from './_lib.js';
-import { notifyUsers } from './push.js';
+import { notifyMail } from './push.js';
 
 // Resend webhook: bounces and spam complaints suppress the contact automatically.
 // Set RESEND_WEBHOOK_SECRET (whsec_...) and point Resend at /api/mk-hook.
@@ -35,6 +35,7 @@ async function storeInbound(db, d) {
   const sender = addr(get('from') || full.from || d.from);
   const subject = full.subject || d.subject || '';
   const { data: c } = await db.from('mk_contacts').select('id').eq('email', sender.email).maybeSingle();
+  let inserted = false;
   for (const box of boxes) {
     const { data: dup } = await db.from('mk_mail').select('id').eq('provider_id', id).eq('mailbox_id', box.id).maybeSingle();
     if (dup) continue;
@@ -48,13 +49,11 @@ async function storeInbound(db, d) {
       attachments: (d.attachments || full.attachments || []).map((a) => ({ id: a.id, filename: a.filename, content_type: a.content_type, size: a.size })),
       contact_id: c?.id || null,
     });
+    inserted = true;
   }
-  try {
-    const ids = boxes.map((x) => x.id);
-    const { data: mem } = await db.from('mk_mailbox_members').select('user_id').in('mailbox_id', ids);
-    const { data: adm } = await db.from('profiles').select('id').eq('role', 'admin').eq('status', 'active');
-    const users = [...new Set([...(mem || []).map((x) => x.user_id), ...(adm || []).map((x) => x.id)])];
-    await notifyUsers(db, users, { title: sender.name || sender.email, body: subject || '(no subject)', url: '/portal', tag: 'mail-' + id });
+  if (inserted) try {
+    const { data: newest } = await db.from('mk_mail').select('id').eq('provider_id', id).order('created_at', { ascending: false }).limit(1);
+    if (newest?.[0]) await notifyMail(db, { mailboxIds: boxes.map((x) => x.id), mailId: newest[0].id, title: sender.name || sender.email, body: subject || '(no subject)', tag: 'mail-' + id });
   } catch {}
   if (c?.id) await db.rpc('mk_emit', { p_contact: c.id, p_type: 'replied', p_meta: { subject } });
 }

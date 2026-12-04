@@ -3,15 +3,22 @@
   "short_name": "Mail",
   "description": "The Instracta company inbox.",
   "id": "/portal",
-  "start_url": "/portal",
+  "start_url": "/portal/mail",
   "scope": "/portal",
   "display": "standalone",
   "orientation": "any",
   "theme_color": "#1A2B4A",
   "background_color": "#ffffff",
+  "categories": ["business", "productivity"],
   "icons": [
     { "src": "/logo192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
     { "src": "/logo512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
     { "src": "/logo512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
-  ]
+  ],
+  "shortcuts": [
+    { "name": "Compose", "short_name": "Compose", "url": "/portal/mail?compose=1", "icons": [{ "src": "/logo192.png", "sizes": "192x192" }] },
+    { "name": "Unread mail", "short_name": "Unread", "url": "/portal/mail?folder=unread", "icons": [{ "src": "/logo192.png", "sizes": "192x192" }] }
+  ],
+  "share_target": { "action": "/portal/mail", "method": "GET", "params": { "title": "share_title", "text": "share_text", "url": "share_url" } },
+  "protocol_handlers": [{ "protocol": "mailto", "url": "/portal/mail?mailto=%s" }]
 }

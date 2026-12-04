@@ -1,25 +1,134 @@
-import { useEffect, useState } from "react";
-import { Bell, BellOff, Download } from "lucide-react";
-import { adminApi } from "./data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Bell, BellOff, Download, WifiOff, RefreshCw, Send, SlidersHorizontal } from "lucide-react";
+import { adminApi, useRefresh } from "./data";
+import { Modal, Btn } from "./ui";
+import { idbGet, idbSet } from "./offline";
 
-// Makes the portal installable as "Instracta Mail": manifest, service worker and push.
+// ---------------------------------------------------------------- install, service worker, updates
 export function usePwa() {
+  const refresh = useRefresh();
   useEffect(() => {
     if (!document.querySelector('link[rel="manifest"]')) {
       const l = document.createElement("link"); l.rel = "manifest"; l.href = "/mail.webmanifest"; document.head.appendChild(l);
     }
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // a push arrived (or an action was taken on a notification): refresh the lists at once
+    const onMsg = (e) => { if (e.data?.type === "mail") refresh(); };
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
   }, []);
 }
 
-const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+export const useOnline = () => {
+  const [on, setOn] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
+  useEffect(() => { const u = () => setOn(true), d = () => setOn(false); window.addEventListener("online", u); window.addEventListener("offline", d); return () => { window.removeEventListener("online", u); window.removeEventListener("offline", d); }; }, []);
+  return on;
+};
+
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
 
-export function PwaBar() {
+// Unread count on the app icon and in the tab title.
+export function useBadge(n) {
+  useEffect(() => {
+    document.title = n > 0 ? `(${n}) Instracta Mail` : "Instracta Mail";
+    try { n > 0 ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.(); } catch {}
+  }, [n]);
+  useEffect(() => () => { document.title = "Instracta"; try { navigator.clearAppBadge?.(); } catch {} }, []);
+}
+
+// ---------------------------------------------------------------- offline outbox
+// Mail written with no connection waits here and goes out by itself when the device is back online.
+export function useOutbox(onSent) {
+  const [n, setN] = useState(0);
+  const busy = useRef(false), cb = useRef(onSent);
+  cb.current = onSent;
+  const count = async () => setN(((await idbGet("outbox")) || []).length);
+  const flush = useCallback(async () => {
+    if (busy.current || !navigator.onLine) return;
+    busy.current = true;
+    try {
+      let q = (await idbGet("outbox")) || [], sent = 0;
+      for (const item of [...q]) {
+        try { await adminApi("mk-admin", { action: "mail_send", ...item }); q = q.filter((x) => x !== item && x.__id !== item.__id); await idbSet("outbox", q); sent++; }
+        catch (e) { if (/network|failed to fetch/i.test(e.message)) break; q = q.filter((x) => x.__id !== item.__id); await idbSet("outbox", q); }
+      }
+      if (sent) cb.current?.(sent);
+    } finally { busy.current = false; count(); }
+  }, []);
+  useEffect(() => { count(); flush(); window.addEventListener("online", flush); return () => window.removeEventListener("online", flush); }, [flush]);
+  const queue = async (p) => { const q = (await idbGet("outbox")) || []; q.push({ ...p, __id: Math.random().toString(36).slice(2) }); await idbSet("outbox", q); count(); };
+  return { count: n, queue, flush };
+}
+
+// ---------------------------------------------------------------- banners
+export function PwaBanners({ outbox }) {
+  const online = useOnline();
+  const [updated, setUpdated] = useState(false);
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const had = !!navigator.serviceWorker.controller;
+    const h = () => { if (had) setUpdated(true); };
+    navigator.serviceWorker.addEventListener("controllerchange", h);
+    return () => navigator.serviceWorker.removeEventListener("controllerchange", h);
+  }, []);
+  const bar = "mb-3 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-[13px]";
+  return (
+    <>
+      {!online && <div className={`${bar} bg-[#fff4e5] text-[#8a5a00]`}><WifiOff className="w-4 h-4 shrink-0" />You are offline. You can read recent mail{outbox?.count ? "" : ", and replies you write will send when you reconnect"}.</div>}
+      {!!outbox?.count && <div className={`${bar} bg-[#eef1f6] text-[#1A2B4A]`}><Send className="w-4 h-4 shrink-0" />{outbox.count} message{outbox.count > 1 ? "s" : ""} waiting to send{online ? "" : " until you are back online"}.{online && <button onClick={outbox.flush} className="ml-auto font-semibold underline">Send now</button>}</div>}
+      {updated && <div className={`${bar} bg-[#eaf6ee] text-[#1e6b3a]`}><RefreshCw className="w-4 h-4 shrink-0" />A new version of Instracta Mail is ready.<button onClick={() => location.reload()} className="ml-auto font-semibold underline">Reload</button></div>}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- install + notifications
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const hh = (h) => `${String(h).padStart(2, "0")}:00`;
+
+function NotifySettings({ boxes, onClose, on, setOn, toggle }) {
+  const [p, setP] = useState(null), [devices, setDevices] = useState(0), [err, setErr] = useState(""), [busy, setBusy] = useState(false), [ok, setOk] = useState("");
+  useEffect(() => { adminApi("push", { action: "prefs_get" }).then((r) => { setP(r.prefs); setDevices(r.devices); }).catch((e) => setErr(e.message)); }, []);
+  if (!p) return <Modal title="Notifications" onClose={onClose}><p className="py-8 text-center text-[#6e6e73]">{err || "Loading…"}</p></Modal>;
+  const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
+  const mute = (id) => set("muted_mailboxes", p.muted_mailboxes.includes(id) ? p.muted_mailboxes.filter((x) => x !== id) : [...p.muted_mailboxes, id]);
+  const save = async () => {
+    setBusy(true); setErr(""); setOk("");
+    try { await adminApi("push", { action: "prefs_set", prefs: { ...p, tz_offset: -new Date().getTimezoneOffset() } }); setOk("Saved."); }
+    catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  const row = "flex items-center justify-between gap-4 py-3 border-b border-black/[.06] text-[14px]";
+  return (
+    <Modal title="Notifications" onClose={onClose}>
+      <div className={row}><span>New mail alerts</span><input type="checkbox" className="w-5 h-5 accent-[#1A2B4A]" checked={p.enabled} onChange={(e) => set("enabled", e.target.checked)} /></div>
+      <div className={row}><span>This device</span><button onClick={toggle} className="h-9 px-4 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium">{on ? "Turn off" : "Turn on"}</button></div>
+      <div className={row}><span>Quiet hours <span className="block text-[12px] text-[#6e6e73]">Alerts arrive silently, and the badge still updates.</span></span>
+        <span className="flex items-center gap-1.5">
+          <select value={p.quiet_from ?? ""} onChange={(e) => set("quiet_from", e.target.value === "" ? null : Number(e.target.value))} className="h-9 rounded-lg bg-black/[.05] px-2"><option value="">Off</option>{HOURS.map((h) => <option key={h} value={h}>{hh(h)}</option>)}</select>
+          to
+          <select value={p.quiet_to ?? ""} onChange={(e) => set("quiet_to", e.target.value === "" ? null : Number(e.target.value))} className="h-9 rounded-lg bg-black/[.05] px-2"><option value="">Off</option>{HOURS.map((h) => <option key={h} value={h}>{hh(h)}</option>)}</select>
+        </span>
+      </div>
+      {!!boxes?.length && <div className="py-3 border-b border-black/[.06]"><p className="text-[14px] mb-2">Mailboxes to alert for</p>
+        {boxes.map((x) => <label key={x.id} className="flex items-center gap-3 py-1.5 text-[14px]"><input type="checkbox" className="w-4 h-4 accent-[#1A2B4A]" checked={!p.muted_mailboxes.includes(x.id)} onChange={() => mute(x.id)} />{x.name || x.address}<span className="text-[12px] text-[#6e6e73]">{x.address}</span></label>)}</div>}
+      <p className="py-3 text-[13px] text-[#6e6e73]">{devices} device{devices === 1 ? "" : "s"} receiving alerts. On Android you can archive or mark mail read from the alert itself.</p>
+      {err && <p className="text-[13px] text-[#b42318] mb-2">{err}</p>}{ok && <p className="text-[13px] text-[#1e6b3a] mb-2">{ok}</p>}
+      <div className="flex justify-between gap-2">
+        <Btn variant="ghost" onClick={() => adminApi("push", { action: "test" }).then(() => setOk("Test sent.")).catch((e) => setErr(e.message))}>Send test</Btn>
+        <div className="flex gap-2"><Btn variant="ghost" onClick={onClose}>Close</Btn><Btn busy={busy} onClick={save}>Save</Btn></div>
+      </div>
+    </Modal>
+  );
+}
+
+export function PwaBar({ boxes }) {
   const [evt, setEvt] = useState(null);
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState("");
+  const [open, setOpen] = useState(false);
   const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
   useEffect(() => {
@@ -46,16 +155,15 @@ export function PwaBar() {
   };
 
   const iosNeedsInstall = isIos() && !standalone();
+  const chip = "inline-flex items-center gap-2 h-9 px-3.5 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium";
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {evt && !standalone() && (
-        <button onClick={async () => { evt.prompt(); await evt.userChoice; setEvt(null); }} className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium"><Download className="w-4 h-4" />Install app</button>
-      )}
-      {canPush && !iosNeedsInstall && (
-        <button onClick={toggle} className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium">{on ? <><BellOff className="w-4 h-4" />Notifications on</> : <><Bell className="w-4 h-4" />Turn on notifications</>}</button>
-      )}
+      {evt && !standalone() && <button onClick={async () => { evt.prompt(); await evt.userChoice; setEvt(null); }} className={chip}><Download className="w-4 h-4" />Install app</button>}
+      {canPush && !iosNeedsInstall && <button onClick={toggle} className={chip}>{on ? <><BellOff className="w-4 h-4" />Notifications on</> : <><Bell className="w-4 h-4" />Turn on notifications</>}</button>}
+      {canPush && !iosNeedsInstall && on && <button onClick={() => setOpen(true)} className={chip} title="Notification settings"><SlidersHorizontal className="w-4 h-4" />Settings</button>}
       {iosNeedsInstall && <span className="text-[13px] text-[#6e6e73]">On iPhone: tap Share, then Add to Home Screen, to install and get notifications.</span>}
       {msg && <span className="text-[13px] text-[#b42318]">{msg}</span>}
+      {open && <NotifySettings boxes={boxes} on={on} setOn={setOn} toggle={async () => { await toggle(); }} onClose={() => setOpen(false)} />}
     </div>
   );
 }

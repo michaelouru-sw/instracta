@@ -6,7 +6,8 @@ import { useRows, useRefresh, save, remove, adminApi } from "../../data";
 import { Modal, Btn, Field, ErrorLine, cx } from "../../ui";
 import Compose from "./inbox/Compose";
 import Mailboxes from "./inbox/Mailboxes";
-import { PwaBar } from "../../pwa";
+import { PwaBar, PwaBanners, useBadge, useOnline, useOutbox } from "../../pwa";
+import { idbGet, idbSet } from "../../offline";
 import { useAuth } from "@/lib/AuthContext";
 
 const COLS = "id, direction, from_email, from_name, to_email, cc, subject, snippet, is_read, starred, archived, spam, trashed, created_at, thread_key, attachments";
@@ -98,11 +99,23 @@ export default function Inbox() {
   const [open, setOpen] = useState(new Set());
   const [mb, setMb] = useState("all");
   const [manage, setManage] = useState(false);
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [off, setOff] = useState({ list: [], bodies: [] });
+  const [swipe, setSwipe] = useState(null);
+  const [pull, setPull] = useState(0);
+  const online = useOnline();
+  const outbox = useOutbox((n) => { setToast({ text: `${n} queued message${n > 1 ? "s" : ""} sent`, ms: 3500 }); refresh(); });
+  const launched = useRef(false);
   const pending = useRef(null);
   const searchRef = useRef(null);
 
   useEffect(() => { const t = setTimeout(() => setQq(q), 250); return () => clearTimeout(t); }, [q]);
-  useEffect(() => { const t = setInterval(() => document.visibilityState === "visible" && refresh(), 30000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    const t = setInterval(() => document.visibilityState === "visible" && navigator.onLine && refresh(), 20000);
+    const back = () => { if (document.visibilityState === "visible" && navigator.onLine) refresh(); };
+    document.addEventListener("visibilitychange", back); window.addEventListener("online", back);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", back); window.removeEventListener("online", back); };
+  }, []);
 
   const settings = useRows("mk_settings", { order: null, size: 1 }).data?.rows?.[0];
   const boxQ = useRows("mk_mailboxes", { order: ["address", true], page: 0, size: 100 });
@@ -112,12 +125,26 @@ export default function Inbox() {
   const writable = (id) => ["owner", "agent"].includes(accessOf(id));
   useEffect(() => { if (!isAdmin && boxes.length === 1 && mb === "all") setMb(boxes[0].id); }, [boxes.length, isAdmin]);
   const mbf = mb !== "all" ? [["mailbox_id", "eq", mb]] : [];
-  const list = useRows("mk_mail", { select: COLS + ", mailbox_id", filters: [...FOLDERS[folder].f, ...mbf], search: qq, searchCols: ["subject", "from_email", "to_email", "snippet", "body_text"], order: ["created_at", false], page: 0, size: 120 });
+  const list = useRows("mk_mail", { select: COLS + ", mailbox_id", filters: [...FOLDERS[folder].f, ...mbf, ...(onlyUnread ? [["is_read", "eq", false]] : [])], search: qq, searchCols: ["subject", "from_email", "to_email", "snippet", "body_text"], order: ["created_at", false], page: 0, size: 120 });
   const unreadRows = useRows("mk_mail", { select: "mailbox_id", filters: [["direction", "eq", "in"], ["is_read", "eq", false], ["archived", "eq", false], ["spam", "eq", false], ["trashed", "eq", false]], page: 0, size: 1000, order: null }).data?.rows || [];
   const unread = (mb === "all" ? unreadRows : unreadRows.filter((r) => r.mailbox_id === mb)).length;
   const unreadBy = (id) => unreadRows.filter((r) => r.mailbox_id === id).length;
   const draftsN = useRows("mk_mail", { select: "id", filters: [["direction", "eq", "draft"], ["trashed", "eq", false], ...mbf], page: 0, size: 1, order: null }).data?.total || 0;
-  const rows = list.data?.rows || [];
+  const useOff = !online || (list.isError && !list.data);
+  const rows = useOff ? off.list.filter((r) => !onlyUnread || !r.is_read) : list.data?.rows || [];
+  useBadge(unread);
+
+  // keep a copy of recent mail on the device so the inbox opens and reads with no connection
+  useEffect(() => { if (online && list.data && !qq && !onlyUnread) idbSet(`list:${folder}:${mb}`, list.data.rows); }, [list.data, folder, mb, online, qq, onlyUnread]);
+  const topId = folder === "inbox" ? list.data?.rows?.[0]?.id : null;
+  useEffect(() => {
+    if (!online || !topId) return;
+    supabase.from("mk_mail").select("*").neq("direction", "draft").eq("trashed", false).order("created_at", { ascending: false }).limit(60).then(({ data }) => { if (data) idbSet("bodies", data); });
+  }, [topId, online]);
+  useEffect(() => {
+    if (!useOff) return;
+    (async () => setOff({ list: (await idbGet(`list:${folder}:${mb}`)) || (await idbGet("list:inbox:all")) || [], bodies: (await idbGet("bodies")) || [] }))();
+  }, [useOff, folder, mb]);
 
   // one line per conversation (drafts stay separate)
   const groups = useMemo(() => {
@@ -136,12 +163,12 @@ export default function Inbox() {
   const listWritable = mb === "all" ? isAdmin || boxes.some((x) => writable(x.id)) : writable(mb);
 
   const thread = useRows("mk_mail", { filters: sel ? [["thread_key", "eq", sel.split("|").slice(1).join("|")], sel.startsWith("null|") ? ["mailbox_id", "is", null] : ["mailbox_id", "eq", sel.split("|")[0]], ["direction", "neq", "draft"], ["trashed", "eq", folder === "trash"]] : [["id", "eq", "00000000-0000-0000-0000-000000000000"]], order: ["created_at", true], page: 0, size: 60 });
-  const msgs = sel ? thread.data?.rows || [] : [];
+  const msgs = sel ? (useOff ? off.bodies.filter((m) => `${m.mailbox_id}|${m.thread_key}` === sel).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)) : thread.data?.rows || []) : [];
   const last = msgs[msgs.length - 1];
   const draftOpen = folder === "drafts";
   const canWrite = last ? writable(last.mailbox_id) : false;
 
-  const patch = async (ids, v) => { if (!ids.length) return; const { error } = await supabase.from("mk_mail").update(v).in("id", ids); if (error) setToast({ text: error.message, err: true }); await refresh(); };
+  const patch = async (ids, v) => { if (!ids.length) return; if (!navigator.onLine) return setToast({ text: "You are offline. Try again when you are back online.", err: true, ms: 3500 }); const { error } = await supabase.from("mk_mail").update(v).in("id", ids); if (error) setToast({ text: error.message, err: true }); await refresh(); };
   const idsOf = (key) => (key === sel && msgs.length ? msgs.map((m) => m.id) : groups.find((g) => g.key === key)?.ids || []);
   const targets = () => (checked.size ? [...checked].flatMap(idsOf) : sel ? idsOf(sel) : []);
   const say = (text) => setToast({ text, ms: 3500 });
@@ -195,16 +222,63 @@ export default function Inbox() {
   // --- send with undo
   const doSend = async (p, snap) => {
     try { await adminApi("mk-admin", { action: "mail_send", ...p }); say("Message sent"); await refresh(); }
-    catch (e) { setToast({ text: e.message, err: true }); setCompose({ ...snap, key: Math.random() }); }
+    catch (e) {
+      if (/failed to fetch|network|load failed/i.test(e.message)) { await outbox.queue(p); return say("No connection. Your message will send when you are back online."); }
+      setToast({ text: e.message, err: true }); setCompose({ ...snap, key: Math.random() }); }
   };
   const onSend = (p) => {
     const snap = { from: p.from, to: p.to, cc: p.cc, bcc: p.bcc, subject: p.subject, html: p.html, in_reply_to: p.in_reply_to, thread_key: p.thread_key, draft_id: p.draft_id };
     setCompose(null);
+    if (!navigator.onLine) { outbox.queue(p); return say("You are offline. Your message will send when you reconnect."); }
     const timer = setTimeout(() => { pending.current = null; setToast(null); doSend(p, snap); }, 6000);
     pending.current = () => { clearTimeout(timer); pending.current = null; setToast(null); setCompose({ ...snap, key: Math.random() }); };
     setToast({ text: "Sending…", undo: true, hold: true });
   };
   useEffect(() => { if (toast && !toast.hold) { const t = setTimeout(() => setToast(null), toast.ms || 5000); return () => clearTimeout(t); } }, [toast]);
+
+  // --- touch: swipe a row right to archive, left to delete; pull the list down to refresh
+  const touch = useRef(null);
+  const swipeAct = async (g, dx) => {
+    if (!listWritable || folder === "trash") return;
+    const back = dx > 0 && inArchNow ? { archived: false } : dx > 0 ? { archived: true } : { trashed: true };
+    const undo = dx > 0 && inArchNow ? { archived: true } : dx > 0 ? { archived: false } : { trashed: false };
+    await patch(g.ids, back);
+    pending.current = async () => { pending.current = null; setToast(null); await patch(g.ids, undo); };
+    setToast({ text: dx > 0 ? (inArchNow ? "Moved to Inbox" : "Archived") : "Moved to Trash", undo: true, ms: 5000 });
+  };
+  const inArchNow = folder === "archive";
+  const rowTouch = (g) => ({
+    onTouchStart: (e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY, mode: null, key: g.key }; },
+    onTouchMove: (e) => {
+      const c = touch.current; if (!c) return; const t = e.touches[0], dx = t.clientX - c.x, dy = t.clientY - c.y;
+      if (!c.mode) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) c.mode = "x"; else if (Math.abs(dy) > 12) c.mode = "y"; }
+      if (c.mode === "x") setSwipe({ key: g.key, dx: Math.max(-150, Math.min(150, dx)) });
+    },
+    onTouchEnd: () => { const c = touch.current, sw = swipe; touch.current = null; setSwipe(null); if (c?.mode === "x" && sw && Math.abs(sw.dx) > 90) swipeAct(g, sw.dx); },
+  });
+  const pullRef = useRef(null);
+  const pullTouch = {
+    onTouchStart: (e) => { pullRef.current = e.currentTarget.scrollTop <= 0 ? { y: e.touches[0].clientY, x: e.touches[0].clientX } : null; },
+    onTouchMove: (e) => { const c = pullRef.current; if (!c || e.currentTarget.scrollTop > 0) return; const dy = e.touches[0].clientY - c.y, dx = Math.abs(e.touches[0].clientX - c.x); if (dy > 0 && dy > dx) setPull(Math.min(90, dy * 0.5)); },
+    onTouchEnd: () => { if (pull > 40) refresh(); setPull(0); pullRef.current = null; },
+  };
+
+
+  // --- opened from the installed app: shortcuts, mailto: links and the share sheet
+  useEffect(() => {
+    if (launched.current || !froms.length) return;
+    const sp = new URLSearchParams(location.search);
+    const mailto = sp.get("mailto"), st = sp.get("share_title"), sx = sp.get("share_text"), su = sp.get("share_url");
+    let did = false;
+    if (sp.get("folder") === "unread") { setFolder("inbox"); setOnlyUnread(true); did = true; }
+    if (mailto) {
+      try { const u = new URL(mailto); const list = (v) => split(decodeURIComponent(v || "").replace(/\+/g, " "));
+        setCompose({ key: Math.random(), from: froms[0].address, to: list(u.pathname), cc: list(u.searchParams.get("cc")), bcc: list(u.searchParams.get("bcc")), subject: u.searchParams.get("subject") || "", html: `${esc(u.searchParams.get("body") || "").replace(/\n/g, "<br>")}<br>${sigHtml}`, thread_key: "" }); did = true; } catch {}
+    } else if (st || sx || su) {
+      setCompose({ key: Math.random(), from: froms[0].address, to: [], subject: st || "", html: `${esc([sx, su].filter(Boolean).join("\n")).replace(/\n/g, "<br>")}<br>${sigHtml}`, thread_key: "" }); did = true;
+    } else if (sp.get("compose")) { fresh(); did = true; }
+    if (did || sp.toString()) { launched.current = true; history.replaceState(null, "", location.pathname); }
+  }, [froms.length]);
 
   // --- keyboard
   useEffect(() => {
@@ -253,7 +327,8 @@ export default function Inbox() {
         </div>
       </div>
 
-      <div className="mb-4"><PwaBar /></div>
+      <PwaBanners outbox={outbox} />
+      <div className="mb-4"><PwaBar boxes={boxes.filter((x) => x.active)} /></div>
       <div className="grid lg:grid-cols-[190px_minmax(300px,380px)_1fr] gap-4 items-start">
         <nav className="flex lg:flex-col gap-1 overflow-x-auto">
           {Object.entries(FOLDERS).map(([k, F]) => (
@@ -280,11 +355,15 @@ export default function Inbox() {
           <div className="h-12 px-3 flex items-center gap-2 border-b border-black/[.06]">
             <input type="checkbox" aria-label="Select all" checked={groups.length > 0 && checked.size === groups.length} onChange={(e) => setChecked(e.target.checked ? new Set(groups.map((g) => g.key)) : new Set())} className="w-4 h-4 accent-[#1A2B4A]" />
             {checked.size ? <><span className="text-[13px] text-[#6e6e73]">{checked.size} selected</span>{listWritable && <Actions />}</> : <span className="text-[13px] text-[#6e6e73]">{qq ? `Results for “${qq}”` : FOLDERS[folder].label}</span>}
+            <button onClick={() => setOnlyUnread((v) => !v)} className={cx("ml-auto h-7 px-3 rounded-full text-[12px] font-medium", onlyUnread ? "bg-[#1A2B4A] text-white" : "bg-black/[.05] text-[#3a3a3c]")}>Unread</button>
           </div>
           {!groups.length && <p className="py-16 text-center text-[15px] text-[#6e6e73]">{list.isLoading ? "Loading…" : qq ? "Nothing matches your search." : "Nothing here."}</p>}
-          <ul className="divide-y divide-black/[.05] max-h-[68vh] overflow-auto">
+          {pull > 0 && <div style={{ height: pull }} className="flex items-center justify-center text-[12px] text-[#6e6e73] overflow-hidden">{pull > 40 ? "Release to refresh" : "Pull to refresh"}</div>}
+          <ul {...pullTouch} className="divide-y divide-black/[.05] max-h-[68vh] overflow-auto overscroll-contain">
             {groups.map((g) => { const r = g.rep; return (
-              <li key={g.key} className={cx("group flex items-start gap-2.5 px-3 py-3 cursor-pointer hover:bg-black/[.03]", sel === g.key && "bg-[#eef1f6]")} onClick={() => openThread(g)}>
+              <li key={g.key} className="relative overflow-hidden" {...rowTouch(g)}>
+                {swipe?.key === g.key && <div className={cx("absolute inset-0 flex items-center px-5 text-white text-[13px] font-semibold", swipe.dx > 0 ? "bg-[#2f7d4f] justify-start" : "bg-[#b42318] justify-end")}>{swipe.dx > 0 ? (inArchNow ? "Inbox" : "Archive") : "Delete"}</div>}
+                <div style={{ transform: swipe?.key === g.key ? `translateX(${swipe.dx}px)` : undefined, transition: swipe?.key === g.key ? "none" : "transform .2s" }} className={cx("group relative flex items-start gap-2.5 px-3 py-3 cursor-pointer hover:bg-black/[.03]", sel === g.key ? "bg-[#eef1f6]" : "bg-white")} onClick={() => openThread(g)}>
                 <input type="checkbox" checked={checked.has(g.key)} onClick={(e) => e.stopPropagation()} onChange={(e) => { const n = new Set(checked); e.target.checked ? n.add(g.key) : n.delete(g.key); setChecked(n); }} className="w-4 h-4 mt-1 accent-[#1A2B4A]" />
                 <button onClick={(e) => { e.stopPropagation(); patch(g.ids, { starred: !g.star }); }} className="mt-0.5"><Star className={cx("w-4 h-4", g.star ? "fill-[#f5a623] text-[#f5a623]" : "text-[#c7c7cc]")} /></button>
                 <div className="min-w-0 flex-1">
@@ -297,6 +376,7 @@ export default function Inbox() {
                   <p className="truncate text-[13px] text-[#6e6e73]">{r.snippet}</p>
                 </div>
                 {g.unread && <span className="w-2 h-2 rounded-full bg-[#1A2B4A] mt-2 shrink-0" />}
+                </div>
               </li>
             ); })}
           </ul>
@@ -341,6 +421,7 @@ export default function Inbox() {
         </section>
       </div>
 
+      {!!froms.length && !compose && <button onClick={fresh} aria-label="Compose" style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }} className="lg:hidden fixed right-5 z-40 w-14 h-14 rounded-full bg-[#1A2B4A] text-white shadow-xl flex items-center justify-center active:scale-95"><PenSquare className="w-6 h-6" /></button>}
       {compose && <Compose key={compose.key} init={compose} froms={froms} signature={settings?.mail_signature || ""} onClose={(gone) => { setCompose(null); refresh(); }} onSend={onSend} />}
       {manage && <Mailboxes onClose={() => setManage(false)} />}
       {sigOpen && <SignatureModal settings={settings} onClose={() => setSigOpen(false)} />}

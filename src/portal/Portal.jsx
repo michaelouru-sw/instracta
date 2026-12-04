@@ -27,7 +27,7 @@ export default function Portal() {
   const activeNav = (r) => r === best;
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] lg:flex">
+    <div style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }} className="min-h-screen bg-[#f5f5f7] lg:flex">
       <aside className="lg:w-[260px] lg:h-screen lg:sticky lg:top-0 shrink-0 bg-white lg:border-r border-black/[.06] flex lg:flex-col">
         <div className="hidden lg:flex items-center gap-2.5 px-6 h-[72px]">
           <Link to="/" className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
@@ -58,6 +58,7 @@ export default function Portal() {
         <Suspense fallback={<Spinner />}>
           <Routes>
             {cfg.routes.map((r) => <Route key={r.path} path={r.path} element={<r.component {...(r.props || {})} />} />)}
+            <Route path="mail" element={<Navigate to={(role === "staff" ? "/portal" : "/portal/inbox") + loc.search} replace />} />
             <Route path="*" element={<Navigate to="/portal" replace />} />
           </Routes>
         </Suspense>
