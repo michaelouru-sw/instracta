@@ -4,6 +4,15 @@ import { Palette, Server, Users, LineChart, FlaskConical, ArrowRight } from "luc
 import { Page, PageHead, Btn, Three, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
 import { CLIENTS } from "@/lib/site";
+import { MiniChecklist, MiniChips, MiniSpark, MiniSteps } from "@/components/site/Mini";
+
+const VIS = {
+  "Course design and development": <MiniSteps steps={["Brief", "Design", "Build", "Handover"]} active={2} />,
+  "Moodle and LMS": <MiniChecklist items={["Set up and themed", "Content migrated", "Staff trained"]} done={2} />,
+  "Training of trainers": <MiniChips items={["Facilitation", "Online teaching", "Using AI well"]} />,
+  "Learning analytics and retention": <MiniSpark label="Engagement" />,
+  "Research and evaluation": <MiniChecklist dark items={["Needs assessment", "Baseline study", "Endline study"]} done={2} />,
+};
 
 const SERVICES = [
   [Palette, "Course design and development", "SCORM and xAPI courses, video and interactive modules, built around a clear learning aim. We build them in our own authoring tool, Instracta Author, so your team can keep editing after handover.", "md:col-span-4", "navy", "/work/oxfam-novib", ["Try Instracta Author", "/author"]],
@@ -26,8 +35,9 @@ export default function Services() {
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${dark ? "bg-white/10" : "bg-white/70"}`}><Icon className={`w-7 h-7 ${dark ? "text-[#D4A574]" : "text-[#1A2B4A]"}`} strokeWidth={1.6} /></div>
               <h2 className="mt-6 text-3xl font-bold tracking-[-0.03em] leading-[1.08]">{h}</h2>
               <p className={`mt-3 text-lg leading-snug ${dark ? "text-white/80" : "text-[#515154]"}`}>{p}</p>
+              {VIS[h] && <div className="mt-auto [&>div]:pt-5">{VIS[h]}</div>}
               {(to || tool) && (
-                <div className="mt-auto pt-6 flex flex-wrap gap-x-6 gap-y-2">
+                <div className={`${VIS[h] ? "pt-6" : "mt-auto pt-6"} flex flex-wrap gap-x-6 gap-y-2`}>
                   {to && <Link to={to} className={`inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>See an example <ArrowRight className="ml-1.5 w-4 h-4" /></Link>}
                   {tool && <Link to={tool[1]} className={`inline-flex items-center text-[16px] font-medium ${dark ? "text-[#7fcadb]" : "text-[#1A2B4A]"}`}>{tool[0]} <ArrowRight className="ml-1.5 w-4 h-4" /></Link>}
                 </div>

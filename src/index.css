@@ -142,3 +142,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .page-in { animation: page-in .7s var(--ease-apple) both; }
 @media (prefers-reduced-motion: reduce) { .page-in { animation: none; } .tile-lift:hover { transform: none; } html { scroll-behavior: auto !important; } }
+
+/* Mini interface vignettes (bento tiles): animate once when the tile is revealed */
+.mini-pop { opacity: 0; transform: translateY(10px) scale(.94); transition: opacity .8s var(--ease-apple), transform .9s var(--ease-apple); transition-delay: calc(.35s + var(--i, 0) * .14s); }
+.in .mini-pop { opacity: 1; transform: none; }
+.mini-grow { width: 0; transition: width 1.5s var(--ease-apple); transition-delay: calc(.4s + var(--i, 0) * .25s); }
+.in .mini-grow { width: var(--w); }
+.mini-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--ease-apple) .5s; }
+.in .mini-draw { stroke-dashoffset: 0; }
+@keyframes mini-flag { 0%,100% { box-shadow: 0 0 0 0 rgba(240,164,60,.5); } 50% { box-shadow: 0 0 0 6px rgba(240,164,60,0); } }
+.mini-flag { animation: mini-flag 2.4s ease-out infinite; }
+@keyframes mini-recolor { 0%,100% { background: #1A2B4A; } 33% { background: #5AB3C6; } 66% { background: #D4A574; } }
+.mini-recolor { animation: mini-recolor 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mini-pop, .mini-grow, .mini-draw { transition: none; opacity: 1; transform: none; width: var(--w, auto); stroke-dashoffset: 0; } .mini-flag, .mini-recolor { animation: none; } }

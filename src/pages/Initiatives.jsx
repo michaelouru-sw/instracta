@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { Page, PageHead, Btn, Chip, Tile } from "@/components/site/parts";
 import { FlaskConical, GraduationCap, HeartHandshake } from "lucide-react";
 import { PILOT } from "@/lib/site";
+import { MiniChips, MiniChecklist, MiniSteps } from "@/components/site/Mini";
+
+const VIS = { Research: <MiniChips items={["Adaptive e-learning", "Africa", "Global South"]} />, "Educator Skills": <MiniChecklist items={["Teaching online", "Using AI well", "Assessing learning"]} done={0} />, "Community Service": <MiniSteps steps={["Ask", "Plan", "Deliver"]} active={0} /> };
 
 export default function Initiatives() {
   return (
@@ -42,7 +45,8 @@ export default function Initiatives() {
             <h2 className="mt-6 text-3xl font-bold tracking-[-0.03em]">{h}</h2>
             <div className="mt-3"><Chip>{chip}</Chip></div>
             <p className="mt-4 text-[17px] leading-snug text-[#515154]">{p}</p>
-            <div className="mt-auto pt-6">{act}</div>
+            {VIS[h]}
+            <div className="pt-6">{act}</div>
           </Tile>
         ))}
       </div>

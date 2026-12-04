@@ -2,16 +2,18 @@ import Showcase from "@/components/site/Showcase";
 import { Link } from "react-router-dom";
 import { Page, PageHead, Chip, Btn, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
+import { MiniSwatches, MiniChecklist, MiniSteps, MiniBars, MiniAtRisk, MiniBubbles, MiniToolbar, MiniStages, MiniChips } from "@/components/site/Mini";
 
 const H = ({ children }) => <Reveal as="h2" className="mt-24 mb-8 text-4xl md:text-5xl font-bold tracking-[-0.035em]">{children}</Reveal>;
 
-function Card({ title, chip, actions, children, tone = "light", className = "" }) {
+function Card({ title, chip, actions, children, tone = "light", className = "", visual }) {
   return (
     <Tile tone={tone} className={`flex flex-col min-h-[300px] ${className}`}>
       <h3 className="text-2xl md:text-3xl font-bold tracking-[-0.025em]">{title}</h3>
       {chip && <div className="mt-3"><Chip dark={tone === "navy" || tone === "black"}>{chip}</Chip></div>}
       <p className={`mt-4 text-[17px] leading-snug ${tone === "navy" || tone === "black" ? "text-white/80" : "text-[#515154]"}`}>{children}</p>
-      {actions && <div className="mt-auto pt-6 flex flex-wrap gap-3">{actions}</div>}
+      {visual}
+      {actions && <div className={`${visual ? "pt-6" : "mt-auto pt-6"} flex flex-wrap gap-3`}>{actions}</div>}
     </Tile>
   );
 }
@@ -38,32 +40,32 @@ export default function Products() {
 
       <H>Available now</H>
       <div className="grid md:grid-cols-2 gap-4">
-        <Card title="Instracta Theme" chip="Free download" actions={<Btn to="/theme">Get it free</Btn>}>
+        <Card title="Instracta Theme" chip="Free download" visual={<MiniSwatches />} actions={<Btn to="/theme">Get it free</Btn>}>
           A clean, accessible theme for Moodle 5. Free to use and adapt.
         </Card>
-        <Card title="Instracta Audit" chip="Moodle plugin" actions={<Btn to="/contact?topic=products" ghost>Request access</Btn>}>
+        <Card title="Instracta Audit" chip="Moodle plugin" visual={<MiniChecklist items={["Learning outcomes stated","Assessment matches outcomes","Alt text on images"]} done={2} />} actions={<Btn to="/contact?topic=products" ghost>Request access</Btn>}>
           A dashboard that checks courses against a quality checklist, so gaps are found and fixed before learners see them.
         </Card>
-        <Card title="Instracta Marks" chip="Moodle plugin" actions={<Btn to="/contact?topic=products" ghost>Request access</Btn>}>
+        <Card title="Instracta Marks" chip="Moodle plugin" visual={<MiniSteps steps={["Reported","Checked","Resolved"]} active={1} />} actions={<Btn to="/contact?topic=products" ghost>Request access</Btn>}>
           Lets students report missing marks and lets staff track each case to a result.
         </Card>
       </div>
 
       <H>Coming soon</H>
       <div className="grid md:grid-cols-3 gap-4">
-        <Card title="Instracta LMS" chip="In preparation" tone="navy" actions={<Btn to="/contact?topic=products" light>Join the waitlist</Btn>}>
+        <Card title="Instracta LMS" chip="In preparation" tone="navy" visual={<MiniChips dark items={["Courses","Learners","Reports","Your branding"]} />} actions={<Btn to="/contact?topic=products" light>Join the waitlist</Btn>}>
           A ready-to-use learning management system for schools, colleges and training providers. Built on Moodle, set up with Instracta Theme, and supported by our team.
         </Card>
-        <Card title="Instracta Retain" chip="In development" tone="tan" actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
+        <Card title="Instracta Retain" chip="In development" tone="tan" visual={<MiniAtRisk />} actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
           Flags students at risk of dropping out, inside Moodle. Shows staff who needs support early, so they can reach out in time.
         </Card>
-        <Card title="Instracta Nudge" chip="Moodle plugin · In development" actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
+        <Card title="Instracta Nudge" chip="Moodle plugin · In development" visual={<MiniBubbles />} actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
           Sends timely, friendly reminders to learners who are falling behind, based on activity in the course.
         </Card>
-        <Card title="Instracta Access" chip="Moodle plugin · Planned" className="md:col-span-2" actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
+        <Card title="Instracta Access" chip="Moodle plugin · Planned" className="md:col-span-2" visual={<MiniToolbar />} actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
           Accessibility for every learner in Moodle. A toolbar for text size, spacing, contrast and dyslexia-friendly fonts. Voice navigation and screen-reader support. Captions and transcripts for media. A checker that flags accessibility gaps in courses before they go live.
         </Card>
-        <Card title="Instracta Research Central" chip="Moodle plugin · In development" actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
+        <Card title="Instracta Research Central" chip="Moodle plugin · In development" visual={<MiniStages stages={["Proposal","Supervision","Review","Submission"]} active={1} />} actions={<Btn to="/contact?topic=products" ghost>Join the waitlist</Btn>}>
           Manages thesis and dissertation supervision for universities and colleges, from proposal to submission, inside Moodle.
         </Card>
       </div>
