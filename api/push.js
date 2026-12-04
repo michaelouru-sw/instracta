@@ -73,7 +73,7 @@ export default handler(async (req, b) => {
     return { ok: true };
   }
   if (b.action === 'test') {
-    await sendTo(db, actor, { title: 'Instracta Mail', body: 'Notifications are on.', url: '/portal/mail', tag: 'test' });
+    await sendTo(db, actor, { title: 'Instracta', body: 'Notifications are on.', url: '/portal', tag: 'test', badge: (await badgeFor(db, actor, role)) || 1 });
     return { ok: true, role };
   }
   throw new HttpError(400, 'Unknown action');

@@ -27,7 +27,7 @@ export const useOnline = () => {
   return on;
 };
 
-const BUILD = "2026-12-04.5";
+const BUILD = "2026-12-04.6";
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
@@ -46,6 +46,7 @@ export function useBadge(n) {
 // Recounted on a timer, when the app regains focus, when a push arrives and when the inbox changes.
 export function usePortalBadge(userId, role) {
   const [c, setC] = useState({ mail: 0, tickets: 0 });
+  const last = useRef({ mail: 0, tickets: 0 });
   useEffect(() => {
     if (!userId || !role) return;
     let dead = false;
@@ -62,11 +63,24 @@ export function usePortalBadge(userId, role) {
         setC(next);
         const n = next.mail + next.tickets;
         n > 0 ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.();
+        last.current = next;
+        if (document.visibilityState === "hidden") summary(next); else closeSummary();
       } catch {}
+    };
+    // Android launchers show the icon dot or number from notifications in the tray: while the app is in the
+    // background keep one quiet summary notification there, and remove it the moment the app is opened.
+    const reg = () => navigator.serviceWorker?.getRegistration("/");
+    const closeSummary = async () => { try { (await (await reg())?.getNotifications({ tag: "unread-summary" }))?.forEach((x) => x.close()); } catch {} };
+    const summary = async (k) => {
+      const n = k.mail + k.tickets;
+      if (!n) return closeSummary();
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      const parts = [k.mail ? `${k.mail} unread email${k.mail > 1 ? "s" : ""}` : "", k.tickets ? `${k.tickets} ticket${k.tickets > 1 ? "s" : ""} waiting` : ""].filter(Boolean);
+      try { (await reg())?.showNotification("Instracta", { body: parts.join(" · "), tag: "unread-summary", silent: true, icon: "/logo192.png", badge: "/logo192.png", data: { url: "/portal" } }); } catch {}
     };
     run();
     const iv = setInterval(run, 60000);
-    const vis = () => document.visibilityState === "visible" && run();
+    const vis = () => { if (document.visibilityState === "visible") { closeSummary(); run(); } else summary(last.current); };
     const onMsg = (e) => { if (e.data?.type === "badge" || e.data?.type === "mail") run(); };
     document.addEventListener("visibilitychange", vis);
     window.addEventListener("focus", run);
