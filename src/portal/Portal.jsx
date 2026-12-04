@@ -4,7 +4,7 @@ import { Loader2, LogOut, Home } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "./registry";
 import { Badge, cx } from "./ui";
-import { usePwa } from "./pwa";
+import { usePwa, usePortalBadge } from "./pwa";
 
 const Spinner = () => <div className="py-24 flex justify-center text-[#a1a1a6]"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
@@ -12,6 +12,7 @@ export default function Portal() {
   const { user, profile, role, org, loading, signOut, supabaseConfigured } = useAuth();
   const loc = useLocation();
   usePwa();
+  const counts = usePortalBadge(user?.id, role);
 
   if (!supabaseConfigured) return <Notice title="Accounts are not switched on yet" body="This site needs its Supabase keys (see the README) before sign-in works." />;
   if (loading) return <div className="min-h-screen"><Spinner /></div>;
@@ -25,6 +26,7 @@ export default function Portal() {
   const matches = nav.filter((r) => (r.path === "" ? here === "" : here === r.path || here.startsWith(`${r.path}/`)));
   const best = matches.sort((x, y) => y.path.length - x.path.length)[0];
   const activeNav = (r) => r === best;
+  const navCount = (r) => (r.label === "Inbox" ? counts.mail : r.path === "support" ? counts.tickets : 0);
 
   return (
     <div style={{ paddingTop: "env(safe-area-inset-top)" }} className="portal-app min-h-screen bg-[#f5f5f7] lg:flex">
@@ -40,7 +42,10 @@ export default function Portal() {
             <NavLink to={`/portal/${r.path}`.replace(/\/$/, "")} end
               className={cx("flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 whitespace-nowrap rounded-xl px-3 lg:px-3.5 min-w-[76px] lg:min-w-0 h-14 lg:h-11 text-[11px] lg:text-[14px] font-medium transition-colors shrink-0",
                 activeNav(r) ? "text-[#1A2B4A] font-semibold lg:bg-[#1A2B4A] lg:text-white" : "text-[#6e6e73] lg:text-[#424245] lg:hover:bg-black/[.05]")}>
-              <r.icon className="w-[22px] h-[22px] lg:w-[18px] lg:h-[18px]" />{r.label}
+              <span className="relative"><r.icon className="w-[22px] h-[22px] lg:w-[18px] lg:h-[18px]" />
+                {navCount(r) > 0 && <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#ff3b30] text-white text-[10px] font-semibold leading-4 text-center lg:hidden">{navCount(r) > 99 ? "99+" : navCount(r)}</span>}
+              </span>{r.label}
+              {navCount(r) > 0 && <span className="hidden lg:inline ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-[#ff3b30] text-white text-[11px] font-semibold leading-5 text-center">{navCount(r) > 99 ? "99+" : navCount(r)}</span>}
             </NavLink>
             </Fragment>
           ))}

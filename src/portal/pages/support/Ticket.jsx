@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
-import { useOne, useRows, useRefresh, save, day } from "../../data";
+import { useOne, useRows, useRefresh, save, day, adminApi } from "../../data";
 import { Panel, Badge, Btn, inputCls, ErrorLine, cx } from "../../ui";
 import { CATEGORIES, statusTone } from "./Tickets";
 
@@ -22,10 +22,10 @@ export default function Ticket() {
 
   const send = async (e) => {
     e.preventDefault(); setBusy(true); setErr(null);
-    try { await save("ticket_messages", { ticket_id: id, body, internal: isAdmin && internal }); setBody(""); setInternal(false); await refresh(); }
+    try { await save("ticket_messages", { ticket_id: id, body, internal: isAdmin && internal }); adminApi("push", { action: "notify_ticket", ticket: id, internal: isAdmin && internal }).catch(() => {}); window.dispatchEvent(new Event("portal-badge")); setBody(""); setInternal(false); await refresh(); }
     catch (x) { setErr(x); } finally { setBusy(false); }
   };
-  const setStatus = async (status) => { try { await save("tickets", { status }, id); refresh(); } catch (x) { setErr(x); } };
+  const setStatus = async (status) => { try { await save("tickets", { status }, id); refresh(); window.dispatchEvent(new Event("portal-badge")); } catch (x) { setErr(x); } };
   const closed = k.status === "closed";
 
   return (

@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { PageTitle, Panel, Field, inputCls, Btn, Badge } from "../../ui";
 import { ROLES } from "../../registry";
+import { PwaBar } from "../../pwa";
 
 export default function Settings() {
   const { user, profile, org, role, refresh, sendReset } = useAuth();
@@ -23,6 +24,10 @@ export default function Settings() {
     <>
       <PageTitle title="Settings" sub="Your account details." />
       <div className="grid lg:grid-cols-2 gap-5 max-w-4xl">
+        <Panel title="App and alerts">
+          <p className="text-[13px] text-[#6e6e73] mb-3">Install Instracta on your home screen and switch on alerts to get a count on the app icon for new mail and support replies.</p>
+          <PwaBar boxes={[]} />
+        </Panel>
         <Panel title="Profile">
           <form onSubmit={saveName} className="space-y-4">
             <Field label="Full name"><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>

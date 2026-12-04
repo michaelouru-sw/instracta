@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
-import { useRows, useRefresh, save, day } from "../../data";
+import { useRows, useRefresh, save, day, adminApi } from "../../data";
 import { PageTitle, Panel, DataTable, useList, Badge, Btn, Modal, Field, inputCls, ErrorLine, cx } from "../../ui";
 
 export const CATEGORIES = { licence: "Licence or activation", billing: "Billing or invoice", technical: "Something is not working", account: "My account", other: "Something else" };
@@ -20,6 +20,7 @@ function NewTicket({ onClose, onDone }) {
     try {
       const t = await save("tickets", { org_id: org.id, subject: f.subject, category: f.category, priority: f.priority });
       await save("ticket_messages", { ticket_id: t.id, body: f.body });
+      adminApi("push", { action: "notify_ticket", ticket: t.id, is_new: true }).catch(() => {});
       onDone(t);
     } catch (x) { setErr(x); setBusy(false); }
   };

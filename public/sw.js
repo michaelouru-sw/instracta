@@ -2,7 +2,7 @@
 // - keeps the app shell available offline (mail data, sign-in and /api are never cached)
 // - shows push notifications with Archive / Mark read actions, a badge count and quiet-hours support
 // - tells open windows to refresh the moment new mail arrives
-const CACHE = 'instracta-mail-v3';
+const CACHE = 'instracta-mail-v4';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.add('/index.html')).catch(() => {})); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('message', (e) => { if (e.data === 'skip') self.skipWaiting(); });
@@ -23,9 +23,10 @@ self.addEventListener('push', (e) => {
     if (self.navigator && self.navigator.setAppBadge && d.badge != null) { try { await self.navigator.setAppBadge(d.badge); } catch {} }
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     cs.forEach((c) => c.postMessage({ type: 'mail' }));
+    cs.forEach((c) => c.postMessage({ type: 'badge' }));
     // an open, visible window already shows the new mail: skip the banner
     if (cs.some((c) => c.visibilityState === 'visible' && c.focused)) return;
-    await self.registration.showNotification(d.title || 'Instracta Mail', {
+    await self.registration.showNotification(d.title || 'Instracta', {
       body: d.body || '', icon: '/logo192.png', badge: '/logo192.png', tag: d.tag, renotify: !!d.tag, silent: !!d.silent, actions,
       data: { url: d.url || '/portal/mail', mail: d.mail, toks: d.toks },
     });

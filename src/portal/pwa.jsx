@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, BellOff, Download, WifiOff, RefreshCw, Send, SlidersHorizontal } from "lucide-react";
 import { adminApi, useRefresh } from "./data";
+import { supabase } from "@/lib/supabase";
 import { Modal, Btn } from "./ui";
 import { idbGet, idbSet } from "./offline";
 
@@ -34,9 +35,45 @@ const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = a
 export function useBadge(n) {
   useEffect(() => {
     document.title = n > 0 ? `(${n}) Instracta Mail` : "Instracta Mail";
-    try { n > 0 ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.(); } catch {}
+    window.dispatchEvent(new Event("portal-badge"));
   }, [n]);
-  useEffect(() => () => { document.title = "Instracta"; try { navigator.clearAppBadge?.(); } catch {} }, []);
+  useEffect(() => () => { document.title = "Instracta"; }, []);
+}
+
+// The number on the app icon, for the whole portal: unread mail plus support tickets waiting on this person.
+// Admins: customer messages awaiting a reply. Everyone else: replies from Instracta on their own tickets.
+// Recounted on a timer, when the app regains focus, when a push arrives and when the inbox changes.
+export function usePortalBadge(userId, role) {
+  const [c, setC] = useState({ mail: 0, tickets: 0 });
+  useEffect(() => {
+    if (!userId || !role) return;
+    let dead = false;
+    const run = async () => {
+      try {
+        const mailQ = supabase.from("mk_mail").select("id", { count: "exact", head: true }).eq("direction", "in").eq("is_read", false).eq("archived", false).eq("spam", false).eq("trashed", false);
+        const tq = supabase.from("tickets").select("id", { count: "exact", head: true });
+        const [m, t] = await Promise.all([
+          role === "admin" || role === "staff" ? mailQ : Promise.resolve({ count: 0 }),
+          role === "admin" ? tq.eq("status", "open") : tq.eq("status", "pending").eq("created_by", userId),
+        ]);
+        if (dead) return;
+        const next = { mail: m.count || 0, tickets: t.count || 0 };
+        setC(next);
+        const n = next.mail + next.tickets;
+        n > 0 ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.();
+      } catch {}
+    };
+    run();
+    const iv = setInterval(run, 60000);
+    const vis = () => document.visibilityState === "visible" && run();
+    const onMsg = (e) => { if (e.data?.type === "badge" || e.data?.type === "mail") run(); };
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("focus", run);
+    window.addEventListener("portal-badge", run);
+    navigator.serviceWorker?.addEventListener("message", onMsg);
+    return () => { dead = true; clearInterval(iv); document.removeEventListener("visibilitychange", vis); window.removeEventListener("focus", run); window.removeEventListener("portal-badge", run); navigator.serviceWorker?.removeEventListener("message", onMsg); };
+  }, [userId, role]);
+  return c;
 }
 
 // ---------------------------------------------------------------- offline outbox

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import * as webpush from 'web-push';
-import { requireUser, handler, HttpError } from './_lib.js';
+import { requireUser, handler, HttpError, admin } from './_lib.js';
 
 // Browser push for the Instracta Mail app: subscriptions, per-person settings, and one-tap
 // notification actions (archive / mark read) that work without opening the app.
@@ -26,7 +26,21 @@ export default handler(async (req, b) => {
     return { ok: true };
   }
 
-  const { db, actor, role } = await requireUser(req);
+  // Any active signed-in person can turn alerts on (staff for mail, everyone for support tickets).
+  const token = String(req.headers.authorization || '').replace(/^Bearer /, '');
+  if (!token) throw new HttpError(401, 'Not signed in');
+  const db = admin();
+  const { data: au, error: ae } = await db.auth.getUser(token);
+  if (ae || !au?.user) throw new HttpError(401, 'Invalid session');
+  const { data: me } = await db.from('profiles').select('id, role, status').eq('id', au.user.id).maybeSingle();
+  if (!me || me.status !== 'active') throw new HttpError(403, 'No access');
+  const actor = me.id, role = me.role;
+
+  if (b.action === 'notify_ticket') {
+    if (!/^[0-9a-f-]{36}$/i.test(b.ticket || '')) throw new HttpError(400, 'Bad ticket');
+    await notifyTicket(db, { ticketId: b.ticket, actor, role, isNew: !!b.is_new, internal: !!b.internal });
+    return { ok: true };
+  }
   if (b.action === 'subscribe') {
     if (!ready()) throw new HttpError(500, 'Push is not configured on the server yet');
     const s = b.sub || {};
@@ -96,16 +110,52 @@ export async function notifyMail(db, { mailboxIds, mailId, title, body, tag }) {
   for (const uid of viewers) {
     const p = (prefs || []).find((x) => x.user_id === uid);
     if (p && (p.enabled === false || mailboxIds.every((m) => (p.muted_mailboxes || []).includes(m)))) continue;
-    let q = db.from('mk_mail').select('id', { count: 'exact', head: true }).eq('direction', 'in').eq('is_read', false).eq('archived', false).eq('spam', false).eq('trashed', false);
-    if (!admins.has(uid)) {
-      const mine = (mem || []).filter((m) => m.user_id === uid).map((m) => m.mailbox_id);
-      if (!mine.length) continue;
-      q = q.in('mailbox_id', mine);
-    }
-    const { count } = await q;
+    if (!admins.has(uid) && !(mem || []).some((m) => m.user_id === uid)) continue;
+    const count = await badgeFor(db, uid, admins.has(uid) ? 'admin' : 'staff', mem);
     await sendTo(db, uid, {
       title, body, tag, url: '/portal/mail', badge: count || 1, mail: mailId,
       toks: { archive: tok(mailId, 'archive', exp), read: tok(mailId, 'read', exp) },
+    }, p);
+  }
+}
+
+// The number on the app icon: unread mail the person can see, plus support tickets waiting on them
+// (admins: customer messages awaiting a reply; everyone else: replies from Instracta on their own tickets).
+async function badgeFor(db, uid, role, mem) {
+  let n = 0;
+  let mine = null;
+  if (role !== 'admin') {
+    if (!mem) ({ data: mem } = await db.from('mk_mailbox_members').select('user_id, mailbox_id').eq('user_id', uid));
+    mine = (mem || []).filter((m) => m.user_id === uid).map((m) => m.mailbox_id);
+  }
+  if (role === 'admin' || (mine && mine.length)) {
+    let q = db.from('mk_mail').select('id', { count: 'exact', head: true }).eq('direction', 'in').eq('is_read', false).eq('archived', false).eq('spam', false).eq('trashed', false);
+    if (mine) q = q.in('mailbox_id', mine);
+    n += (await q).count || 0;
+  }
+  const t = db.from('tickets').select('id', { count: 'exact', head: true });
+  n += (role === 'admin' ? await t.eq('status', 'open') : await t.eq('status', 'pending').eq('created_by', uid)).count || 0;
+  return n;
+}
+
+// A ticket was raised or answered: tell the other side.
+async function notifyTicket(db, { ticketId, actor, role, isNew, internal }) {
+  if (!ready() || internal) return;
+  const { data: t } = await db.from('tickets').select('id, number, subject, created_by, org_id').eq('id', ticketId).maybeSingle();
+  if (!t) return;
+  const staffSide = role === 'admin';
+  if (!staffSide && t.created_by !== actor) throw new HttpError(403, 'Not your ticket');
+  let to;
+  if (staffSide) to = t.created_by === actor ? [] : [t.created_by];
+  else { const { data: a } = await db.from('profiles').select('id').eq('role', 'admin').eq('status', 'active'); to = (a || []).map((x) => x.id); }
+  const { data: prefs } = await db.from('push_prefs').select('*').in('user_id', to);
+  for (const uid of to) {
+    const p = (prefs || []).find((x) => x.user_id === uid);
+    if (p && p.enabled === false) continue;
+    const badge = await badgeFor(db, uid, staffSide ? 'user' : 'admin');
+    await sendTo(db, uid, {
+      title: staffSide ? 'Instracta replied to your ticket' : (isNew ? 'New support ticket' : 'Ticket reply'),
+      body: `${t.number}: ${t.subject}`.slice(0, 120), tag: 'ticket-' + t.id, url: '/portal/support/' + t.id, badge: badge || 1,
     }, p);
   }
 }
