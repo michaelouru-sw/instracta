@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import FooterSignup from "@/components/site/FooterSignup";
 import { useScrolled } from "@/components/site/motion";
 import Lenis from "lenis";
+import { Analytics } from "@vercel/analytics/react";
 
 const navLinks = [
   { label: "Initiatives", href: "/initiatives" },
@@ -98,6 +99,7 @@ export default function Layout({ children }) {
       </nav>
 
       <main key={location.pathname} className="page-in">{children}</main>
+      <Analytics />
 
       <footer className="bg-[#f5f5f7] text-[#515154] text-[13px] border-t border-black/[.06]">
         <div className="max-w-6xl mx-auto px-6 py-12">
