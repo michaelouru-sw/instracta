@@ -61,9 +61,10 @@ const STATIC = [
   ["/privacy", "Privacy Policy | Instracta", "How Instracta collects, uses and protects personal data, and the choices you have.", "WebPage", []],
   ["/terms", "Terms of Use | Instracta", "Terms for using instracta.com, Instracta Author licences and the free Instracta theme.", "WebPage", []],
   ["/refunds", "Refund Policy | Instracta", "14-day refunds on Instracta Author licences, how renewals and refunds work.", "WebPage", []],
+  ["/help/connect-claude", "Connect Instracta Author to Claude | Help", "Step-by-step: connect Instracta Author to Claude Desktop or Claude Code on Windows and Mac, with fixes for common problems.", "WebPage", []],
   ["/contact", "Contact Instracta | Nairobi, Kenya", `Talk to Instracta about eLearning, Moodle, funding or partnerships. Email ${CONTACT_EMAIL} or use the form. Eagle House, Ndemi Road, Kilimani, Nairobi.`, "ContactPage", []],
 ];
-const NAMES = { "/about": "About", "/initiatives": "Initiatives", "/products": "Products", "/author": "Instracta Author", "/services": "Services", "/work": "Sample work", "/funders": "For funders", "/research": "Research", "/theme": "Free Moodle theme", "/commitments": "Commitments", "/contact": "Contact", "/privacy": "Privacy", "/terms": "Terms", "/refunds": "Refunds" };
+const NAMES = { "/about": "About", "/initiatives": "Initiatives", "/products": "Products", "/author": "Instracta Author", "/services": "Services", "/work": "Sample work", "/funders": "For funders", "/research": "Research", "/theme": "Free Moodle theme", "/commitments": "Commitments", "/contact": "Contact", "/privacy": "Privacy", "/terms": "Terms", "/refunds": "Refunds", "/help/connect-claude": "Connect to Claude" };
 
 const paperMeta = (p) => {
   const path = `/research/${p.slug}`;
