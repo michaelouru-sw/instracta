@@ -23,7 +23,7 @@ export default function InvoiceView() {
   if (!i) return <p className="text-[#6e6e73]">Invoice not found.</p>;
   return (
     <>
-      <style>{`@media print { aside, .no-print { display:none !important } main { padding:0 !important; max-width:none !important } body { background:#fff !important } }`}</style>
+      <style>{`@page { size: A4; margin: 0 } @media print { article { padding: 20mm 18mm !important; box-shadow: none !important; border-radius: 0 !important; max-width: none !important } aside, .no-print { display:none !important } main { padding:0 !important; max-width:none !important } body { background:#fff !important } }`}</style>
       <div className="no-print flex items-center justify-between mb-6">
         <Link to=".." relative="path" onClick={(e) => { e.preventDefault(); history.back(); }} className="inline-flex items-center gap-2 text-sm text-[#6e6e73] hover:text-black"><ArrowLeft className="w-4 h-4" />Back</Link>
         <div className="flex flex-wrap gap-2">
