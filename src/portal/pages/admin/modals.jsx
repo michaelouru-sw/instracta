@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { useRows, adminApi, money2, save } from "../../data";
+import { useRows, useOne, adminApi, money2, save } from "../../data";
 import { Modal, Field, inputCls, Btn, ErrorLine, cx } from "../../ui";
 import { KeyCell } from "../subscriber/Keys";
 
@@ -166,7 +166,7 @@ function ClientPicker({ value, onChange }) {
   );
 }
 
-export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, onClose, onDone }) {
+export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, invoiceId, onClose, onDone }) {
   const { user } = useAuth();
   const plans = useRows("plans", { order: ["price_cents", true], size: 20 });
   const cfg = useRows("billing_settings", { size: 1, order: ["id", true] });
@@ -187,8 +187,24 @@ export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, onClose, o
   const [notes, setNotes] = useState("Payment details\nAccount name: INSTRACTA ELEARNING SOLUTIONS\nAccount number: 1013620758 (KES)\nCustomer number: 1257411\nBank: NCBA\nBank code: 07000\nBranch code: 123\nSwift code: CBAFKENX\nPlease quote the invoice number as the payment reference.");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
-  const loaded = useRef(false);
-  const refEdited = useRef(false);
+  const loaded = useRef(!!invoiceId);        // editing: keep the invoice's own values, not the defaults
+  const refEdited = useRef(!!invoiceId);
+  const editing = useOne("invoices", invoiceId, "*, org:organisations(id, name, contact_email, country), client:clients(*)");
+  const editItems = useRows("invoice_items", { filters: [["invoice_id", "eq", invoiceId || "00000000-0000-0000-0000-000000000000"]], order: ["description", true], size: 200 });
+  const hydrated = useRef(false);
+  useEffect(() => {
+    const i = editing.data;
+    if (!invoiceId || !i || !editItems.data || hydrated.current) return; hydrated.current = true;
+    setKind(i.kind); setTarget(i.client_id ? "client" : "org");
+    setTo(i.client ? { ...i.client, _kind: "client" } : i.org ? { ...i.org, _kind: "org" } : null);
+    setTitle(i.title || ""); setReference(i.reference || ""); setCurrency(i.currency || "USD");
+    setIssued(String(i.issued_at).slice(0, 10)); setDue(String(i.due_at).slice(0, 10));
+    setDiscount(i.discount_cents ? String(i.discount_cents / 100) : "");
+    setTaxOn(Number(i.tax_rate) > 0); setTaxRate(String(Number(i.tax_rate) || 16)); setTaxLabel(i.tax_label || "VAT");
+    setNotes(i.notes || "");
+    const rows = editItems.data.rows || [];
+    setLines(rows.length ? rows.map((r) => ({ id: r.id, description: r.description, qty: Number(r.qty), unit: r.unit || "", price: r.unit_cents / 100 })) : [{ ...blank }]);
+  }, [editing.data, editItems.data]);
   useEffect(() => {      // auto-number: PO-<year>-0001, next after the highest used this year; stays editable
     const yr = new Date().getFullYear(), pre = `PO-${yr}-`;
     supabase.from("invoices").select("reference").like("reference", `${pre}%`).order("reference", { ascending: false }).limit(1).then(({ data }) => {
@@ -219,17 +235,27 @@ export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, onClose, o
     if (!valid.length) return setErr(new Error("Add at least one line with a description and price."));
     if (due < issued) return setErr(new Error("The due date is before the issue date."));
     run(async () => {
-      const row = { org_id: to._kind === "org" ? to.id : null, client_id: to._kind === "client" ? to.id : null, kind, title: title.trim() || null, reference: reference.trim() || null, currency, status, issued_at: issued, due_at: due, notes, discount_cents: disc, tax_label: taxLabel || "VAT", tax_rate: taxOn ? Number(taxRate || 0) : 0, created_by: user.id };
-      const { data: inv, error } = await supabase.from("invoices").insert(row).select("id").single();
+      const row = { org_id: to._kind === "org" ? to.id : null, client_id: to._kind === "client" ? to.id : null, kind, title: title.trim() || null, reference: reference.trim() || null, currency, status, issued_at: issued, due_at: due, notes, discount_cents: disc, tax_label: taxLabel || "VAT", tax_rate: taxOn ? Number(taxRate || 0) : 0 };
+      const mk = (id) => valid.map((l) => ({ invoice_id: id, description: l.description, qty: Number(l.qty) || 1, unit: l.unit || null, unit_cents: Math.round(Number(l.price) * 100) }));
+      if (invoiceId) {     // edit a draft: add the new lines, drop the old ones, then save the invoice (totals recalculate)
+        const oldIds = (editItems.data?.rows || []).map((r) => r.id);
+        const { error: e1 } = await supabase.from("invoice_items").insert(mk(invoiceId));
+        if (e1) throw e1;
+        if (oldIds.length) { const { error: e3 } = await supabase.from("invoice_items").delete().in("id", oldIds); if (e3) throw e3; }
+        const { error: e4 } = await supabase.from("invoices").update(row).eq("id", invoiceId).eq("status", "draft");
+        if (e4) throw e4;
+        return;
+      }
+      const { data: inv, error } = await supabase.from("invoices").insert({ ...row, created_by: user.id }).select("id").single();
       if (error) throw error;
-      const { error: e2 } = await supabase.from("invoice_items").insert(valid.map((l) => ({ invoice_id: inv.id, description: l.description, qty: Number(l.qty) || 1, unit: l.unit || null, unit_cents: Math.round(Number(l.price) * 100) })));
+      const { error: e2 } = await supabase.from("invoice_items").insert(mk(inv.id));
       if (e2) { await supabase.from("invoices").delete().eq("id", inv.id); throw e2; }
     }, setBusy, setErr, () => { onDone?.(); onClose(); });
   };
   const money = (c) => money2(c, currency);
 
   return (
-    <Modal wide title="New invoice" onClose={onClose}>
+    <Modal wide title={invoiceId ? "Edit draft invoice" : "New invoice"} onClose={onClose}>
       <form className="space-y-5">
         <div>
           <p className="text-[13px] font-medium text-[#424245] mb-2">What are you invoicing?</p>

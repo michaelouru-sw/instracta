@@ -23,6 +23,7 @@ import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import AuthCallback from '@/pages/AuthCallback'
 import SetPassword from '@/pages/SetPassword'
+import VerifyInvoice from '@/pages/VerifyInvoice'
 import Portal from '@/portal/Portal'
 import SeoManager from '@/seo/SeoManager'
 import { FunnelPage, FormPage, OfferPage } from '@/pages/MarketingPublic'
@@ -67,6 +68,7 @@ export function AppRoutes() {
             <Route path="/signup" element={<Signup />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/set-password" element={<SetPassword />} />
+            <Route path="/verify/:token" element={<VerifyInvoice />} />
             <Route path="/portal/*" element={<Portal />} />
             {/* old Builder addresses */}
             {['/dashboard', '/account', '/onboarding', '/new-course'].map((p) => <Route key={p} path={p} element={<Navigate to="/portal" replace />} />)}
