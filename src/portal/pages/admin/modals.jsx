@@ -184,10 +184,19 @@ export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, onClose, o
   const [taxOn, setTaxOn] = useState(false);
   const [taxRate, setTaxRate] = useState("16");
   const [taxLabel, setTaxLabel] = useState("VAT");
-  const [notes, setNotes] = useState("Payment by bank transfer or M-Pesa. Please quote the invoice number.");
+  const [notes, setNotes] = useState("Payment details\nAccount name: INSTRACTA ELEARNING SOLUTIONS\nAccount number: 1013620758 (KES)\nCustomer number: 1257411\nBank: NCBA\nBank code: 07000\nBranch code: 123\nSwift code: CBAFKENX\nPlease quote the invoice number as the payment reference.");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const loaded = useRef(false);
+  const refEdited = useRef(false);
+  useEffect(() => {      // auto-number: PO-<year>-0001, next after the highest used this year; stays editable
+    const yr = new Date().getFullYear(), pre = `PO-${yr}-`;
+    supabase.from("invoices").select("reference").like("reference", `${pre}%`).order("reference", { ascending: false }).limit(1).then(({ data }) => {
+      if (refEdited.current) return;
+      const last = parseInt((data?.[0]?.reference || "").slice(pre.length), 10);
+      setReference(pre + String((Number.isFinite(last) ? last : 0) + 1).padStart(4, "0"));
+    });
+  }, []);
   useEffect(() => {      // pull defaults from Billing details once
     if (!st || loaded.current) return; loaded.current = true;
     if (!fixedClient) setCurrency(st.default_currency || "USD");
@@ -240,7 +249,7 @@ export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, onClose, o
         </div>
         <div className="grid sm:grid-cols-[1.4fr_1fr_90px] gap-4">
           <Field label="Invoice title" hint="Optional, e.g. “LMS audit, phase 1”"><input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} /></Field>
-          <Field label="PO or contract ref"><input value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} /></Field>
+          <Field label="PO number" hint="Auto-numbered, you can edit it"><input value={reference} onChange={(e) => { refEdited.current = true; setReference(e.target.value); }} className={inputCls} /></Field>
           <Field label="Currency"><select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
         </div>
         <div>

@@ -71,18 +71,22 @@ create table if not exists billing_settings (
   email          text,
   phone          text,
   tax_pin        text,
-  payment_info   text not null default E'Payment by bank transfer or M-Pesa. Please quote the invoice number.',
+  payment_info   text not null default E'Payment details\nAccount name: INSTRACTA ELEARNING SOLUTIONS\nAccount number: 1013620758 (KES)\nCustomer number: 1257411\nBank: NCBA\nBank code: 07000\nBranch code: 123\nSwift code: CBAFKENX\nPlease quote the invoice number as the payment reference.',
   default_terms_days int not null default 14,
   default_tax_rate   numeric not null default 0,
   default_currency   text not null default 'USD',
   footer         text
 );
 insert into billing_settings (id) values (1) on conflict do nothing;
+update billing_settings set payment_info = E'Payment details\nAccount name: INSTRACTA ELEARNING SOLUTIONS\nAccount number: 1013620758 (KES)\nCustomer number: 1257411\nBank: NCBA\nBank code: 07000\nBranch code: 123\nSwift code: CBAFKENX\nPlease quote the invoice number as the payment reference.' where id = 1 and payment_info like 'Payment by bank transfer%';
 
 alter table clients enable row level security;
 alter table billing_settings enable row level security;
+drop policy if exists "clients admin" on clients;
 create policy "clients admin" on clients for all using (is_admin()) with check (is_admin());
+drop policy if exists "billing settings read" on billing_settings;
 create policy "billing settings read" on billing_settings for select using (auth.uid() is not null);   -- printed on invoices subscribers can open
+drop policy if exists "billing settings write" on billing_settings;
 create policy "billing settings write" on billing_settings for all using (is_admin()) with check (is_admin());
 
 drop trigger if exists audit_clients on clients;
