@@ -6,8 +6,9 @@ import { supabase } from "@/lib/supabase";
 export async function listRows(table, { select = "*", filters = [], search = "", searchCols = [], order = ["created_at", false], page = 0, size = 20 } = {}) {
   let q = supabase.from(table).select(select, { count: "exact" });
   for (const [col, op, val] of filters) q = q[op](col, val);
-  const s = search.trim().replace(/[,()*%]/g, " ");
-  if (s && searchCols.length) q = q.or(searchCols.map((c) => `${c}.ilike.%${s}%`).join(","));
+  // every word must match somewhere (any column), so "acme nairobi" finds Acme Ltd in Nairobi
+  const words = search.replace(/[,()*%\\]/g, " ").split(/\s+/).filter(Boolean);
+  if (searchCols.length) for (const w of words) q = q.or(searchCols.map((c) => `${c}.ilike.%${w}%`).join(","));
   if (order) q = q.order(order[0], { ascending: order[1] });
   q = q.range(page * size, page * size + size - 1);
   const { data, error, count } = await q;

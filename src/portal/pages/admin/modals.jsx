@@ -145,17 +145,21 @@ export function ClientModal({ client, onClose, onDone }) {
 // Type-ahead client picker with "new client" built in.
 function ClientPicker({ value, onChange }) {
   const [q, setQ] = useState("");
+  const [dq, setDq] = useState("");
   const [adding, setAdding] = useState(false);
-  const res = useRows("clients", { search: q, searchCols: ["name", "email", "contact_name"], order: ["name", true], size: 6 });
+  useEffect(() => { const t = setTimeout(() => setDq(q), 250); return () => clearTimeout(t); }, [q]);   // wait for a pause in typing
+  const res = useRows("clients", { search: dq, searchCols: ["name", "contact_name", "email", "phone", "city", "tax_pin"], order: ["name", true], size: 8 });
   if (value) return (
     <div className="flex items-center justify-between min-h-11 rounded-xl bg-[#f5f5f7] px-3.5 py-2"><span><span className="font-medium">{value.name}</span>{value.email && <span className="block text-[12px] text-[#6e6e73]">{value.email}</span>}</span><button type="button" onClick={() => onChange(null)} className="text-sm text-[#6e6e73] hover:underline">Change</button></div>
   );
   return (
     <div>
-      <div className="flex gap-2"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients" className={inputCls} /><Btn type="button" variant="ghost" className="shrink-0" onClick={() => setAdding(true)}><Plus className="w-4 h-4" />New</Btn></div>
+      <div className="flex gap-2"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, contact, email or city" className={inputCls} /><Btn type="button" variant="ghost" className="shrink-0" onClick={() => setAdding(true)}><Plus className="w-4 h-4" />New</Btn></div>
       <ul className="mt-2 max-h-40 overflow-auto rounded-xl ring-1 ring-black/[.06]">
         {(res.data?.rows || []).map((c) => <li key={c.id}><button type="button" onClick={() => onChange({ ...c, _kind: "client" })} className="w-full text-left px-3.5 py-2.5 hover:bg-[#f5f5f7] text-[14px]">{c.name} <span className="text-[#a1a1a6]">{c.email || c.city || ""}</span></button></li>)}
-        {!res.isLoading && !(res.data?.rows || []).length && <li className="px-3.5 py-3 text-sm text-[#86868b]">No client found. Use New to add one.</li>}
+        {res.isError && <li className="px-3.5 py-3 text-sm text-red-600">Could not load clients: {res.error?.message}</li>}
+        {res.isLoading && <li className="px-3.5 py-3 text-sm text-[#86868b]">Searching…</li>}
+        {!res.isLoading && !res.isError && !(res.data?.rows || []).length && <li className="px-3.5 py-3 text-sm text-[#86868b]">{q.trim() ? `No client matches “${q.trim()}”. Use New to add one.` : "No clients yet. Use New to add one."}</li>}
       </ul>
       {adding && <ClientModal onClose={() => setAdding(false)} onDone={(c) => { setAdding(false); if (c) onChange({ ...c, _kind: "client" }); }} />}
     </div>
