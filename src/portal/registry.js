@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { LayoutDashboard, Users, Receipt, KeyRound, ScrollText, Settings, BarChart3, FileText, HeartHandshake, LifeBuoy, Megaphone, Contact, Mail, Workflow, Ticket as TicketIcon, Rocket, Inbox as InboxIcon, Filter, FormInput, ListFilter } from "lucide-react";
+import { Building2, LayoutDashboard, Users, Receipt, KeyRound, ScrollText, Settings, BarChart3, FileText, HeartHandshake, LifeBuoy, Megaphone, Contact, Mail, Workflow, Ticket as TicketIcon, Rocket, Inbox as InboxIcon, Filter, FormInput, ListFilter } from "lucide-react";
 
 // THE place that decides what each role can open. To add a role: add a row to `roles` in the
 // database (supabase/migrations), then add its entry here. Pages are code-split per screen, so a
@@ -46,6 +46,7 @@ export const ROLES = {
       { path: "funders/:id", component: page(() => import("./pages/admin/OrgDetail")), props: { type: "funder" }, nav: "funders" },
       { path: "subscribers", label: "Subscribers", icon: Users, component: page(() => import("./pages/admin/Orgs")), props: { type: "subscriber" } },
       { path: "subscribers/:id", component: page(() => import("./pages/admin/OrgDetail")), props: { type: "subscriber" }, nav: "subscribers" },
+      { path: "clients", label: "Clients", icon: Building2, component: page(() => import("./pages/admin/Clients")) },
       { path: "invoices", label: "Invoices", icon: Receipt, component: page(() => import("./pages/admin/Invoices")) },
       { path: "invoices/:id", component: InvoiceView, nav: "invoices" },
       { path: "keys", label: "Activation keys", icon: KeyRound, component: page(() => import("./pages/admin/Keys")) },

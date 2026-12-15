@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bold, Italic, Underline, Link2, List, ListOrdered, Paperclip, Send, X, Minus, Trash2, Maximize2 } from "lucide-react";
+import { Bold, Italic, Underline, Link2, List, ListOrdered, Paperclip, Send, X, Minus, Trash2, Maximize2, MoreHorizontal } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { save, remove } from "../../../data";
 import { cx } from "../../../ui";
@@ -31,7 +31,7 @@ function Chips({ label, value, onChange, autoFocus }) {
         ))}
         <input autoFocus={autoFocus} value={txt} onChange={(e) => setTxt(e.target.value)} onBlur={() => txt && add(txt)} onPaste={(e) => { const t = e.clipboardData.getData("text"); if (/[,;\s]/.test(t.trim())) { e.preventDefault(); add(t); } }}
           onKeyDown={(e) => { if (["Enter", ",", ";", " ", "Tab"].includes(e.key) && txt.trim()) { e.preventDefault(); add(txt); } else if (e.key === "Backspace" && !txt && value.length) onChange(value.slice(0, -1)); }}
-          className="flex-1 min-w-[140px] h-8 bg-transparent outline-none text-[14px]" />
+          className="flex-1 min-w-[100px] h-8 bg-transparent outline-none text-[14px]" />
       </div>
       {!!sug.length && (
         <ul className="absolute left-14 top-full z-10 mt-1 w-72 rounded-xl bg-white shadow-xl ring-1 ring-black/10 py-1">
@@ -52,6 +52,8 @@ export default function Compose({ init, froms, signature, onClose, onSend }) {
   const [min, setMin] = useState(false);
   const [big, setBig] = useState(false);
   const [state, setState] = useState("");
+  const hasQuote = typeof init.html === "string" && /<blockquote/i.test(init.html);
+  const [qOpen, setQOpen] = useState(!hasQuote || (init.html || "").length < 1500);
   const ed = useRef(null), draft = useRef(init.draft_id || null), dirty = useRef(false), file = useRef(null);
   const sig = signature ? `<br><div data-sig style="color:#6e6e73">${signature.replace(/\n/g, "<br>")}</div>` : "";
   useEffect(() => { if (ed.current) ed.current.innerHTML = init.html != null ? init.html : `<br>${sig}`; if (!init.to?.length) return; ed.current?.focus(); }, []);
@@ -93,7 +95,7 @@ export default function Compose({ init, froms, signature, onClose, onSend }) {
   const Tb = ({ icon: I, on, t }) => <button type="button" title={t} onMouseDown={(e) => { e.preventDefault(); on(); }} className="w-8 h-8 rounded-lg hover:bg-black/[.06] flex items-center justify-center text-[#3a3a3c]"><I className="w-4 h-4" /></button>;
 
   return (
-    <div onKeyDown={key} className={cx("fixed z-50 bg-white shadow-2xl ring-1 ring-black/10 flex flex-col", big ? "inset-4 sm:inset-10 rounded-3xl" : "right-0 sm:right-6 bottom-0 w-full sm:w-[600px] rounded-t-2xl", min ? "h-12" : !big && "max-h-[88vh]")}>
+    <div onKeyDown={key} className={cx("fixed z-50 bg-white shadow-2xl ring-1 ring-black/10 flex flex-col", big ? "inset-4 sm:inset-10 rounded-3xl" : "right-0 sm:right-6 bottom-0 w-full sm:w-[600px] rounded-t-2xl", min ? "h-12" : !big && "max-h-[min(88dvh,820px)]")}>
       <header className="h-12 shrink-0 px-4 flex items-center justify-between bg-[#1A2B4A] text-white rounded-t-2xl cursor-pointer" onClick={() => setMin(!min)}>
         <span className="text-[14px] font-medium truncate">{f.subject || (init.in_reply_to ? "Reply" : "New message")}</span>
         <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -104,7 +106,7 @@ export default function Compose({ init, froms, signature, onClose, onSend }) {
       </header>
       {!min && (
         <>
-          <div className="overflow-auto flex-1 flex flex-col min-h-0">
+          <div className="shrink-0 max-h-[34dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center gap-2 border-b border-black/[.06] px-4 h-10">
               <span className="text-[13px] text-[#6e6e73] w-9">From</span>
               <select value={f.from} onChange={(e) => touch({ from: e.target.value })} className="flex-1 bg-transparent outline-none text-[14px]">{froms.map((a) => <option key={a.address} value={a.address}>{a.name ? `${a.name} <${a.address}>` : a.address}</option>)}</select>
@@ -112,10 +114,20 @@ export default function Compose({ init, froms, signature, onClose, onSend }) {
             </div>
             <Chips label="To" value={f.to} onChange={(v) => touch({ to: v })} autoFocus={!init.to?.length} />
             {showCc && <><Chips label="Cc" value={f.cc} onChange={(v) => touch({ cc: v })} /><Chips label="Bcc" value={f.bcc} onChange={(v) => touch({ bcc: v })} /></>}
-            <input value={f.subject} onChange={(e) => touch({ subject: e.target.value })} placeholder="Subject" className="h-11 px-4 border-b border-black/[.06] outline-none text-[14px] font-medium shrink-0" />
-            <div ref={ed} contentEditable suppressContentEditableWarning onInput={() => (dirty.current = true)} onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }} className="flex-1 min-h-[200px] px-4 py-3 outline-none text-[15px] leading-relaxed [&_blockquote]:border-l-2 [&_blockquote]:border-black/15 [&_blockquote]:pl-3 [&_blockquote]:text-[#6e6e73] [&_a]:text-[#1A2B4A] [&_a]:underline [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5" />
-            {!!atts.length && <div className="px-4 pb-3 flex flex-wrap gap-2">{atts.map((a, i) => <span key={i} className="inline-flex items-center gap-2 h-8 pl-3 pr-2 rounded-full bg-black/[.05] text-[13px]"><Paperclip className="w-3.5 h-3.5" />{a.filename} <span className="text-[#6e6e73]">{Math.max(1, Math.round(a.size / 1024))} KB</span><button onClick={() => setAtts(atts.filter((_, j) => j !== i))}><X className="w-3.5 h-3.5" /></button></span>)}</div>}
+            <input value={f.subject} onChange={(e) => touch({ subject: e.target.value })} placeholder="Subject" className="w-full h-11 px-4 border-b border-black/[.06] outline-none text-[14px] font-medium shrink-0" />
           </div>
+          <div className="flex-1 min-h-[160px] overflow-y-auto overscroll-contain flex flex-col">
+            <div ref={ed} contentEditable suppressContentEditableWarning onInput={() => (dirty.current = true)} onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }} className={cx("flex-auto shrink-0 min-h-[160px] px-4 py-3 outline-none text-[15px] leading-relaxed break-words [overflow-wrap:anywhere] [&_img]:max-w-full [&_table]:max-w-full [&_pre]:whitespace-pre-wrap", !qOpen && "[&_blockquote]:hidden") + " [&_blockquote]:border-l-2 [&_blockquote]:border-black/15 [&_blockquote]:pl-3 [&_blockquote]:text-[#6e6e73] [&_a]:text-[#1A2B4A] [&_a]:underline [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5"} />
+            {hasQuote && <button type="button" onClick={() => setQOpen(!qOpen)} title={qOpen ? "Hide quoted text" : "Show quoted text"} className="mx-4 mb-3 self-start inline-flex items-center gap-1 h-6 px-2 rounded-md bg-black/[.06] hover:bg-black/10 text-[#6e6e73]"><MoreHorizontal className="w-4 h-4" /></button>}
+          </div>
+          {!!atts.length && (
+            <div className="shrink-0 border-t border-black/[.06] px-4 pt-2 pb-2 bg-[#fafafa]">
+              <div className="flex items-center justify-between text-[12px] text-[#6e6e73] mb-1.5"><span>{atts.length} {atts.length === 1 ? "file" : "files"} · {(atts.reduce((n, a) => n + a.size, 0) / 1048576).toFixed(1)} of 3 MB</span><button type="button" onClick={() => setAtts([])} className="hover:text-[#b42318]">Remove all</button></div>
+              <div className="flex flex-nowrap gap-1.5 overflow-x-auto overscroll-contain pb-1">
+                {atts.map((a, i) => <span key={i} title={a.filename} className="inline-flex items-center gap-1.5 h-7 pl-2.5 pr-1.5 rounded-full bg-black/[.05] text-[13px] shrink-0"><Paperclip className="w-3.5 h-3.5 shrink-0" /><span className="truncate max-w-[140px] sm:max-w-[180px]">{a.filename}</span><span className="text-[#6e6e73] shrink-0 text-[12px]">{Math.max(1, Math.round(a.size / 1024))} KB</span><button type="button" aria-label={`Remove ${a.filename}`} onClick={() => setAtts(atts.filter((_, j) => j !== i))} className="w-5 h-5 rounded-full hover:bg-black/10 flex items-center justify-center shrink-0"><X className="w-3 h-3" /></button></span>)}
+              </div>
+            </div>
+          )}
           <footer className="shrink-0 border-t border-black/[.06] px-3 py-2 flex items-center gap-1">
             <button onClick={send} className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#1A2B4A] text-white text-sm font-medium hover:bg-[#23385C] mr-2"><Send className="w-4 h-4" />Send</button>
             <Tb icon={Bold} t="Bold" on={() => cmd("bold")} /><Tb icon={Italic} t="Italic" on={() => cmd("italic")} /><Tb icon={Underline} t="Underline" on={() => cmd("underline")} />

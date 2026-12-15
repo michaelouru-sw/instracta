@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { useRows, adminApi, money2 } from "../../data";
+import { useRows, adminApi, money2, save } from "../../data";
 import { Modal, Field, inputCls, Btn, ErrorLine, cx } from "../../ui";
 import { KeyCell } from "../subscriber/Keys";
 
@@ -89,60 +89,223 @@ export function IssueKeyModal({ org: fixedOrg, onClose, onDone }) {
   );
 }
 
-const blank = { description: "", qty: 1, price: "" };
-export function NewInvoiceModal({ org: fixedOrg, onClose, onDone }) {
+const CURRENCIES = ["USD", "KES", "EUR", "GBP"];
+const KINDS = [
+  { id: "consultancy", label: "Consultancy", unit: "days", hint: "Day or hourly rates, deliverables" },
+  { id: "product", label: "Product sale", unit: "items", hint: "Physical or digital goods" },
+  { id: "subscription", label: "Subscription", unit: "", hint: "Instracta Author licences" },
+  { id: "service", label: "Service", unit: "", hint: "Design, development, training" },
+  { id: "other", label: "Other", unit: "", hint: "Anything else" },
+];
+const blank = { description: "", qty: 1, unit: "", price: "" };
+
+export function ClientModal({ client, onClose, onDone }) {
+  const [f, setF] = useState({ name: "", contact_name: "", email: "", phone: "", address1: "", address2: "", city: "", region: "", postal_code: "", country: "", tax_pin: "", currency: "USD", notes: "", ...(client || {}) });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const submit = (e) => {
+    e.preventDefault();
+    if (!f.name.trim()) return setErr(new Error("Client name is required."));
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return setErr(new Error("That email address is not valid."));
+    const row = Object.fromEntries(["name", "contact_name", "email", "phone", "address1", "address2", "city", "region", "postal_code", "country", "tax_pin", "currency", "notes"].map((k) => [k, typeof f[k] === "string" ? (f[k].trim() || null) : f[k]]));
+    row.name = f.name.trim(); row.currency = f.currency;
+    run(async () => { const r = await save("clients", row, client?.id); onDone?.(r); }, setBusy, setErr, () => {});
+  };
+  return (
+    <Modal wide title={client ? "Edit client" : "New client"} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="Client or company name"><input autoFocus value={f.name} onChange={set("name")} className={inputCls} /></Field>
+          <Field label="Contact person"><input value={f.contact_name || ""} onChange={set("contact_name")} className={inputCls} /></Field>
+          <Field label="Email"><input type="email" value={f.email || ""} onChange={set("email")} className={inputCls} /></Field>
+          <Field label="Phone"><input value={f.phone || ""} onChange={set("phone")} className={inputCls} /></Field>
+        </div>
+        <p className="text-[13px] font-medium text-[#424245] pt-1">Billing address</p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="Address line 1"><input value={f.address1 || ""} onChange={set("address1")} className={inputCls} /></Field>
+          <Field label="Address line 2"><input value={f.address2 || ""} onChange={set("address2")} className={inputCls} /></Field>
+          <Field label="City"><input value={f.city || ""} onChange={set("city")} className={inputCls} /></Field>
+          <Field label="Region or state"><input value={f.region || ""} onChange={set("region")} className={inputCls} /></Field>
+          <Field label="Postal code"><input value={f.postal_code || ""} onChange={set("postal_code")} className={inputCls} /></Field>
+          <Field label="Country"><input value={f.country || ""} onChange={set("country")} className={inputCls} /></Field>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="Tax PIN or VAT number" hint="Printed on their invoices"><input value={f.tax_pin || ""} onChange={set("tax_pin")} className={inputCls} /></Field>
+          <Field label="Default currency"><select value={f.currency} onChange={set("currency")} className={inputCls}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        </div>
+        <Field label="Internal notes"><textarea value={f.notes || ""} onChange={set("notes")} rows={2} className={cx(inputCls, "h-auto py-2.5")} /></Field>
+        <ErrorLine error={err} />
+        <div className="flex justify-end gap-2"><Btn variant="ghost" type="button" onClick={onClose}>Cancel</Btn><Btn type="submit" busy={busy}>{client ? "Save changes" : "Add client"}</Btn></div>
+      </form>
+    </Modal>
+  );
+}
+
+// Type-ahead client picker with "new client" built in.
+function ClientPicker({ value, onChange }) {
+  const [q, setQ] = useState("");
+  const [adding, setAdding] = useState(false);
+  const res = useRows("clients", { search: q, searchCols: ["name", "email", "contact_name"], order: ["name", true], size: 6 });
+  if (value) return (
+    <div className="flex items-center justify-between min-h-11 rounded-xl bg-[#f5f5f7] px-3.5 py-2"><span><span className="font-medium">{value.name}</span>{value.email && <span className="block text-[12px] text-[#6e6e73]">{value.email}</span>}</span><button type="button" onClick={() => onChange(null)} className="text-sm text-[#6e6e73] hover:underline">Change</button></div>
+  );
+  return (
+    <div>
+      <div className="flex gap-2"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients" className={inputCls} /><Btn type="button" variant="ghost" className="shrink-0" onClick={() => setAdding(true)}><Plus className="w-4 h-4" />New</Btn></div>
+      <ul className="mt-2 max-h-40 overflow-auto rounded-xl ring-1 ring-black/[.06]">
+        {(res.data?.rows || []).map((c) => <li key={c.id}><button type="button" onClick={() => onChange({ ...c, _kind: "client" })} className="w-full text-left px-3.5 py-2.5 hover:bg-[#f5f5f7] text-[14px]">{c.name} <span className="text-[#a1a1a6]">{c.email || c.city || ""}</span></button></li>)}
+        {!res.isLoading && !(res.data?.rows || []).length && <li className="px-3.5 py-3 text-sm text-[#86868b]">No client found. Use New to add one.</li>}
+      </ul>
+      {adding && <ClientModal onClose={() => setAdding(false)} onDone={(c) => { setAdding(false); if (c) onChange({ ...c, _kind: "client" }); }} />}
+    </div>
+  );
+}
+
+export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, onClose, onDone }) {
   const { user } = useAuth();
   const plans = useRows("plans", { order: ["price_cents", true], size: 20 });
-  const [org, setOrg] = useState(fixedOrg || null);
-  const [lines, setLines] = useState([{ ...blank }]);
+  const cfg = useRows("billing_settings", { size: 1, order: ["id", true] });
+  const st = cfg.data?.rows?.[0];
+  const [kind, setKind] = useState(fixedOrg ? "subscription" : "consultancy");
+  const [to, setTo] = useState(fixedClient ? { ...fixedClient, _kind: "client" } : fixedOrg ? { ...fixedOrg, _kind: "org" } : null);
+  const [target, setTarget] = useState(fixedOrg ? "org" : "client");
+  const [title, setTitle] = useState("");
+  const [reference, setReference] = useState("");
+  const [currency, setCurrency] = useState(fixedClient?.currency || "USD");
+  const [lines, setLines] = useState([{ ...blank, unit: "days" }]);
+  const [issued, setIssued] = useState(() => new Date().toISOString().slice(0, 10));
   const [due, setDue] = useState(() => new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10));
+  const [discount, setDiscount] = useState("");
+  const [taxOn, setTaxOn] = useState(false);
+  const [taxRate, setTaxRate] = useState("16");
+  const [taxLabel, setTaxLabel] = useState("VAT");
   const [notes, setNotes] = useState("Payment by bank transfer or M-Pesa. Please quote the invoice number.");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
-  const total = lines.reduce((s, l) => s + Math.round(Number(l.qty || 0) * Number(l.price || 0) * 100), 0);
+  const loaded = useRef(false);
+  useEffect(() => {      // pull defaults from Billing details once
+    if (!st || loaded.current) return; loaded.current = true;
+    if (!fixedClient) setCurrency(st.default_currency || "USD");
+    setNotes(st.payment_info || notes);
+    setDue(new Date(Date.now() + (st.default_terms_days || 14) * 864e5).toISOString().slice(0, 10));
+    if (Number(st.default_tax_rate) > 0) { setTaxOn(true); setTaxRate(String(st.default_tax_rate)); }
+  }, [st]);
+  const cents = (l) => Math.round(Number(l.qty || 0) * Number(l.price || 0) * 100);
+  const sub = lines.reduce((s, l) => s + cents(l), 0);
+  const disc = Math.min(sub, Math.round(Number(discount || 0) * 100));
+  const tax = taxOn ? Math.round((sub - disc) * Number(taxRate || 0) / 100) : 0;
+  const total = sub - disc + tax;
   const upd = (i, k, v) => setLines(lines.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
+  const pickKind = (k) => { setKind(k); const u = KINDS.find((x) => x.id === k).unit; setLines((ls) => ls.map((l) => (l.description || l.price ? l : { ...l, unit: u }))); if (k === "subscription" && target === "client" && !fixedClient) { /* subscriptions normally bill a subscriber account */ } };
 
   const submit = (status) => (e) => {
     e.preventDefault();
     const valid = lines.filter((l) => l.description && Number(l.price) >= 0 && l.price !== "");
-    if (!org) return setErr(new Error("Choose an organisation."));
-    if (!valid.length) return setErr(new Error("Add at least one line."));
+    if (!to) return setErr(new Error(target === "org" ? "Choose a subscriber organisation." : "Choose or add a client."));
+    if (!valid.length) return setErr(new Error("Add at least one line with a description and price."));
+    if (due < issued) return setErr(new Error("The due date is before the issue date."));
     run(async () => {
-      const { data: inv, error } = await supabase.from("invoices").insert({ org_id: org.id, status, due_at: due, notes, created_by: user.id }).select("id").single();
+      const row = { org_id: to._kind === "org" ? to.id : null, client_id: to._kind === "client" ? to.id : null, kind, title: title.trim() || null, reference: reference.trim() || null, currency, status, issued_at: issued, due_at: due, notes, discount_cents: disc, tax_label: taxLabel || "VAT", tax_rate: taxOn ? Number(taxRate || 0) : 0, created_by: user.id };
+      const { data: inv, error } = await supabase.from("invoices").insert(row).select("id").single();
       if (error) throw error;
-      const { error: e2 } = await supabase.from("invoice_items").insert(valid.map((l) => ({ invoice_id: inv.id, description: l.description, qty: Number(l.qty) || 1, unit_cents: Math.round(Number(l.price) * 100) })));
-      if (e2) throw e2;
+      const { error: e2 } = await supabase.from("invoice_items").insert(valid.map((l) => ({ invoice_id: inv.id, description: l.description, qty: Number(l.qty) || 1, unit: l.unit || null, unit_cents: Math.round(Number(l.price) * 100) })));
+      if (e2) { await supabase.from("invoices").delete().eq("id", inv.id); throw e2; }
     }, setBusy, setErr, () => { onDone?.(); onClose(); });
   };
+  const money = (c) => money2(c, currency);
 
   return (
     <Modal wide title="New invoice" onClose={onClose}>
       <form className="space-y-5">
+        <div>
+          <p className="text-[13px] font-medium text-[#424245] mb-2">What are you invoicing?</p>
+          <div className="flex flex-wrap gap-1.5">{KINDS.map((k) => <button type="button" key={k.id} title={k.hint} onClick={() => pickKind(k.id)} className={cx("h-9 px-4 rounded-full text-[13px] font-medium", kind === k.id ? "bg-[#1A2B4A] text-white" : "bg-black/[.05] hover:bg-black/10")}>{k.label}</button>)}</div>
+        </div>
         <div className="grid sm:grid-cols-[1.4fr_1fr] gap-4">
-          <Field label="Bill to"><OrgPicker value={org} onChange={setOrg} /></Field>
-          <Field label="Due date"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputCls} /></Field>
+          <div>
+            <div className="flex items-center justify-between mb-1.5"><span className="text-[13px] font-medium text-[#424245]">Bill to</span>
+              {!fixedClient && !fixedOrg && <span className="flex gap-1 p-0.5 rounded-full bg-black/[.05] text-[12px]">{[["client", "Client"], ["org", "Subscriber"]].map(([k, l]) => <button type="button" key={k} onClick={() => { setTarget(k); setTo(null); }} className={cx("h-6 px-2.5 rounded-full", target === k ? "bg-white shadow-sm font-medium" : "text-[#6e6e73]")}>{l}</button>)}</span>}
+            </div>
+            {target === "org" ? <OrgPicker value={to} onChange={(o) => setTo(o && { ...o, _kind: "org" })} /> : <ClientPicker value={to} onChange={(c) => { setTo(c); if (c?.currency) setCurrency(c.currency); }} />}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Issued"><input type="date" value={issued} onChange={(e) => setIssued(e.target.value)} className={inputCls} /></Field>
+            <Field label="Due"><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputCls} /></Field>
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-[1.4fr_1fr_90px] gap-4">
+          <Field label="Invoice title" hint="Optional, e.g. “LMS audit, phase 1”"><input value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} /></Field>
+          <Field label="PO or contract ref"><input value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} /></Field>
+          <Field label="Currency"><select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
         </div>
         <div>
-          <div className="flex items-center justify-between mb-2"><span className="text-[13px] font-medium text-[#424245]">Lines</span>
-            <span className="flex gap-1.5">{(plans.data?.rows || []).map((p) => <button type="button" key={p.id} onClick={() => setLines([...lines.filter((l) => l.description || l.price), { description: `Instracta Author ${p.name}, 1 year`, qty: 1, price: p.price_cents / 100 }])} className="text-xs px-3 h-7 rounded-full bg-black/[.05] hover:bg-black/[.09]">+ {p.name}</button>)}</span></div>
+          <div className="flex items-center justify-between gap-2 mb-2"><span className="text-[13px] font-medium text-[#424245]">Lines</span>
+            {kind === "subscription" && <span className="flex flex-wrap justify-end gap-1.5">{(plans.data?.rows || []).map((p) => <button type="button" key={p.id} onClick={() => setLines([...lines.filter((l) => l.description || l.price), { description: `Instracta Author ${p.name}, 1 year`, qty: 1, unit: "", price: p.price_cents / 100 }])} className="text-xs px-3 h-7 rounded-full bg-black/[.05] hover:bg-black/10">+ {p.name}</button>)}</span>}
+          </div>
+          <div className="hidden sm:grid grid-cols-[1fr_64px_72px_104px_32px] gap-2 px-0.5 mb-1 text-[11px] uppercase tracking-wide text-[#86868b]"><span>Description</span><span>Qty</span><span>Unit</span><span>Price</span><span /></div>
           <div className="space-y-2">
             {lines.map((l, i) => (
-              <div key={i} className="grid grid-cols-[1fr_52px_84px_32px] sm:grid-cols-[1fr_64px_96px_32px] gap-2">
-                <input placeholder="Description" value={l.description} onChange={(e) => upd(i, "description", e.target.value)} className={inputCls} />
-                <input type="number" min="0.01" step="any" value={l.qty} onChange={(e) => upd(i, "qty", e.target.value)} className={cx(inputCls, "px-2.5")} />
-                <input type="number" min="0" step="0.01" placeholder="Price" value={l.price} onChange={(e) => upd(i, "price", e.target.value)} className={inputCls} />
-                <button type="button" onClick={() => setLines(lines.length > 1 ? lines.filter((_, j) => j !== i) : [{ ...blank }])} className="rounded-xl hover:bg-black/[.05] flex items-center justify-center"><Trash2 className="w-4 h-4 text-[#86868b]" /></button>
+              <div key={i} className="grid grid-cols-[1fr_56px_64px_32px] sm:grid-cols-[1fr_64px_72px_104px_32px] gap-2">
+                <input placeholder="Description" value={l.description} onChange={(e) => upd(i, "description", e.target.value)} className={cx(inputCls, "col-span-4 sm:col-span-1")} />
+                <input type="number" aria-label="Quantity" min="0.01" step="any" value={l.qty} onChange={(e) => upd(i, "qty", e.target.value)} className={cx(inputCls, "px-2.5")} />
+                <input aria-label="Unit" placeholder="Unit" value={l.unit} onChange={(e) => upd(i, "unit", e.target.value)} className={cx(inputCls, "px-2.5")} />
+                <input type="number" aria-label="Unit price" min="0" step="0.01" placeholder="Price" value={l.price} onChange={(e) => upd(i, "price", e.target.value)} className={cx(inputCls, "col-start-1 sm:col-start-auto")} />
+                <button type="button" aria-label="Remove line" onClick={() => setLines(lines.length > 1 ? lines.filter((_, j) => j !== i) : [{ ...blank }])} className="rounded-xl hover:bg-black/[.05] flex items-center justify-center"><Trash2 className="w-4 h-4 text-[#86868b]" /></button>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => setLines([...lines, { ...blank }])} className="mt-2 inline-flex items-center gap-1.5 text-sm text-[#1A2B4A] font-medium"><Plus className="w-4 h-4" />Add line</button>
+          <button type="button" onClick={() => setLines([...lines, { ...blank, unit: KINDS.find((k) => k.id === kind).unit }])} className="mt-2 inline-flex items-center gap-1.5 text-sm text-[#1A2B4A] font-medium"><Plus className="w-4 h-4" />Add line</button>
         </div>
-        <Field label="Notes"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={cx(inputCls, "h-auto py-2.5")} /></Field>
-        <div className="flex items-center justify-between pt-1">
-          <p className="text-lg font-semibold">Total <span className="tabular-nums">{money2(total)}</span></p>
-          <div className="flex gap-2"><Btn variant="ghost" busy={busy} onClick={submit("draft")}>Save draft</Btn><Btn busy={busy} onClick={submit("sent")}>Save and mark sent</Btn></div>
+        <div className="grid sm:grid-cols-2 gap-5 items-start">
+          <Field label="Notes and payment details"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} className={cx(inputCls, "h-auto py-2.5")} /></Field>
+          <div className="rounded-2xl bg-[#f5f5f7] p-4 space-y-2.5 text-[14px]">
+            <div className="flex justify-between"><span className="text-[#6e6e73]">Subtotal</span><span className="tabular-nums">{money(sub)}</span></div>
+            <div className="flex items-center justify-between gap-3"><span className="text-[#6e6e73]">Discount</span><input type="number" min="0" step="0.01" placeholder="0.00" value={discount} onChange={(e) => setDiscount(e.target.value)} className="w-28 h-9 rounded-lg bg-white px-2.5 text-right outline-none ring-1 ring-black/10 text-[14px]" /></div>
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-[#6e6e73]"><input type="checkbox" checked={taxOn} onChange={(e) => setTaxOn(e.target.checked)} />Add tax</label>
+              {taxOn ? <span className="flex items-center gap-1.5"><input value={taxLabel} onChange={(e) => setTaxLabel(e.target.value)} className="w-16 h-9 rounded-lg bg-white px-2 outline-none ring-1 ring-black/10 text-[14px]" aria-label="Tax name" /><input type="number" min="0" max="100" step="0.01" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className="w-16 h-9 rounded-lg bg-white px-2 text-right outline-none ring-1 ring-black/10 text-[14px]" aria-label="Tax rate" />%<span className="tabular-nums w-24 text-right">{money(tax)}</span></span> : <span className="text-[#a1a1a6]">None</span>}
+            </div>
+            <div className="flex justify-between border-t border-black/10 pt-2.5 text-lg font-semibold"><span>Total</span><span className="tabular-nums">{money(total)}</span></div>
+          </div>
         </div>
         <ErrorLine error={err} />
+        <div className="flex justify-end gap-2"><Btn variant="ghost" busy={busy} onClick={submit("draft")}>Save draft</Btn><Btn busy={busy} onClick={submit("sent")}>Save and mark sent</Btn></div>
+      </form>
+    </Modal>
+  );
+}
+
+// "Who is invoicing": printed at the top and bottom of every invoice.
+export function BillingSettingsModal({ onClose, onDone }) {
+  const q = useRows("billing_settings", { size: 1, order: ["id", true] });
+  const row = q.data?.rows?.[0];
+  const [f, setF] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  useEffect(() => { if (row && !f) setF(row); }, [row]);
+  if (!f) return <Modal title="Billing details" onClose={onClose}><p className="text-sm text-[#6e6e73]">Loading…</p></Modal>;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const submit = (e) => { e.preventDefault(); run(async () => { await save("billing_settings", { legal_name: f.legal_name, address: f.address, email: f.email || null, phone: f.phone || null, tax_pin: f.tax_pin || null, payment_info: f.payment_info, default_terms_days: Number(f.default_terms_days) || 14, default_tax_rate: Number(f.default_tax_rate) || 0, default_currency: f.default_currency, footer: f.footer || null }, 1); }, setBusy, setErr, () => { onDone?.(); onClose(); }); };
+  return (
+    <Modal wide title="Billing details" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="Business name"><input value={f.legal_name} onChange={set("legal_name")} className={inputCls} /></Field>
+          <Field label="Tax PIN or VAT number"><input value={f.tax_pin || ""} onChange={set("tax_pin")} className={inputCls} /></Field>
+          <Field label="Email on invoices"><input type="email" value={f.email || ""} onChange={set("email")} className={inputCls} /></Field>
+          <Field label="Phone on invoices"><input value={f.phone || ""} onChange={set("phone")} className={inputCls} /></Field>
+        </div>
+        <Field label="Address"><textarea value={f.address} onChange={set("address")} rows={2} className={cx(inputCls, "h-auto py-2.5")} /></Field>
+        <Field label="Payment instructions" hint="Bank account, M-Pesa paybill, PayPal. Printed on every invoice."><textarea value={f.payment_info} onChange={set("payment_info")} rows={3} className={cx(inputCls, "h-auto py-2.5")} /></Field>
+        <div className="grid sm:grid-cols-3 gap-4">
+          <Field label="Payment terms (days)"><input type="number" min="0" value={f.default_terms_days} onChange={set("default_terms_days")} className={inputCls} /></Field>
+          <Field label="Default tax %"><input type="number" min="0" max="100" step="0.01" value={f.default_tax_rate} onChange={set("default_tax_rate")} className={inputCls} /></Field>
+          <Field label="Default currency"><select value={f.default_currency} onChange={set("default_currency")} className={inputCls}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        </div>
+        <Field label="Footer line"><input value={f.footer || ""} onChange={set("footer")} placeholder="Thank you for your business." className={inputCls} /></Field>
+        <ErrorLine error={err} />
+        <div className="flex justify-end gap-2"><Btn variant="ghost" type="button" onClick={onClose}>Cancel</Btn><Btn type="submit" busy={busy}>Save</Btn></div>
       </form>
     </Modal>
   );
