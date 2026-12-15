@@ -205,8 +205,8 @@ export function NewInvoiceModal({ org: fixedOrg, client: fixedClient, invoiceId,
     const rows = editItems.data.rows || [];
     setLines(rows.length ? rows.map((r) => ({ id: r.id, description: r.description, qty: Number(r.qty), unit: r.unit || "", price: r.unit_cents / 100 })) : [{ ...blank }]);
   }, [editing.data, editItems.data]);
-  useEffect(() => {      // auto-number: PO-<year>-0001, next after the highest used this year; stays editable
-    const yr = new Date().getFullYear(), pre = `PO-${yr}-`;
+  useEffect(() => {      // auto-number: PO-<year>-<month>-0001, next after the highest used this month; stays editable
+    const d0 = new Date(), pre = `PO-${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-`;
     supabase.from("invoices").select("reference").like("reference", `${pre}%`).order("reference", { ascending: false }).limit(1).then(({ data }) => {
       if (refEdited.current) return;
       const last = parseInt((data?.[0]?.reference || "").slice(pre.length), 10);
