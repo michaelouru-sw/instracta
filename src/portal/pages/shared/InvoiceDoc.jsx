@@ -5,7 +5,8 @@ import { Badge } from "../../ui";
 
 // The invoice document itself. Used by the signed-in view and by the public Verify page.
 export default function InvoiceDoc({ i, items, me, showStatus = false }) {
-  const url = i.verify_token ? `${window.location.origin}/verify/${i.verify_token}` : null;
+  const site = /localhost|127\.0\.0\.1/.test(window.location.hostname) ? window.location.origin : "https://www.instracta.com";   // always the public domain, never a *.vercel.app address
+  const url = i.verify_token ? `${site}/verify/${i.verify_token}` : null;
   const [qr, setQr] = useState(null);
   useEffect(() => { if (url) QRCode.toDataURL(url, { margin: 1, width: 240, errorCorrectionLevel: "M" }).then(setQr).catch(() => {}); }, [url]);
   return (
@@ -37,12 +38,14 @@ export default function InvoiceDoc({ i, items, me, showStatus = false }) {
           {i.discount_cents > 0 && <div className="flex justify-between text-[#6e6e73]"><span>Discount</span><span className="tabular-nums">−{money2(i.discount_cents, i.currency)}</span></div>}
           {i.tax_cents > 0 && <div className="flex justify-between text-[#6e6e73]"><span>{i.tax_label} {Number(i.tax_rate)}%</span><span className="tabular-nums">{money2(i.tax_cents, i.currency)}</span></div>}
           <div className="flex justify-between text-lg font-semibold border-t border-black/10 pt-2"><span>Total due</span><span className="tabular-nums">{money2(i.total_cents, i.currency)}</span></div></div></div>
-        {i.notes && <p className="mt-10 text-[13px] text-[#6e6e73] whitespace-pre-line">{i.notes}</p>}
-        {me?.footer && <p className="mt-6 text-[13px] text-[#86868b]">{me.footer}</p>}
-        {url && <div className="mt-10 pt-6 border-t border-black/10 flex items-center gap-4">
-          {qr && <img src={qr} alt="QR code to verify this invoice" className="w-24 h-24" />}
-          <div className="text-[12px] text-[#6e6e73] leading-relaxed min-w-0"><p className="font-medium text-[#1d1d1f]">Verify this invoice</p><p>Scan the code, or open <a href={url} className="text-[#1A2B4A] underline">Verify</a>, to see the original invoice without signing in.</p><p className="break-all text-[#86868b]">{url}</p></div>
+        {(i.notes || url) && <div className="mt-10 grid sm:grid-cols-[1fr_auto] gap-6 items-start print:grid-cols-[1fr_auto]">
+          <p className="text-[13px] text-[#6e6e73] whitespace-pre-line">{i.notes}</p>
+          {url && <div className="flex items-center gap-3 sm:justify-end">
+            {qr && <img src={qr} alt="QR code to verify this invoice" className="w-24 h-24 shrink-0" />}
+            <div className="text-[12px] text-[#6e6e73] leading-relaxed max-w-[150px]"><p className="font-medium text-[#1d1d1f]">Verify this invoice</p><p>Scan the code or <a href={url} className="text-[#1A2B4A] underline">Verify</a> online. No sign-in needed.</p></div>
+          </div>}
         </div>}
+        {me?.footer && <p className="mt-6 text-[13px] text-[#86868b]">{me.footer}</p>}
       </article>
   );
 }
