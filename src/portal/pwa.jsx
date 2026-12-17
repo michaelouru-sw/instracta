@@ -5,13 +5,26 @@ import { supabase } from "@/lib/supabase";
 import { Modal, Btn } from "./ui";
 import { idbGet, idbSet } from "./offline";
 
+// True when the page runs as the installed Mail app (desktop window or phone home-screen app).
+export const isStandalone = () => typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true);
+
 // ---------------------------------------------------------------- install, service worker, updates
 export function usePwa() {
   const refresh = useRefresh();
   useEffect(() => {
-    if (!document.querySelector('link[rel="manifest"]')) {
-      const l = document.createElement("link"); l.rel = "manifest"; l.href = "/mail.webmanifest"; document.head.appendChild(l);
-    }
+    // The Mail app is the portal only. These tags exist only while a /portal page is open, so the public website can never be installed as "Mail".
+    const added = [];
+    const add = (tag, attrs) => { const el = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); document.head.appendChild(el); added.push(el); };
+    add("link", { rel: "manifest", href: "/mail.webmanifest" });
+    add("meta", { name: "mobile-web-app-capable", content: "yes" });
+    add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
+    add("meta", { name: "apple-mobile-web-app-title", content: "Mail" });
+    add("meta", { name: "apple-mobile-web-app-status-bar-style", content: "default" });
+    const swap = (sel, href) => { const el = document.querySelector(sel); if (!el) return () => {}; const was = el.getAttribute("href"); el.setAttribute("href", href); return () => el.setAttribute("href", was); };
+    const undo = [swap('link[rel="apple-touch-icon"]', "/mail-apple-touch.png"), swap('link[rel="icon"]', "/mail-32.png")];
+    return () => { added.forEach((el) => el.remove()); undo.forEach((u) => u()); };
+  }, []);
+  useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/sw.js").catch(() => {});
     // a push arrived (or an action was taken on a notification): refresh the lists at once
@@ -76,7 +89,7 @@ export function usePortalBadge(userId, role) {
       if (!n) return closeSummary();
       if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
       const parts = [k.mail ? `${k.mail} unread email${k.mail > 1 ? "s" : ""}` : "", k.tickets ? `${k.tickets} ticket${k.tickets > 1 ? "s" : ""} waiting` : ""].filter(Boolean);
-      try { (await reg())?.showNotification("Instracta", { body: parts.join(" · "), tag: "unread-summary", silent: true, icon: "/logo192.png", badge: "/logo192.png", data: { url: "/portal" } }); } catch {}
+      try { (await reg())?.showNotification("Instracta", { body: parts.join(" · "), tag: "unread-summary", silent: true, icon: "/mail-192.png", badge: "/mail-192.png", data: { url: "/portal" } }); } catch {}
     };
     run();
     const iv = setInterval(run, 60000);

@@ -4,7 +4,7 @@ import { Loader2, LogOut, Home } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { ROLES } from "./registry";
 import { Badge, cx } from "./ui";
-import { usePwa, usePortalBadge } from "./pwa";
+import { usePwa, usePortalBadge, isStandalone } from "./pwa";
 
 const Spinner = () => <div className="py-24 flex justify-center text-[#a1a1a6]"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
@@ -32,7 +32,7 @@ export default function Portal() {
     <div style={{ paddingTop: "env(safe-area-inset-top)" }} className="portal-app min-h-screen bg-[#f5f5f7] lg:flex">
       <aside style={{ paddingBottom: "env(safe-area-inset-bottom)" }} className="fixed bottom-0 inset-x-0 z-40 border-t border-black/[.08] lg:border-t-0 lg:static lg:pb-0 lg:w-[260px] lg:h-screen lg:sticky lg:top-0 shrink-0 bg-white/95 backdrop-blur lg:bg-white lg:border-r flex lg:flex-col">
         <div className="hidden lg:flex items-center gap-2.5 px-6 h-[72px]">
-          <Link to="/" className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
+          <Link to={isStandalone() ? "/portal/mail" : "/"} className="flex items-center gap-2.5"><img src="/instracta-logo.png" alt="" className="h-7 w-auto" /><span className="text-lg font-semibold tracking-tight text-[#1A2B4A]">Instracta</span></Link>
         </div>
         <div className="hidden lg:block px-6 pb-4"><Badge tone={role}>{cfg.label}</Badge></div>
         <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto px-2 lg:px-3 py-1 lg:py-0 lg:flex-1 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -54,7 +54,7 @@ export default function Portal() {
           <p className="px-2 text-sm font-medium text-[#1d1d1f] truncate">{profile.full_name || user.email}</p>
           <p className="px-2 text-xs text-[#86868b] truncate">{org?.name || profile.email}</p>
           <div className="mt-3 flex gap-2">
-            <Link to="/" className="flex-1 inline-flex items-center justify-center gap-2 h-9 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium"><Home className="w-4 h-4" />Site</Link>
+            {!isStandalone() && <Link to="/" className="flex-1 inline-flex items-center justify-center gap-2 h-9 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium"><Home className="w-4 h-4" />Site</Link>}
             <button onClick={signOut} className="flex-1 inline-flex items-center justify-center gap-2 h-9 rounded-full bg-black/[.05] hover:bg-black/[.09] text-[13px] font-medium"><LogOut className="w-4 h-4" />Sign out</button>
           </div>
         </div>

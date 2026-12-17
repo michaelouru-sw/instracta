@@ -27,7 +27,7 @@ self.addEventListener('push', (e) => {
     // an open, visible window already shows the new mail: skip the banner
     if (cs.some((c) => c.visibilityState === 'visible' && c.focused)) return;
     await self.registration.showNotification(d.title || 'Instracta', {
-      body: d.body || '', icon: '/logo192.png', badge: '/logo192.png', tag: d.tag, renotify: !!d.tag, silent: !!d.silent, actions,
+      body: d.body || '', icon: '/mail-192.png', badge: '/mail-192.png', tag: d.tag, renotify: !!d.tag, silent: !!d.silent, actions,
       data: { url: d.url || '/portal/mail', mail: d.mail, toks: d.toks },
     });
   })());

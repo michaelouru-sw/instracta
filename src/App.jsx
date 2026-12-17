@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from './Layout'
 import { AuthProvider } from '@/lib/AuthContext'
@@ -23,6 +23,7 @@ import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import AuthCallback from '@/pages/AuthCallback'
 import SetPassword from '@/pages/SetPassword'
+import { isStandalone } from '@/portal/pwa'
 import VerifyInvoice from '@/pages/VerifyInvoice'
 import Portal from '@/portal/Portal'
 import SeoManager from '@/seo/SeoManager'
@@ -34,9 +35,18 @@ function MarketingPage({ children }) {
   return <Layout>{children}</Layout>
 }
 
+// The installed Mail app is the portal only: any public-website address opens the inbox instead.
+const APP_PREFIXES = ['/portal', '/login', '/signup', '/auth', '/set-password']
+function StandaloneGuard() {
+  const { pathname } = useLocation()
+  if (isStandalone() && !APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) return <Navigate to="/portal/mail" replace />
+  return null
+}
+
 export function AppRoutes() {
   return (
     <>
+      <StandaloneGuard />
       <SeoManager />
       <Routes>
             <Route path="/" element={<MarketingPage><Home /></MarketingPage>} />
