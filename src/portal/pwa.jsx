@@ -189,7 +189,7 @@ function NotifySettings({ boxes, onClose, on, setOn, toggle }) {
   );
 }
 
-export function PwaBar({ boxes }) {
+export function PwaBar({ boxes, quiet }) {
   const [evt, setEvt] = useState(null);
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState("");
@@ -253,7 +253,7 @@ export function PwaBar({ boxes }) {
       {canPush && !iosNeedsInstall && on && <button onClick={() => setOpen(true)} className={chip} title="Notification settings"><SlidersHorizontal className="w-4 h-4" />Settings</button>}
       {iosNeedsInstall && <span className="text-[13px] text-[#6e6e73]">On iPhone: tap Share, then Add to Home Screen, to install and get notifications.</span>}
       {msg && <span className="text-[13px] text-[#b42318]">{msg}</span>}
-      {diag && <p className="basis-full text-[11px] text-[#86868b]">{diag} · <button type="button" onClick={resetApp} className="underline">Reload app</button></p>}
+      {diag && !quiet && <p className="basis-full text-[11px] text-[#86868b]">{diag} · <button type="button" onClick={resetApp} className="underline">Reload app</button></p>}
       {open && <NotifySettings boxes={boxes} on={on} setOn={setOn} toggle={async () => { await toggle(); }} onClose={() => setOpen(false)} />}
     </div>
   );
