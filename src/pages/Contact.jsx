@@ -8,6 +8,8 @@ import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/site";
 export default function Contact() {
   const [params] = useSearchParams();
   const topic = TOPIC_BY_KEY[params.get("topic")] || TOPICS[0];
+  const plan = ["Pro", "Team", "Institution"].find((p) => p === params.get("plan"));
+  const message = plan ? `I would like an Instracta Author ${plan} licence. Please send an invoice.\n\nCountry:\nPay by (M-Pesa or bank transfer):\n` : "";
   const info = [
     [MapPin, "Visit", "Eagle House, Ndemi Road, Kilimani, Nairobi. P.O. Box 55888-00100", null, "navy"],
     [Mail, "Email", CONTACT_EMAIL, `mailto:${CONTACT_EMAIL}`, "teal"],
@@ -27,7 +29,7 @@ export default function Contact() {
           ))}
           <Reveal><img src="/img/collaboration.jpg" alt="Three colleagues working through a task on a laptop" loading="lazy" className="w-full aspect-[4/3] object-cover rounded-[28px]" /></Reveal>
         </div>
-        <Reveal><ContactForm key={topic} defaultTopic={topic} /></Reveal>
+        <Reveal><ContactForm key={topic + (plan || "")} defaultTopic={topic} defaultMessage={message} /></Reveal>
       </div>
     </Page>
   );

@@ -10,15 +10,24 @@ export const TOPICS = [
   "Funding or sponsoring Reach",
   "Learning services (consultancy)",
   "Instracta products",
+  "An Instracta Author licence",
+  "Partnering on a bid",
+  "Joining the expert network",
   "Something else",
 ];
 
 // Links like /contact?topic=services pre-select the right topic.
-export const TOPIC_BY_KEY = { funding: TOPICS[0], services: TOPICS[1], products: TOPICS[2] };
+export const TOPIC_BY_KEY = { funding: TOPICS[0], services: TOPICS[1], products: TOPICS[2], licence: TOPICS[3], partners: TOPICS[4], experts: TOPICS[5] };
+
+// Starter text for topics where we need the same details every time.
+export const STARTER = {
+  [TOPICS[5]]: "Sectors and specialisms:\nYears of experience:\nDonor-funded projects you have worked on:\nDay rate and currency:\nCountries and languages:\nLinkedIn or online CV link:\n",
+};
 
 // Posts to our own endpoint; enquiries land in the hello@instracta.com inbox in the portal.
-export default function ContactForm({ defaultTopic = TOPICS[0] }) {
-  const [form, setForm] = useState({ name: "", email: "", org: "", topic: defaultTopic, message: "" });
+export default function ContactForm({ defaultTopic = TOPICS[0], defaultMessage = "" }) {
+  const start = defaultMessage || STARTER[defaultTopic] || "";
+  const [form, setForm] = useState({ name: "", email: "", org: "", topic: defaultTopic, message: start });
   const [status, setStatus] = useState("idle");
 
   const submit = async (e) => {
@@ -32,7 +41,7 @@ export default function ContactForm({ defaultTopic = TOPICS[0] }) {
       });
       const data = await res.json().catch(() => ({}));
       setStatus(res.ok && data.ok ? "sent" : "error");
-      if (res.ok && data.ok) setForm({ name: "", email: "", org: "", topic: defaultTopic, message: "" });
+      if (res.ok && data.ok) setForm({ name: "", email: "", org: "", topic: defaultTopic, message: start });
     } catch (err) {
       console.error("Form submission error:", err);
       setStatus("error");

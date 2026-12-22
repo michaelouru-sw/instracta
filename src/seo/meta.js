@@ -53,7 +53,7 @@ const STATIC = [
   ["/products", "Instracta Products | Author, Moodle theme and plugins", "Instracta builds its own learning tools: Instracta Author for courses, a free Moodle theme, and Moodle plugins for course quality and learner retention.", "CollectionPage", []],
   ["/author", "Instracta Author | Interactive eLearning authoring for Mac and Windows", "Build interactive courses in a PowerPoint-style ribbon and publish to SCORM, xAPI, cmi5 or HTML5. The free edition never expires. Plans from $99.", "WebPage", [AUTHOR_APP]],
   ["/services", "eLearning and Moodle Services | Instracta", "Course design, Moodle and LMS set-up, training of trainers, learning analytics and evaluation for institutions and NGOs, with our own tools included.", "WebPage", [SERVICES_LD]],
-  ["/work", "Sample Work | Instracta eLearning case studies", "Case studies from Oxfam Novib, UNICEF Eswatini, CTBTO, KCA University and more: eLearning modules, platforms and Moodle projects.", "CollectionPage", []],
+  ["/work", "Sample Work | Instracta eLearning case studies", "Our team's work for Oxfam Novib, UNICEF Eswatini, CTBTO and others: eLearning modules, platforms and Moodle projects, each marked with whose work it was.", "CollectionPage", []],
   ["/funders", "For Funders | Sponsor learning that reports its results", "Fund free skills programmes with clear goals, an annual impact report and plain accounting of how money was spent.", "WebPage", []],
   ["/research", "Instracta Research Papers | Access, Evidence and Local", "Open working papers on digital learning in Kenya and Sub-Saharan Africa: conditions of access, evidence of learning and local capability.", "CollectionPage", []],
   ["/theme", "Free Instracta Theme for Moodle 5 | Download", "A clean, accessible Moodle 5 theme with readable layouts, six course layouts, a home page builder and analytics. Free, in return for your email.", "WebPage", [THEME_APP, FAQ_LD(THEME_FAQ)]],
@@ -62,9 +62,11 @@ const STATIC = [
   ["/terms", "Terms of Use | Instracta", "Terms for using instracta.com, Instracta Author licences and the free Instracta theme.", "WebPage", []],
   ["/refunds", "Refund Policy | Instracta", "14-day refunds on Instracta Author licences, how renewals and refunds work.", "WebPage", []],
   ["/help/connect-claude", "Connect Instracta Author to Claude | Help", "Step-by-step: connect Instracta Author to Claude Desktop or Claude Code on Windows and Mac, with fixes for common problems.", "WebPage", []],
+  ["/experts", "Join the Instracta expert network | Donor programmes", "Senior experts in learning, research and evaluation, and sector specialists: write the parts you lead in our bids and deliver them when we win. Paid at your quoted rate.", "WebPage", []],
+  ["/partners", "Partner with Instracta on a bid | Learning and LMS partner", "Bid with a learning partner: course design and delivery, Moodle and LMS, and vetted key experts, from a Nairobi team.", "WebPage", []],
   ["/contact", "Contact Instracta | Nairobi, Kenya", `Talk to Instracta about eLearning, Moodle, funding or partnerships. Email ${CONTACT_EMAIL} or use the form. Eagle House, Ndemi Road, Kilimani, Nairobi.`, "ContactPage", []],
 ];
-const NAMES = { "/about": "About", "/initiatives": "Initiatives", "/products": "Products", "/author": "Instracta Author", "/services": "Services", "/work": "Sample work", "/funders": "For funders", "/research": "Research", "/theme": "Free Moodle theme", "/commitments": "Commitments", "/contact": "Contact", "/privacy": "Privacy", "/terms": "Terms", "/refunds": "Refunds", "/help/connect-claude": "Connect to Claude" };
+const NAMES = { "/about": "About", "/initiatives": "Initiatives", "/products": "Products", "/author": "Instracta Author", "/services": "Services", "/work": "Sample work", "/funders": "For funders", "/research": "Research", "/theme": "Free Moodle theme", "/commitments": "Commitments", "/contact": "Contact", "/privacy": "Privacy", "/terms": "Terms", "/refunds": "Refunds", "/help/connect-claude": "Connect to Claude", "/experts": "Expert network", "/partners": "Partner with us" };
 
 const paperMeta = (p) => {
   const path = `/research/${p.slug}`;

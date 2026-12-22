@@ -11,9 +11,9 @@ import { CLIENTS } from "@/lib/site";
 
 // One door per audience: funders, institutions, and people who need tools.
 const DOORS = [
-  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "navy", <MiniSteps key="a" dark steps={["Fund", "Teach", "Report"]} active={1} />],
-  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for institutions and NGOs.", "/services", "See our services", "teal", <MiniChecklist key="b" items={["Course design", "Moodle set-up", "Training"]} done={2} />],
-  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "tan", <MiniChips key="c" items={["Author", "Theme", "Audit", "Retain", "Nudge"]} />],
+  ["Hire us", "Learning design, done for you.", "Courses, Moodle set-up, training and evaluation for donor programmes, companies and universities.", "/services", "See our services", "navy", <MiniChecklist key="b" dark items={["Course design", "Moodle set-up", "Training"]} done={2} />],
+  ["Use our tools", "Build, run and track learning.", "Author, LMS, Retain and Moodle plugins.", "/products", "See our products", "teal", <MiniChips key="c" items={["Author", "Theme", "Audit", "Retain", "Nudge"]} />],
+  ["Fund us", "Free skills for young Kenyans.", "Sponsor seats in Instracta Reach. We report the results.", "/initiatives", "Become a sponsor", "tan", <MiniSteps key="a" steps={["Fund", "Teach", "Report"]} active={1} />],
 ];
 
 export default function Home() {
@@ -28,6 +28,7 @@ export default function Home() {
           <Reveal>
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-[-0.045em] leading-[1.02] text-[#1d1d1f] max-w-5xl mx-auto">Learning that shows its results.</h1>
             <p className="mt-6 text-xl md:text-3xl text-[#515154] leading-snug tracking-tight max-w-3xl mx-auto">We build learning programmes and tools that track what changes.</p>
+            <p className="mt-3 text-lg md:text-xl text-[#515154] max-w-3xl mx-auto">A Nairobi team and a network of vetted experts.</p>
             <div className="mt-9 flex flex-wrap gap-3 justify-center">
               <Btn to="/contact">Talk to us</Btn>
               <Btn to="/about" ghost>What we stand for</Btn>
@@ -81,6 +82,16 @@ export default function Home() {
             </Tile>
           ))}
         </div>
+        <Reveal className="mt-4 rounded-[32px] bg-[#f5f5f7] px-8 py-8 md:px-12 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span className="text-[15px] font-semibold text-[#7a4d1f]">Experts and bid partners</span>
+            <p className="mt-1 text-lg md:text-xl text-[#1d1d1f] font-medium">Bid with us, or join the experts who write and deliver our work.</p>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link to="/partners" className="inline-flex items-center text-[17px] font-medium text-[#1A2B4A] hover:underline">Partner on a bid <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
+            <Link to="/experts" className="inline-flex items-center text-[17px] font-medium text-[#1A2B4A] hover:underline">Join our expert network <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
+          </div>
+        </Reveal>
       </section>
 
       {/* Author spotlight */}
@@ -129,7 +140,7 @@ export default function Home() {
       {/* Proof */}
       <section className="max-w-6xl mx-auto px-6 py-16 md:py-24">
         <Reveal className="rounded-[32px] bg-[#f5f5f7] px-8 py-8 md:px-12 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <p className="text-lg md:text-xl text-[#1d1d1f] font-medium">Trusted by {CLIENTS}.</p>
+          <p className="text-lg md:text-xl text-[#1d1d1f] font-medium">Our team has worked with {CLIENTS}.</p>
           <Link to="/work" className="inline-flex items-center text-[17px] font-medium text-[#1A2B4A] hover:underline">See sample work <ArrowRight className="ml-1.5 w-5 h-5" /></Link>
         </Reveal>
 

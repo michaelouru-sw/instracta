@@ -15,6 +15,7 @@ const navLinks = [
   { label: "Products", href: "/products" },
   { label: "Author", href: "/author" },
   { label: "Evidence", href: "/research" },
+  { label: "Partners", href: "/partners" },
   { label: "About", href: "/about" },
 ];
 
@@ -131,7 +132,7 @@ export default function Layout({ children }) {
             <div>
               <h4 className="text-[#1d1d1f] text-[13px] font-semibold mb-3">Company</h4>
               <ul className="space-y-2">
-                {[["For funders", "/funders"], ["Sponsor pack", "/f/sponsor-pack"], ["Free discovery call", "/f/discovery-call"], ["Contact", "/contact"], ["Log in", "/login"]].map(([l, h]) => (
+                {[["For funders", "/funders"], ["Partner on a bid", "/partners"], ["Join our expert network", "/experts"], ["Sponsor pack", "/f/sponsor-pack"], ["Free discovery call", "/f/discovery-call"], ["Contact", "/contact"], ["Log in", "/login"]].map(([l, h]) => (
                   <li key={h}><Link to={h} className="hover:text-[#1d1d1f] hover:underline">{l}</Link></li>
                 ))}
               </ul>

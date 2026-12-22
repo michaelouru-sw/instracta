@@ -23,6 +23,7 @@ export default function CaseStudy() {
 
       <Reveal className="mt-8 text-center max-w-4xl mx-auto">
         <span className="text-[15px] font-semibold text-[#7a4d1f]">{w.year} · {w.sector}</span>
+        {w.basis && <span className="block mt-1 text-[14px] text-[#515154]">{w.basis}</span>}
         <h1 className="mt-2 text-5xl md:text-7xl font-bold tracking-[-0.045em] text-[#1d1d1f] leading-[1.04]">{w.title}</h1>
         <p className="mt-5 text-xl md:text-2xl text-[#515154] tracking-tight">{w.client}{w.built ? ` · ${w.built}` : ""}</p>
         <div className="mt-7 flex flex-wrap gap-3 justify-center">

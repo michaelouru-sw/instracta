@@ -1,7 +1,7 @@
 import { Page, PageHead } from "@/components/site/parts";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-const UPDATED = "3 December 2026";
+const UPDATED = "22 December 2026";
 
 function Doc({ tag, title, lead, sections }) {
   return (
@@ -38,9 +38,10 @@ export function Privacy() {
       "To improve the site and our products, and to report results to sponsors in aggregate form.",
       "We never sell your personal data.",
     ]],
-    ["Payments", ["Payments for Instracta Author are handled by our payment provider, Paddle, which acts as the seller of record. Paddle collects and processes your card and billing details under its own privacy policy. We do not see or store your card number. We receive your name, email, country and purchase details."]],
+    ["Payments", ["Instracta Author licences are paid by M-Pesa or bank transfer against an invoice we send. We keep your name, email, country, invoice and payment reference. We do not take or store card numbers."]],
+    ["Expert applications", ["If you apply to our expert network, we keep the details you send us to match you to tenders. We ask for your CV only when a tender fits you, and use it only for the tenders you agree to in writing. Ask us at any time to delete your details."]],
     ["Who we share it with", [
-      "Service providers who process data for us under their terms: Supabase (database and sign-in), Vercel (hosting), Resend (email), Paddle (payments) and Google (analytics and search tools).",
+      "Service providers who process data for us under their terms: Supabase (database and sign-in), Vercel (hosting), Resend (email) and Google (analytics and search tools).",
       "Authorities, where the law requires it. We do not share learner or customer data with anyone else without your consent.",
     ]],
     ["International transfers", ["Some providers store data outside Kenya. We use providers with appropriate safeguards for personal data, in line with the Kenya Data Protection Act, 2019."]],
@@ -63,9 +64,9 @@ export function Terms() {
       "You may not share your licence key, resell the software, or reverse engineer it except where the law allows.",
       "Courses you create belong to you. We claim no rights over your content.",
       "We may suspend a licence that is shared beyond its limits, obtained by fraud, or refunded or charged back.",
-      "Paid plans renew as stated at checkout. You can cancel before renewal and keep access until the end of the paid period.",
+      "Paid plans run for one year. We send a renewal invoice before the year ends, and a plan renews only when you pay it. If you do not renew, you keep access until the end of the paid year.",
     ]],
-    ["Prices and payment", ["Prices are shown in US dollars and may exclude taxes, which are added at checkout where required. Payments are processed by Paddle, our seller of record, whose terms also apply to the purchase."]],
+    ["Prices and payment", ["Prices are shown in US dollars and may exclude taxes, which are added to the invoice where required. Payment is by M-Pesa or bank transfer against our invoice."]],
     ["Free Instracta theme", ["The theme is released under the GNU GPL. It is provided free in return for your email, as described on the theme page, and comes with no warranty."]],
     ["Our content", ["The site, brand, logo and materials are owned by Instracta or its licensors. Research papers are published with the licence stated on each paper. Do not use our name or logo to suggest endorsement without our written permission."]],
     ["No warranty and limits of liability", [
@@ -83,8 +84,8 @@ export function Refunds() {
     ["14-day refund", ["If you buy a Pro, Team or Institution licence for Instracta Author, you can ask for a full refund within 14 days of purchase, for any reason. Email us with the address you used to buy."]],
     ["Try it first", ["The Free edition never expires, so you can test Instracta Author before you pay."]],
     ["After 14 days", ["Refunds after 14 days are at our discretion. We will consider cases such as a serious fault we cannot fix, or being charged twice. Annual plans are not refunded pro rata for unused time."]],
-    ["Renewals", ["If a plan renews and you did not mean it to, tell us within 14 days of the renewal charge and we will refund it. You can cancel any time to stop future renewals."]],
-    ["How refunds are paid", ["Refunds go back to the original payment method through Paddle, usually within 5 to 10 business days of approval. When a refund is issued, the licence key for that purchase is deactivated."]],
+    ["Renewals", ["Plans renew only when you pay a renewal invoice. If you paid one by mistake, tell us within 14 days and we will refund it."]],
+    ["How refunds are paid", ["Refunds go back the way you paid, by M-Pesa or bank transfer, usually within 5 to 10 business days of approval. When a refund is issued, the licence key for that purchase is deactivated."]],
     ["Free products", ["The Instracta theme is free, so no refund applies."]],
     ["Consulting and projects", ["Fees, milestones and cancellation for consulting and eLearning projects are set out in the proposal or contract for that work."]],
     ["Your statutory rights", ["Nothing here limits any rights you have under the consumer law that applies to you."]],

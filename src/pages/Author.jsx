@@ -1,12 +1,13 @@
 import Showcase from "@/components/site/Showcase";
 import PinnedStory from "@/components/site/PinnedStory";
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { Btn, Chip, Tile } from "@/components/site/parts";
 import Reveal from "@/components/site/Reveal";
 
-// Checkout and licence keys live on the licensing site (Paddle is the merchant of record).
-const BUY = "https://instracta-licensing.vercel.app/";
+// No card checkout for now: licences are sold by M-Pesa or bank transfer against an invoice.
+// Each Get button opens the contact form with the licence topic and plan filled in.
+const licence = (plan) => `/contact?topic=licence&plan=${encodeURIComponent(plan)}`;
 const RELEASES = "https://github.com/michaelouru-sw/instracta-releases/releases/latest";
 
 const PLANS = [
@@ -17,10 +18,11 @@ const PLANS = [
 const FORMATS = [["SCORM 1.2", "LMS"], ["SCORM 2004", "LMS"], ["xAPI", "LRS"], ["cmi5", "LMS"], ["HTML5", "Web"], ["Offline PWA", "App"], ["PowerPoint", "Export"], ["MP4 video", "Export"]];
 const FAQ = [
   ["Is there a free trial?", "The free edition never expires. You can open courses, edit text, check spelling and preview. Building new content and exporting need a paid licence."],
+  ["How do I pay?", "Choose a plan and send us the form. We email an invoice, payable by M-Pesa or bank transfer. Your licence key is emailed once the payment arrives."],
   ["How does licensing work?", "You receive a licence key after payment. Enter it under Help → Activate licence. The app checks in periodically and keeps working offline for up to 14 days between checks."],
   ["How many computers can I use?", "Pro allows 2 devices, Team 5 and Institution 50. You can deactivate a device inside the app to free its seat."],
   ["Which LMS can I publish to?", "Any LMS that accepts SCORM 1.2, SCORM 2004, xAPI or cmi5, including Moodle, Canvas and Blackboard. You can also publish HTML5 or an offline web app."],
-  ["What happens when my year ends?", "Renewal is automatic through Paddle. If a subscription lapses, the app returns to the free edition. Your course files stay yours and open normally."],
+  ["What happens when my year ends?", "We send a renewal invoice before your year ends, and nothing renews unless you pay it. If a licence lapses, the app returns to the free edition. Your course files stay yours and open normally."],
   ["Do I need the AI features?", "No. They are optional and use your own Anthropic API key, which stays encrypted on your computer."],
 ];
 const COMPARE = [["Open and view courses", 1, 1], ["Edit text and correct spelling", 1, 1], ["Preview courses", 1, 1], ["Save your work", 1, 1], ["Add slides, objects and media", 0, 1], ["Quizzes, triggers, layers, simulations", 0, 1], ["Instructional design tools", 0, 1], ["Publish and export (SCORM, xAPI, cmi5, HTML5 and more)", 0, 1]];
@@ -213,7 +215,7 @@ export default function Author() {
       <PinnedStory heading="Author it. Track it." steps={[{ label: "Build", title: "Design it like slides.", text: "Place text, video and quizzes on a canvas with a timeline.", screen: "author" }, { label: "Publish", title: "Send it anywhere.", text: "Export to SCORM, xAPI, cmi5 or HTML5 for your LMS.", screen: "learner" }, { label: "Track", title: "See how learners do.", text: "Follow completion and scores once the course is live.", screen: "cohort" }]} />
 
       <section id="pricing" className="max-w-6xl mx-auto px-6 py-24 md:py-32 scroll-mt-14">
-        <SecH kick="Pricing" title="Simple yearly pricing. No per-learner fees." lead="All paid plans include every feature. Plans differ only by how many devices can be activated. Prices in US dollars; tax is added at checkout where it applies." />
+        <SecH kick="Pricing" title="Simple yearly pricing. No per-learner fees." lead="All paid plans include every feature. Plans differ only by how many devices can be activated. Prices in US dollars; tax is added to the invoice where it applies." />
         <div className="grid md:grid-cols-3 gap-4">
           {PLANS.map(([n, who, price, dev, feat]) => (
             <Reveal key={n} className={`relative rounded-[32px] p-9 flex flex-col ${feat ? "bg-[#1A2B4A] text-white shadow-[0_30px_70px_-20px_rgba(26,43,74,.6)]" : "bg-white soft-shadow"}`}>
@@ -222,11 +224,11 @@ export default function Author() {
               <p className={`mt-1.5 mb-5 min-h-[52px] ${feat ? "text-white/80" : "text-[#515154]"}`}>{who}</p>
               <div className="text-6xl font-bold tracking-[-0.045em] leading-none">{price}<small className={`text-lg font-medium tracking-normal ${feat ? "text-white/80" : "text-[#515154]"}`}> / year</small></div>
               <ul className="my-7 space-y-2.5 flex-1">{["All features and all export formats", dev].map((x) => <li key={x} className="flex gap-2.5 text-base"><span className="mt-0.5 w-4 h-4 rounded-full bg-[#5AB3C6] text-white text-[10px] flex items-center justify-center shrink-0">✓</span>{x}</li>)}</ul>
-              <a href={`${BUY}#buy-${n.toLowerCase()}`} className={`text-center rounded-full py-3 text-[15px] font-medium transition active:scale-[.97] ${feat ? "bg-[#D4A574] text-[#2b1a05] hover:bg-[#dcb184]" : "bg-[#1A2B4A] text-white hover:bg-[#23385C]"}`}>Buy {n}</a>
+              <Link to={licence(n)} className={`text-center rounded-full py-3 text-[15px] font-medium transition active:scale-[.97] ${feat ? "bg-[#D4A574] text-[#2b1a05] hover:bg-[#dcb184]" : "bg-[#1A2B4A] text-white hover:bg-[#23385C]"}`}>Get {n}</Link>
             </Reveal>
           ))}
         </div>
-        <p className="mt-6 text-center text-sm text-[#515154]">Payments are handled by Paddle, our merchant of record, who also issue your invoice. Your licence key appears on the checkout page and is emailed right after payment.</p>
+        <p className="mt-6 text-center text-sm text-[#515154]">Pay by M-Pesa or bank transfer. We email your invoice, then your licence key once the payment arrives.</p>
 
         <Reveal className="mt-14">
           <h3 className="text-3xl font-bold tracking-[-0.03em] mb-5">Free edition vs paid</h3>

@@ -19,6 +19,8 @@ import Research from '@/pages/Research'
 import Paper from '@/pages/Paper'
 import PaperPrint from '@/pages/PaperPrint'
 import Contact from '@/pages/Contact'
+import Experts from '@/pages/Experts'
+import Partners from '@/pages/Partners'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import AuthCallback from '@/pages/AuthCallback'
@@ -70,6 +72,8 @@ export function AppRoutes() {
             <Route path="/research/:slug" element={<MarketingPage><Paper /></MarketingPage>} />
             <Route path="/research/:slug/print" element={<PaperPrint />} />
             <Route path="/contact" element={<MarketingPage><Contact /></MarketingPage>} />
+            <Route path="/experts" element={<MarketingPage><Experts /></MarketingPage>} />
+            <Route path="/partners" element={<MarketingPage><Partners /></MarketingPage>} />
 
             <Route path="/f/:slug/:step?" element={<FunnelPage />} />
             <Route path="/subscribe/:slug" element={<FormPage />} />

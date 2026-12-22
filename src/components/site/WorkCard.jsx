@@ -20,6 +20,7 @@ export default function WorkCard({ w, i = 0, className = "" }) {
       <Link to={`/work/${w.slug}`} className={`group relative flex flex-col h-full min-h-[560px] overflow-hidden rounded-[32px] bg-gradient-to-br ${t.bg} ${t.text} transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_70px_-25px_rgba(0,0,0,.45)]`}>
         <div className="p-8 md:p-10 pb-0 relative z-10">
           <span className={`text-[15px] font-semibold ${t.kick}`}>{w.year} · {w.sector}</span>
+          {w.basis && <span className={`block mt-1 text-[13px] font-medium ${t.sub}`}>{w.basis}</span>}
           <h2 className="mt-2 text-3xl md:text-[34px] font-bold tracking-[-0.03em] leading-[1.08]">{w.title}</h2>
           <p className={`mt-2 text-[17px] ${t.sub}`}>{w.client}</p>
           <p className="mt-4 text-xl font-semibold tracking-tight">{stat}</p>

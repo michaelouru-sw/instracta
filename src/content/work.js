@@ -4,6 +4,7 @@
 export const WORK = [
   {
     slug: "oxfam-novib",
+    basis: "Before Instracta was registered",
     year: "2024",
     sector: "NGO",
     title: "Digital Influencing eLearning Module",
@@ -35,6 +36,7 @@ export const WORK = [
   },
   {
     slug: "eswatini-unicef",
+    basis: "Before Instracta was registered",
     year: "2023",
     sector: "Government / UN",
     title: "National E-Learning Platform",
@@ -67,6 +69,7 @@ export const WORK = [
   },
   {
     slug: "ctbto",
+    basis: "Before Instracta was registered",
     year: "2023",
     sector: "International organisation",
     title: "Enterprise LMS Deployment",
@@ -94,6 +97,7 @@ export const WORK = [
   },
   {
     slug: "kca-university",
+    basis: "In-house at KCA University",
     year: "2026",
     sector: "Higher education",
     title: "LMS & Media Services Transformation",
@@ -124,6 +128,7 @@ export const WORK = [
   },
   {
     slug: "custom-elearning",
+    basis: "Our founder and associates",
     year: "2023–2026",
     sector: "Multi-sector",
     title: "Custom eLearning Solutions",
@@ -156,6 +161,7 @@ export const WORK = [
   },
   {
     slug: "kca-moodle-app",
+    basis: "In-house at KCA University",
     year: "2026",
     sector: "University",
     title: "Moodle Mobile App - Custom Branding",
@@ -195,6 +201,7 @@ export const WORK = [
   },
   {
     slug: "course-audit-tool",
+    basis: "In-house at KCA University",
     year: "2026",
     sector: "EdTech / plugin",
     title: "Course Audit Tool - Uniqualified",
@@ -232,6 +239,7 @@ export const WORK = [
   },
   {
     slug: "moodle-ml-backend",
+    basis: "In-house at KCA University",
     year: "2026",
     sector: "University / EdTech",
     title: "Moodle Machine Learning Backend",
@@ -267,6 +275,7 @@ export const WORK = [
   },
   {
     slug: "nexera-learning",
+    basis: "Our team",
     year: "2026",
     sector: "Corporate / coaching",
     title: "Nexera Learning Platform",
@@ -303,6 +312,7 @@ export const WORK = [
   },
   {
     slug: "afcfta-elearning",
+    basis: "Our team",
     year: "March 2026",
     sector: "Trade / continental",
     title: "AfCFTA Market Access eLearning Modules",

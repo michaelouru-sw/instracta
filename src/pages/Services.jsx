@@ -64,9 +64,9 @@ export default function Services() {
       <Reveal className="mt-20 rounded-[36px] bg-black text-white px-8 py-14 md:py-20 text-center relative overflow-hidden">
         <div className="glow-teal absolute -right-20 -top-32 w-[460px] h-[460px] pointer-events-none" />
         <div className="relative">
-          <p className="text-[#b9b9be] text-lg">Past clients include {CLIENTS}.</p>
+          <p className="text-[#b9b9be] text-lg">Our team has worked with {CLIENTS}.</p>
           <h2 className="mt-3 text-4xl md:text-6xl font-bold tracking-[-0.04em]">Let's design yours.</h2>
-          <div className="mt-8 flex gap-3 justify-center flex-wrap"><Btn to="/f/discovery-call" light>Book a free call</Btn><Btn to="/contact?topic=services" ghost>Request a proposal</Btn><Link to="/work" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See sample work</Link></div>
+          <div className="mt-8 flex gap-3 justify-center flex-wrap"><Btn to="/f/discovery-call" light>Book a free call</Btn><Btn to="/contact?topic=services" ghost>Request a proposal</Btn><Link to="/partners" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">Partner on a bid</Link><Link to="/work" className="inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium text-white ring-1 ring-inset ring-white/40 hover:ring-white">See sample work</Link></div>
         </div>
       </Reveal>
     </Page>

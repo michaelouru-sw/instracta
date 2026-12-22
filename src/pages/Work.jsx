@@ -11,14 +11,15 @@ export default function Work() {
   const rest = WORK.filter((w) => !w.featured);
   return (
     <Page>
-      <PageHead art="book" tag="Sample work" title="Work we have delivered." lead="Ten engagements across NGOs, government, UN agencies and universities." />
+      <PageHead art="book" tag="Sample work" title="Our team's work." lead="Ten pieces of work across NGOs, government, UN agencies and universities. Each one says whose work it was." />
+      <Reveal className="mt-8 max-w-3xl mx-auto text-center text-[15px] text-[#515154]">Instracta was registered in Kenya in February 2026. Work from before then was delivered by our founder and associates. KCA University work was done in-house by our founder, who works there.</Reveal>
 
       {/* Featured */}
       <Reveal className="mt-16">
         <Link to={`/work/${featured.slug}`} className="group relative grid md:grid-cols-[1fr_1.15fr] overflow-hidden rounded-[40px] bg-black text-white transition duration-500 hover:shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)]">
           <div className="glow-teal absolute -left-24 -top-24 w-[420px] h-[420px] pointer-events-none" />
           <div className="relative p-9 md:p-14 flex flex-col">
-            <span className="text-[15px] font-semibold text-[#D4A574]">Featured · {featured.year} · {featured.sector}</span>
+            <span className="text-[15px] font-semibold text-[#D4A574]">Featured · {featured.year} · {featured.basis}</span>
             <h2 className="mt-3 text-4xl md:text-6xl font-bold tracking-[-0.04em] leading-[1.04]">{featured.title}</h2>
             <p className="mt-3 text-lg text-[#b9b9be]">{featured.client}</p>
             <p className="mt-5 text-xl text-[#d2d2d7] leading-snug">{featured.summary}</p>

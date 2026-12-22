@@ -1,6 +1,6 @@
 # Instracta
 
-> Instracta eLearning Solutions is a Nairobi-based company that designs, builds and evaluates learning that shows its results: eLearning courses, Moodle and LMS services, learning analytics, and its own tools. Founded 2024 by Michael Ouru. Clients and past work include Oxfam Novib, UNICEF Eswatini, CTBTO, KCA University, UNESCO, ILO and UNDP.
+> Instracta eLearning Solutions is a Nairobi-based company that designs, builds and evaluates learning that shows its results: eLearning courses, Moodle and LMS services, learning analytics, and its own tools. Founded 2024 by Michael Ouru. Our team's past work includes Oxfam Novib, UNICEF Eswatini, CTBTO, UNESCO, ILO and UNDP. Registered in Kenya in February 2026.
 
 ## What we do
 - [Services](https://www.instracta.com/services): course design and development, Moodle and LMS set-up, training of trainers, learning analytics and retention, research and evaluation.

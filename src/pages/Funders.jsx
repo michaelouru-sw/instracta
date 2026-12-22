@@ -1,7 +1,7 @@
 import Showcase from "@/components/site/Showcase";
 import { Fragment } from "react";
 import { Page, PageHead, Btn } from "@/components/site/parts";
-import { CONTACT_EMAIL, CONTACT_PHONE, PILOT } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_PHONE, PILOT, FOUNDER } from "@/lib/site";
 
 const DOCS = [
   [
@@ -68,6 +68,8 @@ export default function Funders() {
       ]} />
       <H>People</H>
       <KV rows={[
+        [FOUNDER.role, `${FOUNDER.name}. ${FOUNDER.bio}`],
+        ["Associates and experts", "Named here once each has agreed in writing."],
         ["Advisory board", "A Kenyan advisory board will be appointed before the pilot."],
       ]} />
       <H>Documents</H>
