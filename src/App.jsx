@@ -37,11 +37,11 @@ function MarketingPage({ children }) {
   return <Layout>{children}</Layout>
 }
 
-// The installed Mail app is the portal only: any public-website address opens the inbox instead.
+// The installed app is the portal only: any public-website address opens the portal instead.
 const APP_PREFIXES = ['/portal', '/login', '/signup', '/auth', '/set-password']
 function StandaloneGuard() {
   const { pathname } = useLocation()
-  if (isStandalone() && !APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) return <Navigate to="/portal/mail" replace />
+  if (isStandalone() && !APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) return <Navigate to="/portal" replace />
   return null
 }
 

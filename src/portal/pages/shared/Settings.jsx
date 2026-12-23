@@ -24,9 +24,9 @@ export default function Settings() {
     <>
       <PageTitle title="Settings" sub="Your account details." />
       <div className="grid lg:grid-cols-2 gap-5 max-w-4xl">
-        <Panel title="App and alerts">
-          <p className="text-[13px] text-[#6e6e73] mb-3">Install Instracta on your home screen and switch on alerts to get a count on the app icon for new mail and support replies.</p>
-          <PwaBar boxes={[]} />
+        <Panel title="App">
+          <p className="text-[13px] text-[#6e6e73] mb-3">Install the Instracta portal on your computer or home screen.</p>
+          <PwaBar />
         </Panel>
         <Panel title="Profile">
           <form onSubmit={saveName} className="space-y-4">
